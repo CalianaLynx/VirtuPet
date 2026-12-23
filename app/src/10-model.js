@@ -290,8 +290,13 @@ const P = {}, curve = (v, a) => { let i = 0; while (i < KEY.length - 2 && a > KE
 let ageInYears = 3, eyeSet = 'Ice blue', eyeDrawn = '';
 const L0 = {}; for (const s of 'LR') { L0['f' + s] = [REST['armU' + s], REST['armL' + s], REST['armP' + s]]; L0['h' + s] = [REST['legU' + s], REST['legL' + s], REST['legP' + s]]; }
 function place(k, sx = 1, sy = sx, sz = sx) { const p = JOINTS[k][0]; joint[k].position.set((REST[k].x - REST[p].x) * sx, (REST[k].y - REST[p].y) * sy, (REST[k].z - REST[p].z) * sz); }
+/* <<< GROWTH: how fast the pup shoots up. A medium dog has about 66% of its adult weight at 6 months and its full size at 12 (AKC, Salt et al. 2017).
+   Heights are our estimate from those weights (cube root), as a share of adult height. form: which stage of the LIFE curves the body shows at that age; the chest fills until 18 months */
+const GROWTH = { height: [[0, .34], [.153, .60], [.333, .80], [.5, .87], [.75, .95], [1, 1], [2, 1]], form: [[0, 0], [.153, .20], [.333, .50], [.5, .78], [.75, 1.08], [1, 1.3], [1.5, 2], [2, 2], [15, 15]] };
+const track = (pts, x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return lerp(y0, y1, clamp((x - x0) / (x1 - x0), 0, 1)); } return pts[pts.length - 1][1]; };
 function updateAge(a) {
-  ageInYears = a; for (const k in LIFE) P[k] = curve(LIFE[k], a); const S = shape;
+  ageInYears = a; const b = track(GROWTH.form, a); for (const k in LIFE) P[k] = curve(LIFE[k], b); const S = shape;
+  if (a < 2) { const tall = (leg, paw, chest) => .86 + .05 * paw + .69 * leg - .74 + .19 * chest, end = k => LIFE[k][4]; P.size = track(GROWTH.height, a) * tall(end('leg'), end('paw'), end('chestH')) / tall(P.leg, P.paw, P.chestH); } // size is solved so the withers land on the height curve
   dog.scale.setScalar(P.size); P.bodyY = .05 * P.paw + .69 * P.leg - .74; // paws always meet the ground
   joint.pelvis.position.set(0, REST.pelvis.y + P.bodyY, REST.pelvis.z * P.trunk); place('spine', 1, 1, P.trunk); place('chest', 1, 1, P.trunk); place('neck', 1, P.chestH, 1); place('head', 1, P.neckL, P.neckL);
   S.pelvis.scale.set(lerp(1, P.waist, .60), lerp(1, P.waist, .38), P.trunk); S.spine.scale.set(P.waist, lerp(1, P.waist, .62), P.trunk); S.neck.scale.set(P.neckW, P.neckL, P.neckW);
