@@ -1,7 +1,7 @@
 {
   "name": "virtupet",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "scripts": { "build": "node pwa/build.js", "test": "node test/life.js && node test/sim.js" },
   "devDependencies": { "three": "0.159.0", "@fontsource-variable/familjen-grotesk": "^5.0.0" }
 }

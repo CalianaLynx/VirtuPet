@@ -56,8 +56,8 @@ root.updateMatrixWorld(true); const skeleton = new THREE.Skeleton(NAMES.map(k =>
    ===================================================================== */
 const prim = [], ell = (b, x, y, z, a, c, d, k = .05, j = 0) => prim.push({ b: BI[b], e: 1, x, y, z, a, c, d, k, j }), cone = (b, p, q, r, s, k = .05, j = 0) => { const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2]; prim.push({ b: BI[b], x: p[0], y: p[1], z: p[2], dx, dy, dz, i: 1 / (dx * dx + dy * dy + dz * dz), r, s, k, j }); }, at = n => REST[n].toArray();
 // trunk: proud deep chest, tucked waist
-ell('chest', 0, .815, .175, .150, .205, .225); ell('chest', 0, .90, .29, .125, .165, .135, .08); ell('chest', 0, .865, .01, .132, .150, .20, .08); ell('chest', 0, .975, .13, .088, .070, .17, .09); ell('spine', 0, .842, -.19, .134, .160, .23, .09); ell('pelvis', 0, .858, -.42, .142, .152, .185, .08);
-cone('neck', [0, .97, .30], [0, 1.27, .475], .138, .092, .07);
+ell('chest', 0, .815, .175, .150, .205, .225); ell('chest', 0, .90, .29, .125, .165, .135, .08); ell('chest', 0, .848, .01, .134, .172, .21, .09); ell('chest', 0, .975, .13, .088, .070, .17, .09); ell('spine', 0, .838, -.19, .132, .172, .24, .09); ell('pelvis', 0, .858, -.42, .142, .152, .185, .08);
+cone('neck', [0, .95, .27], [0, 1.27, .455], .150, .112, .09);
 // head: round skull, soft cheeks, short clean muzzle, separate lower jaw
 ell('head', 0, 1.388, .562, .172, .158, .168, .05); ell('head', 0, 1.430, .500, .146, .118, .130, .06); // domed cranium, full at the upper back
  for (const x of [1, -1]) ell('head', .078 * x, 1.315, .60, .100, .095, .112, .05);
@@ -66,8 +66,8 @@ cone('muzzle', [0, 1.312, .69], [0, 1.303, .815], .090, .060, .050); cone('muzzl
 const jawPrim = []; { const o = prim.length; cone('jaw', [0, 1.272, .655], [0, 1.262, .795], .056, .038, .02); jawPrim.push(...prim.splice(o)); } // lower jaw is its own mesh, so the mouth can open
 for (const [s, x] of [['L', 1], ['R', -1]]) {
   ell('chest', .100 * x, .77, .255, .062, .155, .10, .05); cone('armU' + s, [.112 * x, .72, .265], at('armL' + s), .072, .049, .05); cone('armL' + s, at('armL' + s), at('armP' + s), .049, .037, .010, 1); cone('armP' + s, at('armP' + s), [.128 * x, .065, .258], .037, .038, .008, 1);
-  ell('legU' + s, .098 * x, .745, -.43, .084, .190, .138, .07); cone('legU' + s, [.105 * x, .70, -.40], at('legL' + s), .090, .058, .05, 1); cone('legL' + s, at('legL' + s), at('legP' + s), .058, .035, .014, 1); cone('legP' + s, at('legP' + s), [.125 * x, .065, -.518], .035, .036, .008, 1);
-  for (const [p, z, px] of [['pawF', .275, .128], ['pawH', -.495, .125]]) { ell(p + s, px * x, .045, z, .050, .043, .066, .024, 1); for (const t of [-1.5, -.5, .5, 1.5]) ell(p + s, px * x + t * .0245, .032, z + .052 - Math.abs(t) * .009, .0165, .030, .030, .008, 1); }
+  ell('legU' + s, .098 * x, .755, -.425, .092, .180, .138, .07); cone('legU' + s, [.105 * x, .70, -.40], at('legL' + s), .102, .064, .05, 1); cone('legU' + s, [.106 * x, .66, -.455], [.120 * x, .475, -.425], .080, .044, .06, 1); cone('legL' + s, at('legL' + s), at('legP' + s), .058, .035, .014, 1); cone('legP' + s, at('legP' + s), [.125 * x, .065, -.518], .035, .036, .008, 1);
+  for (const [p, z, px] of [['pawF', .275, .128], ['pawH', -.495, .125]]) { ell(p + s, px * x, .045, z, .049, .043, .072, .024, 1); for (const t of [-1.5, -.5, .5, 1.5]) ell(p + s, px * x + t * .0245, .032, z + .052 - Math.abs(t) * .009, .0165, .030, .030, .008, 1); }
 }
 for (let i = 1; i < 6; i++) { const r = [0, .046, .066, .084, .082, .062, .025]; if (i < 2) cone('tail' + i, at('tail' + i), at('tail2'), r[i], .05, .06); } // only the root of the tail, the plume is a separate loft
 const pd = (o, x, y, z) => { x -= o.x; y -= o.y; z -= o.z; if (o.e) { const u = x / o.a, v = y / o.c, w = z / o.d, k0 = Math.sqrt(u * u + v * v + w * w); if (k0 < 1e-5) return -Math.min(o.a, o.c, o.d); const p = u / o.a, q = v / o.c, r = w / o.d; return k0 * (k0 - 1) / Math.sqrt(p * p + q * q + r * r); } const h = clamp((x * o.dx + y * o.dy + z * o.dz) * o.i, 0, 1); x -= o.dx * h; y -= o.dy * h; z -= o.dz * h; return Math.sqrt(x * x + y * y + z * z) - (o.r + (o.s - o.r) * h); };
@@ -126,7 +126,7 @@ function growFur() {
     [[.150, 1.190, .335, .130], [.172, 1.105, .330, .150], [.183, 1.020, .320, .150], [.110, 1.215, .245, .120], [.150, 1.125, .210, .140]].forEach(([a, b, c, l]) => tuft(V(a * x, b, c), V(.18 * x, -1, -.40), l * J(.10), .062, 1, .24, .30));
     // light feathering on the back of the upper legs
     [[.60, .175, .080], [.54, .165, .078], [.48, .170, .066]].forEach(([b, c, l]) => tuft(V(.130 * x, b, c), V(.03 * x, -.85, -.5), l, .030, 1, .10));
-    [[.72, -.60, .100], [.66, -.59, .100], [.60, -.56, .085]].forEach(([b, c, l], i) => { for (const o of i % 2 ? [.125] : [.100, .148]) tuft(V(o * x, b, c), V(.06 * x, -1, -.20), l * J(.08), .046, 1, .16); });
+    [[.73, -.59, .080], [.67, -.575, .072], [.61, -.54, .056]].forEach(([b, c, l], i) => { for (const o of i % 2 ? [.125] : [.100, .148]) tuft(V(o * x, b, c), V(.06 * x, -1, -.20), l * J(.08), .046, 1, .16); });
   }
 }
 
@@ -177,7 +177,7 @@ vec3 coat(vec3 p){
   } else {
     float yb=mix(.45+jag(p.z*1.2+p.y*.5,9.,.025)+(p.z+.45)*.55,.755,smoothstep(-.36,-.20,p.z)); yb=mix(yb,.625,smoothstep(.10,.18,p.z));
     float f=(p.z-.33)*.857-(p.y-.98)*.514;
-    white=max(yb-p.y+jag(p.z+p.y*.25,13.,.014), f-.052+jag(p.y,13.,.022));
+    white=max(yb-p.y+jag(p.z+p.y*.25,13.,.014), f-.052+jag(p.y,13.,.022)); soft=edge(white+.050+jag(p.z*.9+p.y*.6,7.,.016))*uMask;
   }
   vec3 dark=mix(mix(uDark,uDark*1.9+.012,soft*.75),uFrostC,uFrost*clamp(frost,0.,1.)); vec3 wh=mix(uWhite,uFrostC,uFrost*frost*.22);
   vec3 c=mix(dark,wh,edge(white)); c=mix(c,mix(uDark,uFrostC,uFrost*.75),edge(brow));
@@ -269,22 +269,22 @@ function makeHeadParts() {
 const KEY = [0, .35, .8, 1.3, 2.0, 8.5, 12, 15]; //  years
 const LIFE = {
   size:    [.40, .58, .80, .94, 1.00, 1.00, .99, .98],   // overall size
-  head:    [1.26, 1.18, 1.06, 1.03, 1.04, 1.04, 1.04, 1.04], // head to body ratio
-  leg:     [.52, .60, .80, .91, .84, .84, .835, .83],  // lanky spurt around 1.3 years
-  limb:    [1.38, 1.36, 1.28, 1.26, 1.44, 1.44, 1.40, 1.36], // limb thickness
-  paw:     [1.45, 1.42, 1.32, 1.22, 1.14, 1.14, 1.14, 1.14],
+  head:    [1.26, 1.18, 1.03, .94, .88, .88, .88, .88], // head to body ratio
+  leg:     [.52, .60, .80, .91, .87, .87, .865, .86],  // lanky spurt around 1.3 years
+  limb:    [1.38, 1.36, 1.24, 1.18, 1.24, 1.24, 1.21, 1.18], // limb thickness
+  paw:     [1.45, 1.42, 1.28, 1.14, 1.04, 1.04, 1.04, 1.04],
   chestW:  [1.10, 1.14, 1.22, 1.28, 1.56, 1.56, 1.53, 1.48], chestH: [1.00, 1.02, 1.10, 1.16, 1.36, 1.36, 1.33, 1.30],
   waist:   [1.22, 1.20, 1.20, 1.22, 1.42, 1.44, 1.44, 1.40],
   trunk:   [.74, .80, .92, .97, 1.00, 1.00, 1.00, 1.00],  // body length
-  neckL:   [.56, .57, .59, .62, .55, .55, .545, .54], neckW: [1.02, 1.05, 1.16, 1.24, 1.56, 1.56, 1.53, 1.48],
+  neckL:   [.56, .57, .61, .66, .64, .64, .635, .63], neckW: [.94, .97, 1.08, 1.18, 1.46, 1.46, 1.43, 1.38],
   muzzle:  [.45, .585, .95, 1.10, 1.17, 1.17, 1.17, 1.17], muzzleW: [.90, .90, .92, .94, 1.00, 1.00, 1.00, 1.00],
   eye:     [.80, .77, .72, .71, .70, .70, .69, .68],  // -33% from adolescence on
   eyeH:    [1.00, .98, .90, .84, .80, .80, .79, .78],  // almond: flatter with age
-  dome:    [1.04, 1.04, 1.05, 1.08, 1.015, 1.015, 1.015, 1.015], headW: [1.08, 1.05, 1.01, 1.02, 1.06, 1.06, 1.06, 1.06],
+  dome:    [1.04, 1.04, 1.05, 1.08, 1.015, 1.015, 1.015, 1.015], headW: [1.08, 1.05, 1.01, 1.01, 1.03, 1.03, 1.03, 1.03],
   mask:    [.0, .12, .55, .85, 1.00, 1.00, 1.00, 1.00],
-  ear:     [.80, .92, 1.10, 1.14, 1.00, 1.00, 1.00, 1.00], earOut: [.32, .26, .16, .12, .12, .13, .24, .30], earBack: [.02, .0, -.03, -.03, 0, 0, -.14, -.2],
+  ear:     [.80, .92, 1.10, 1.16, 1.12, 1.12, 1.12, 1.12], earOut: [.32, .26, .16, .12, .12, .13, .24, .30], earBack: [.02, .0, -.03, -.03, 0, 0, -.14, -.2],
   furCheek:[.30, .38, .60, .80, 1.05, 1.05, 1.03, 1.0], furMane: [.02, .10, .45, .72, 1.0, 1.0, .98, .95], furTail: [.10, .22, .55, .80, 1.05, 1.05, 1.00, .94],
-  tailL:   [.50, .56, .76, .90, 1.00, 1.00, 1.00, 1.00], tailW: [.62, .66, .80, .90, 1.12, 1.12, 1.07, 1.02], tailCurl: [-.75, -.62, -.30, -.10, 0, 0, -.10, -.18], tailDrop: [.0, .0, .0, 0, 0, .02, .38, .62],
+  tailL:   [.50, .56, .76, .90, 1.00, 1.00, 1.00, 1.00], tailW: [.62, .66, .80, .88, 1.02, 1.02, .98, .94], tailCurl: [-.75, -.62, -.30, -.10, 0, 0, -.10, -.18], tailDrop: [.0, .0, .0, 0, 0, .02, .38, .62],
   headDrop:[0, 0, 0, -.02, 0, 0, .13, .19],
   jag:     [.35, .45, .75, .9, 1, 1, 1, 1], coat: [0, .12, .5, .8, 1, 1, 1, 1], frost: [0, 0, 0, 0, 0, 0, .62, 1],
   breath:  [2.5, 2.2, 1.7, 1.4, 1.15, 1.1, .85, .72], breathAmp: [.022, .021, .018, .016, .015, .015, .019, .021], // cycles per ~2π s
@@ -302,7 +302,7 @@ const track = (pts, x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i]
 function updateAge(a) {
   ageInYears = a; const b = track(GROWTH.form, a); for (const k in LIFE) P[k] = curve(LIFE[k], b); const S = shape;
   if (a < 2) { const tall = (leg, paw, chest) => .86 + .05 * paw + .69 * leg - .74 + .19 * chest, end = k => LIFE[k][4]; P.size = track(GROWTH.height, a) * tall(end('leg'), end('paw'), end('chestH')) / tall(P.leg, P.paw, P.chestH); } // size is solved so the withers land on the height curve
-  dog.scale.setScalar(P.size); P.bodyY = .05 * P.paw + .69 * P.leg - .74; // paws always meet the ground
+  dog.scale.setScalar(P.size); P.dip = .12 * smoothstep(a, .5, 2.2); P.bodyY = .05 * P.paw + .69 * P.leg - .74; // paws always meet the ground
   joint.pelvis.position.set(0, REST.pelvis.y + P.bodyY, REST.pelvis.z * P.trunk); place('spine', 1, 1, P.trunk); place('chest', 1, 1, P.trunk); place('neck', 1, P.chestH, 1); place('head', 1, P.neckL, P.neckL);
   S.pelvis.scale.set(lerp(1, P.waist, .60), lerp(1, P.waist, .38), P.trunk); S.spine.scale.set(P.waist, lerp(1, P.waist, .62), P.trunk); S.neck.scale.set(P.neckW, P.neckL, P.neckW);
   const H = P.head; joint.head.scale.setScalar(H); // head keeps its own ratio to the body

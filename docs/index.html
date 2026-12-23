@@ -155,8 +155,8 @@ root.updateMatrixWorld(true); const skeleton = new THREE.Skeleton(NAMES.map(k =>
    ===================================================================== */
 const prim = [], ell = (b, x, y, z, a, c, d, k = .05, j = 0) => prim.push({ b: BI[b], e: 1, x, y, z, a, c, d, k, j }), cone = (b, p, q, r, s, k = .05, j = 0) => { const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2]; prim.push({ b: BI[b], x: p[0], y: p[1], z: p[2], dx, dy, dz, i: 1 / (dx * dx + dy * dy + dz * dz), r, s, k, j }); }, at = n => REST[n].toArray();
 // trunk: proud deep chest, tucked waist
-ell('chest', 0, .815, .175, .150, .205, .225); ell('chest', 0, .90, .29, .125, .165, .135, .08); ell('chest', 0, .865, .01, .132, .150, .20, .08); ell('chest', 0, .975, .13, .088, .070, .17, .09); ell('spine', 0, .842, -.19, .134, .160, .23, .09); ell('pelvis', 0, .858, -.42, .142, .152, .185, .08);
-cone('neck', [0, .97, .30], [0, 1.27, .475], .138, .092, .07);
+ell('chest', 0, .815, .175, .150, .205, .225); ell('chest', 0, .90, .29, .125, .165, .135, .08); ell('chest', 0, .848, .01, .134, .172, .21, .09); ell('chest', 0, .975, .13, .088, .070, .17, .09); ell('spine', 0, .838, -.19, .132, .172, .24, .09); ell('pelvis', 0, .858, -.42, .142, .152, .185, .08);
+cone('neck', [0, .95, .27], [0, 1.27, .455], .150, .112, .09);
 // head: round skull, soft cheeks, short clean muzzle, separate lower jaw
 ell('head', 0, 1.388, .562, .172, .158, .168, .05); ell('head', 0, 1.430, .500, .146, .118, .130, .06); // domed cranium, full at the upper back
  for (const x of [1, -1]) ell('head', .078 * x, 1.315, .60, .100, .095, .112, .05);
@@ -165,8 +165,8 @@ cone('muzzle', [0, 1.312, .69], [0, 1.303, .815], .090, .060, .050); cone('muzzl
 const jawPrim = []; { const o = prim.length; cone('jaw', [0, 1.272, .655], [0, 1.262, .795], .056, .038, .02); jawPrim.push(...prim.splice(o)); } // lower jaw is its own mesh, so the mouth can open
 for (const [s, x] of [['L', 1], ['R', -1]]) {
   ell('chest', .100 * x, .77, .255, .062, .155, .10, .05); cone('armU' + s, [.112 * x, .72, .265], at('armL' + s), .072, .049, .05); cone('armL' + s, at('armL' + s), at('armP' + s), .049, .037, .010, 1); cone('armP' + s, at('armP' + s), [.128 * x, .065, .258], .037, .038, .008, 1);
-  ell('legU' + s, .098 * x, .745, -.43, .084, .190, .138, .07); cone('legU' + s, [.105 * x, .70, -.40], at('legL' + s), .090, .058, .05, 1); cone('legL' + s, at('legL' + s), at('legP' + s), .058, .035, .014, 1); cone('legP' + s, at('legP' + s), [.125 * x, .065, -.518], .035, .036, .008, 1);
-  for (const [p, z, px] of [['pawF', .275, .128], ['pawH', -.495, .125]]) { ell(p + s, px * x, .045, z, .050, .043, .066, .024, 1); for (const t of [-1.5, -.5, .5, 1.5]) ell(p + s, px * x + t * .0245, .032, z + .052 - Math.abs(t) * .009, .0165, .030, .030, .008, 1); }
+  ell('legU' + s, .098 * x, .755, -.425, .092, .180, .138, .07); cone('legU' + s, [.105 * x, .70, -.40], at('legL' + s), .102, .064, .05, 1); cone('legU' + s, [.106 * x, .66, -.455], [.120 * x, .475, -.425], .080, .044, .06, 1); cone('legL' + s, at('legL' + s), at('legP' + s), .058, .035, .014, 1); cone('legP' + s, at('legP' + s), [.125 * x, .065, -.518], .035, .036, .008, 1);
+  for (const [p, z, px] of [['pawF', .275, .128], ['pawH', -.495, .125]]) { ell(p + s, px * x, .045, z, .049, .043, .072, .024, 1); for (const t of [-1.5, -.5, .5, 1.5]) ell(p + s, px * x + t * .0245, .032, z + .052 - Math.abs(t) * .009, .0165, .030, .030, .008, 1); }
 }
 for (let i = 1; i < 6; i++) { const r = [0, .046, .066, .084, .082, .062, .025]; if (i < 2) cone('tail' + i, at('tail' + i), at('tail2'), r[i], .05, .06); } // only the root of the tail, the plume is a separate loft
 const pd = (o, x, y, z) => { x -= o.x; y -= o.y; z -= o.z; if (o.e) { const u = x / o.a, v = y / o.c, w = z / o.d, k0 = Math.sqrt(u * u + v * v + w * w); if (k0 < 1e-5) return -Math.min(o.a, o.c, o.d); const p = u / o.a, q = v / o.c, r = w / o.d; return k0 * (k0 - 1) / Math.sqrt(p * p + q * q + r * r); } const h = clamp((x * o.dx + y * o.dy + z * o.dz) * o.i, 0, 1); x -= o.dx * h; y -= o.dy * h; z -= o.dz * h; return Math.sqrt(x * x + y * y + z * z) - (o.r + (o.s - o.r) * h); };
@@ -225,7 +225,7 @@ function growFur() {
     [[.150, 1.190, .335, .130], [.172, 1.105, .330, .150], [.183, 1.020, .320, .150], [.110, 1.215, .245, .120], [.150, 1.125, .210, .140]].forEach(([a, b, c, l]) => tuft(V(a * x, b, c), V(.18 * x, -1, -.40), l * J(.10), .062, 1, .24, .30));
     // light feathering on the back of the upper legs
     [[.60, .175, .080], [.54, .165, .078], [.48, .170, .066]].forEach(([b, c, l]) => tuft(V(.130 * x, b, c), V(.03 * x, -.85, -.5), l, .030, 1, .10));
-    [[.72, -.60, .100], [.66, -.59, .100], [.60, -.56, .085]].forEach(([b, c, l], i) => { for (const o of i % 2 ? [.125] : [.100, .148]) tuft(V(o * x, b, c), V(.06 * x, -1, -.20), l * J(.08), .046, 1, .16); });
+    [[.73, -.59, .080], [.67, -.575, .072], [.61, -.54, .056]].forEach(([b, c, l], i) => { for (const o of i % 2 ? [.125] : [.100, .148]) tuft(V(o * x, b, c), V(.06 * x, -1, -.20), l * J(.08), .046, 1, .16); });
   }
 }
 
@@ -276,7 +276,7 @@ vec3 coat(vec3 p){
   } else {
     float yb=mix(.45+jag(p.z*1.2+p.y*.5,9.,.025)+(p.z+.45)*.55,.755,smoothstep(-.36,-.20,p.z)); yb=mix(yb,.625,smoothstep(.10,.18,p.z));
     float f=(p.z-.33)*.857-(p.y-.98)*.514;
-    white=max(yb-p.y+jag(p.z+p.y*.25,13.,.014), f-.052+jag(p.y,13.,.022));
+    white=max(yb-p.y+jag(p.z+p.y*.25,13.,.014), f-.052+jag(p.y,13.,.022)); soft=edge(white+.050+jag(p.z*.9+p.y*.6,7.,.016))*uMask;
   }
   vec3 dark=mix(mix(uDark,uDark*1.9+.012,soft*.75),uFrostC,uFrost*clamp(frost,0.,1.)); vec3 wh=mix(uWhite,uFrostC,uFrost*frost*.22);
   vec3 c=mix(dark,wh,edge(white)); c=mix(c,mix(uDark,uFrostC,uFrost*.75),edge(brow));
@@ -368,22 +368,22 @@ function makeHeadParts() {
 const KEY = [0, .35, .8, 1.3, 2.0, 8.5, 12, 15]; //  years
 const LIFE = {
   size:    [.40, .58, .80, .94, 1.00, 1.00, .99, .98],   // overall size
-  head:    [1.26, 1.18, 1.06, 1.03, 1.04, 1.04, 1.04, 1.04], // head to body ratio
-  leg:     [.52, .60, .80, .91, .84, .84, .835, .83],  // lanky spurt around 1.3 years
-  limb:    [1.38, 1.36, 1.28, 1.26, 1.44, 1.44, 1.40, 1.36], // limb thickness
-  paw:     [1.45, 1.42, 1.32, 1.22, 1.14, 1.14, 1.14, 1.14],
+  head:    [1.26, 1.18, 1.03, .94, .88, .88, .88, .88], // head to body ratio
+  leg:     [.52, .60, .80, .91, .87, .87, .865, .86],  // lanky spurt around 1.3 years
+  limb:    [1.38, 1.36, 1.24, 1.18, 1.24, 1.24, 1.21, 1.18], // limb thickness
+  paw:     [1.45, 1.42, 1.28, 1.14, 1.04, 1.04, 1.04, 1.04],
   chestW:  [1.10, 1.14, 1.22, 1.28, 1.56, 1.56, 1.53, 1.48], chestH: [1.00, 1.02, 1.10, 1.16, 1.36, 1.36, 1.33, 1.30],
   waist:   [1.22, 1.20, 1.20, 1.22, 1.42, 1.44, 1.44, 1.40],
   trunk:   [.74, .80, .92, .97, 1.00, 1.00, 1.00, 1.00],  // body length
-  neckL:   [.56, .57, .59, .62, .55, .55, .545, .54], neckW: [1.02, 1.05, 1.16, 1.24, 1.56, 1.56, 1.53, 1.48],
+  neckL:   [.56, .57, .61, .66, .64, .64, .635, .63], neckW: [.94, .97, 1.08, 1.18, 1.46, 1.46, 1.43, 1.38],
   muzzle:  [.45, .585, .95, 1.10, 1.17, 1.17, 1.17, 1.17], muzzleW: [.90, .90, .92, .94, 1.00, 1.00, 1.00, 1.00],
   eye:     [.80, .77, .72, .71, .70, .70, .69, .68],  // -33% from adolescence on
   eyeH:    [1.00, .98, .90, .84, .80, .80, .79, .78],  // almond: flatter with age
-  dome:    [1.04, 1.04, 1.05, 1.08, 1.015, 1.015, 1.015, 1.015], headW: [1.08, 1.05, 1.01, 1.02, 1.06, 1.06, 1.06, 1.06],
+  dome:    [1.04, 1.04, 1.05, 1.08, 1.015, 1.015, 1.015, 1.015], headW: [1.08, 1.05, 1.01, 1.01, 1.03, 1.03, 1.03, 1.03],
   mask:    [.0, .12, .55, .85, 1.00, 1.00, 1.00, 1.00],
-  ear:     [.80, .92, 1.10, 1.14, 1.00, 1.00, 1.00, 1.00], earOut: [.32, .26, .16, .12, .12, .13, .24, .30], earBack: [.02, .0, -.03, -.03, 0, 0, -.14, -.2],
+  ear:     [.80, .92, 1.10, 1.16, 1.12, 1.12, 1.12, 1.12], earOut: [.32, .26, .16, .12, .12, .13, .24, .30], earBack: [.02, .0, -.03, -.03, 0, 0, -.14, -.2],
   furCheek:[.30, .38, .60, .80, 1.05, 1.05, 1.03, 1.0], furMane: [.02, .10, .45, .72, 1.0, 1.0, .98, .95], furTail: [.10, .22, .55, .80, 1.05, 1.05, 1.00, .94],
-  tailL:   [.50, .56, .76, .90, 1.00, 1.00, 1.00, 1.00], tailW: [.62, .66, .80, .90, 1.12, 1.12, 1.07, 1.02], tailCurl: [-.75, -.62, -.30, -.10, 0, 0, -.10, -.18], tailDrop: [.0, .0, .0, 0, 0, .02, .38, .62],
+  tailL:   [.50, .56, .76, .90, 1.00, 1.00, 1.00, 1.00], tailW: [.62, .66, .80, .88, 1.02, 1.02, .98, .94], tailCurl: [-.75, -.62, -.30, -.10, 0, 0, -.10, -.18], tailDrop: [.0, .0, .0, 0, 0, .02, .38, .62],
   headDrop:[0, 0, 0, -.02, 0, 0, .13, .19],
   jag:     [.35, .45, .75, .9, 1, 1, 1, 1], coat: [0, .12, .5, .8, 1, 1, 1, 1], frost: [0, 0, 0, 0, 0, 0, .62, 1],
   breath:  [2.5, 2.2, 1.7, 1.4, 1.15, 1.1, .85, .72], breathAmp: [.022, .021, .018, .016, .015, .015, .019, .021], // cycles per ~2π s
@@ -401,7 +401,7 @@ const track = (pts, x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i]
 function updateAge(a) {
   ageInYears = a; const b = track(GROWTH.form, a); for (const k in LIFE) P[k] = curve(LIFE[k], b); const S = shape;
   if (a < 2) { const tall = (leg, paw, chest) => .86 + .05 * paw + .69 * leg - .74 + .19 * chest, end = k => LIFE[k][4]; P.size = track(GROWTH.height, a) * tall(end('leg'), end('paw'), end('chestH')) / tall(P.leg, P.paw, P.chestH); } // size is solved so the withers land on the height curve
-  dog.scale.setScalar(P.size); P.bodyY = .05 * P.paw + .69 * P.leg - .74; // paws always meet the ground
+  dog.scale.setScalar(P.size); P.dip = .12 * smoothstep(a, .5, 2.2); P.bodyY = .05 * P.paw + .69 * P.leg - .74; // paws always meet the ground
   joint.pelvis.position.set(0, REST.pelvis.y + P.bodyY, REST.pelvis.z * P.trunk); place('spine', 1, 1, P.trunk); place('chest', 1, 1, P.trunk); place('neck', 1, P.chestH, 1); place('head', 1, P.neckL, P.neckL);
   S.pelvis.scale.set(lerp(1, P.waist, .60), lerp(1, P.waist, .38), P.trunk); S.spine.scale.set(P.waist, lerp(1, P.waist, .62), P.trunk); S.neck.scale.set(P.neckW, P.neckL, P.neckW);
   const H = P.head; joint.head.scale.setScalar(H); // head keeps its own ratio to the body
@@ -473,6 +473,7 @@ const POSES = {
   tug:    { dr: .30, df: .26, fz: .18, hz: .02, nk: .22, hd: -.10, sz: -.07 },
   lens:   { nk: .10, hd: -.10, sz: .05 },
 };
+const NOSEDOWN = new Set(['eat', 'sniff']); // a grown dog has a smaller head on longer legs, so the chest dips a little more to bring the nose to the bowl
 const body = { pose: 'stand', cur: { ...POSE0 }, rate: 5, x: 0, z: 0, yaw: .4, v: 0, turn: 0, phase: 0, jump: 0, vy: 0, dig: 0, dream: 0, chew: 0, shake: 0, heli: 0, gaze: null, gz: [0, 0], roll: 0, step: 0 };
 const voice = { jaw: 0, t: 9, syl: [], shaking: 0 };
 const A = { breath: 0, wag: 0, blinkT: 2, blink: -1, look: [0, 0, 0], lookTo: [0, 0, 0], lookT: 2, ear: { L: [0, 0], R: [0, 0] }, earT: 1.5, bob: 0 };
@@ -495,7 +496,7 @@ function solveLeg(names, rest, S, th, paw, flat, bend) { // S: shoulder or hip [
 const LEGS = [['fL', 'arm', 'L', 1], ['fR', 'arm', 'R', 1], ['hL', 'leg', 'L', -1], ['hR', 'leg', 'R', -1]].map(([id, n, s, bend]) => { const N = [n + 'U' + s, n + 'L' + s, n + 'P' + s, 'paw' + id[0].toUpperCase() + s]; return { id, bend, N, rest: N.map(k => REST[k]), front: n === 'arm', s: s === 'L' ? 1 : -1 }; });
 
 function animate(dt) {
-  blendFace(dt); const sp = CONFIG.speed, c = body.cur, k = 1 - Math.exp(-dt * body.rate), T = POSES[body.pose]; for (const n in c) c[n] += ((T[n] || 0) * (n === 'bend' || n === 'rl' ? body.side || 1 : 1) - c[n]) * k;
+  blendFace(dt); const sp = CONFIG.speed, c = body.cur, k = 1 - Math.exp(-dt * body.rate), T = POSES[body.pose]; for (const n in c) c[n] += (((T[n] || 0) + (n === 'df' && NOSEDOWN.has(body.pose) ? P.dip : 0)) * (n === 'bend' || n === 'rl' ? body.side || 1 : 1) - c[n]) * k;
   A.breath += dt * P.breath * X.breath * sp.breath * 1.35; A.wag += dt * P.wag * X.wagS * sp.tail * (1 + body.heli * .8); A.bob += dt * 7.5;
   const vl = body.v / P.size, down = Math.max(c.dr, c.df); body.phase = (body.phase + dt * (vl > .02 ? gaitHz(vl) : Math.min(1.6, Math.abs(body.turn) * 1.1))) % 1; const swing = Math.min(1, Math.abs(body.turn) * .9), run = smoothstep(vl, 1.9, 2.5);
   // the voice: jaw follows the syllables
@@ -890,7 +891,7 @@ function* wait(t) { while (t > 0) t -= yield; }
 function* go(x, z, how = 'walk', tol = .14, max = 9) { body.pose = 'stand'; const m = MEADOW - .2 - P.size * .35, r = Math.hypot(x, z); if (r > m) { x *= m / r; z *= m / r; } while (max > 0) { const dt = yield; max -= dt; if (steer(dt, x, z, pace(how)) < tol + body.v * .08) return true; } return false; }
 function* face(x, z, tol = .12, max = 2.5) { while (max > 0) { const dt = yield; max -= dt; let a = Math.atan2(x - body.x, z - body.z) - body.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); steered = true; body.v *= Math.exp(-dt * 8); body.turn += (clamp(a * 5, -3, 3) - body.turn) * Math.min(1, dt * 12); advance(dt); if (Math.abs(a) < tol) return; } }
 function* pose(p, t = .5, rate = 5) { body.pose = p; body.rate = rate; yield* wait(t); }
-const toCam = () => { const d = V(cam.position.x - body.x, 0, cam.position.z - body.z); return d.normalize(); }, camGaze = () => { body.gaze = cam.position; }, mouth = (o = .05) => joint.nose.localToWorld(V(0, -.045, o * .2)), spot = (d, side = 0) => { const c = toCam(); return [body.x + c.x * d + c.z * side, body.z + c.z * d - c.x * side]; };
+const toCam = () => { const d = V(cam.position.x - body.x, 0, cam.position.z - body.z); return d.normalize(); }, camGaze = () => { body.gaze = cam.position; }, jaws = () => joint.nose.localToWorld(V(0, -.070, -.012)), mouth = (o = .05) => joint.nose.localToWorld(V(0, -.045, o * .2)), spot = (d, side = 0) => { const c = toCam(); return [body.x + c.x * d + c.z * side, body.z + c.z * d - c.x * side]; };
 const randomSpot = (r = MEADOW * .72) => { const a = Math.random() * 6.283, q = r * Math.sqrt(rand(.08, 1)); return [Math.cos(a) * q, Math.sin(a) * q]; }, adultish = () => smoothstep(P.size, .4, .95);
 function* facePlayer() { yield* face(cam.position.x, cam.position.z, .22); camGaze(); }
 function* say(kind) { const t = speak(kind); yield* wait(t + .15); }
@@ -983,12 +984,12 @@ function* fetch_() {
   view.follow = .5; yield* go(...spot(1.5), 'trot', .2, 5); yield* facePlayer(); body.pose = 'sniff'; yield* wait(.4); drop('ball'); journal('fetch', {}, '', 0, 25); body.pose = 'bow'; body.rate = 9; yield* say('woo1'); yield* wait(4);
 }
 function drop(w) { if (!HOLD[w]) return; HOLD[w] = null; const p = mouth(); if (w === 'ball') { ball.p.copy(p); ball.v.set(Math.sin(body.yaw) * .3, 0, Math.cos(body.yaw) * .3); ball.live = true; } else if (prop[w]) { prop[w].position.set(p.x, .02, p.z); prop[w].rotation.set(0, body.yaw + 1.57, 0); } }
-function carry() { for (const w of ['ball', 'stick', 'leaf']) if (HOLD[w]) { const p = mouth(.6); prop[w].position.copy(p); prop[w].rotation.set(0, body.yaw, 0); if (w === 'ball') ball.p.copy(p); } if (HOLD.rope) { const a = mouth(.6), b = HOLD.rope, d = b.clone().sub(a), g = prop.rope; const n = d.length(); g.visible = true; g.scale.set(n / .48, lerp(.7, 1, P.size), lerp(.7, 1, P.size)); g.position.copy(a).addScaledVector(d, .5); g.quaternion.setFromUnitVectors(V(1, 0, 0), d.normalize()); } }
+function carry() { for (const w of ['ball', 'stick', 'leaf']) if (HOLD[w]) { const p = jaws(); prop[w].position.copy(p); prop[w].rotation.set(0, body.yaw, 0); if (w === 'ball') ball.p.copy(p); } if (HOLD.rope) { const a = jaws(), b = HOLD.rope, d = b.clone().sub(a), g = prop.rope; const n = d.length(); g.visible = true; g.scale.set(n / .48, lerp(.7, 1, P.size), lerp(.7, 1, P.size)); g.position.copy(a).addScaledVector(d, .5); g.quaternion.setFromUnitVectors(V(1, 0, 0), d.normalize()); } }
 /* tug: the player drags, the dog leans back */
 const tug = { pull: 0, score: 0 };
 function* tug_() {
   brain.end = () => { HOLD.rope = null; prop.rope.visible = false; view.follow = 1; }; tug.pull = tug.score = 0; brain.face = 'smile'; const e = toCam().applyAxisAngle(V(0, 1, 0), chance(.5) ? 1.0 : -1.0); view.ox = e.x * .4 * P.size; view.oz = e.z * .4 * P.size; view.dolly = 1.1; yield* face(body.x + e.x, body.z + e.z, .12); HOLD.rope = V(); let t = 0; const T = 9; body.pose = 'tug'; journal('tug', {}, '', 0, 20); hint(L('Drag to pull the rope', 'Geser untuk menarik tali'));
-  const place_ = dt => { const c = e, len = .62 * lerp(.6, 1, P.size) + tug.pull * .10, m = mouth(.6); HOLD.rope.set(m.x + c.x * len + Math.sin(t * 9) * .02, m.y + .06 + Math.sin(t * 7) * .02, m.z + c.z * len); };
+  const place_ = dt => { const c = e, len = .62 * lerp(.6, 1, P.size) + tug.pull * .10, m = jaws(); HOLD.rope.set(m.x + c.x * len + Math.sin(t * 9) * .02, m.y + .06 + Math.sin(t * 7) * .02, m.z + c.z * len); };
   while (t < T) { const dt = yield; t += dt; place_(dt); tug.pull *= Math.exp(-dt * 2.2); const heave = Math.max(0, Math.sin(t * 2.4)); steered = true; body.v = 0; const c = e, mv = (tug.pull * .55 - heave * .26 - .04) * dt; body.x += c.x * mv; body.z += c.z * mv; body.roll = Math.sin(t * 15) * .05 * heave; A.look[0] = Math.sin(t * 13) * .22 * heave; tug.score += (tug.pull * 1.3 - .30) * dt; if (chance(dt * .8)) speak('huff'); fill('mind', dt * 2.6); fill('energy', -dt * .6); }
   const won = tug.score > .55; fill('social', 9); gainBond(1); body.roll = 0; if (won) { HOLD.rope = null; prop.rope.visible = false; brain.face = 'curious'; body.pose = 'bow'; body.rate = 9; journal('tuglose', {}, '', 0, 5); yield* say('woo'); yield* wait(1.4); } else { let q = 1.4; body.pose = 'stand'; journal('tugwin', {}, '', 0, 5); while (q > 0) { const dt = yield; q -= dt; t += dt; const m = mouth(.6); HOLD.rope.set(m.x + Math.cos(body.yaw) * .3 * P.size, m.y - .18 * P.size, m.z - Math.sin(body.yaw) * .3 * P.size); A.look[0] = Math.sin(q * 22) * .5; } brain.face = 'happy'; yield* wait(1); }
 }
@@ -1095,7 +1096,7 @@ function cardSheet() {
    The service worker stores the new files in full first. Then a small notice offers the switch, or it happens on returning
    from a longer break. The dog is saved before every switch, and a save is never touched by an update.
    ===================================================================== */
-const VERSION = '0.3.0 (e6393)', upd = { ready: false, asked: 0, away: 0, going: false };
+const VERSION = '0.4.0 (48b74)', upd = { ready: false, asked: 0, away: 0, going: false };
 const swReady = () => window.SWREG ? window.SWREG : Promise.resolve(null);
 function switchNow() { if (upd.going) return; upd.going = true; if (homed) save(); location.reload(); }
 function paintUpdate() { const n = $('newver'); if (n) n.remove(); if (!upd.ready || !homed) return; document.body.append(el('button', { id: 'newver', role: 'status', on: switchNow }, L('New version ready. ', 'Versi baru siap. '), el('b', {}, L('Tap to update', 'Ketuk untuk memperbarui')))); }

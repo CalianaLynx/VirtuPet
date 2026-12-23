@@ -8,6 +8,7 @@ const rd = f => fs.readFileSync(path.join(R, f), 'utf8'), cp = (a, b) => fs.copy
 
 /* ---- app sekarang ---- */
 const src = fs.readdirSync(path.join(R, 'app/src')).sort().map(f => rd('app/src/' + f)).join('\n'), ver = JSON.parse(rd('package.json')).version + ' (' + crypto.createHash('sha1').update(src + rd('app/page.html') + rd('pwa/build.js')).digest('hex').slice(0, 5) + ')'; // the number is raised by hand, the code in brackets follows the content
+{ const t = path.join(require('os').tmpdir(), 'husky-check.mjs'); fs.writeFileSync(t, src); require('child_process').execFileSync(process.execPath, ['--check', t], { stdio: 'inherit' }); } // the files share one scope, so a name used twice stops the build
 const js = swap(src, '__VERSION__', ver), single = swap(rd('app/page.html'), '/*JS*/', js); fs.writeFileSync(path.join(R, 'dist/husky.html'), single);
 let h = swap(single, 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js', './three.module.min.js'); h = swap(h, '"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"', '"three/addons/controls/OrbitControls.js":"./OrbitControls.js"'); h = swap(h, 'Three.js as ES modules from a CDN', 'Three.js as ES modules, served from this folder so the app also works offline');
 h = swap(h, '<!-- HEAD -->', `<meta name="description" content="Raise a Siberian Husky from eight weeks to old age.">
