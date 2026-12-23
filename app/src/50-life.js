@@ -1,0 +1,42 @@
+/* =====================================================================
+   11. LIFE: needs, clock, growth, personality, save file. Pure data, no graphics
+   ===================================================================== */
+const SIM = { // <<< SIMULATION: tune pace here
+  fast: 288,               // Fast-Life clock: 1 day = 5 minutes
+  fastYearsPerDay: 1 / 6,  // Fast-Life growth: each 5-minute day ages the dog two months, so adulthood takes about an hour
+  startAge: 0.1537,         // eight weeks, the usual age to come home
+  save: 'koda-husky-v1', oldSave: 'husky-di-rumah-v1',
+  greetAfter: 20 * 60e3,   // away longer than this earns a reunion
+};
+const HOUR = 3600e3, DAY = 24 * HOUR, YEAR = 365.25 * DAY;
+let S = null; const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
+const rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() < p, curveAt = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); return pts[pts.length - 1][1]; };
+const TRAITS = { vocal: .82, energy: .85, stubborn: .74, friendly: .78, prey: .80 }; // breed averages. Breed explains only about 9% of behaviour (Morrill et al. 2022), so every pup varies widely
+function newborn(o) {
+  const now = Date.now(), bell = () => (Math.random() + Math.random() + Math.random()) / 3 - .5, tr = {}; for (const k in TRAITS) tr[k] = clamp(TRAITS[k] + bell() * .6, .1, 1);
+  return { v: 1, name: 'Koda', sex: 'm', eyes: 'Ice blue', born: now - SIM.startAge * YEAR, age: SIM.startAge, bond: 8, traits: tr, scale: 'real', sandAge: 3, simT: now, last: now, seen: now, asleep: false, mute: false, lang: LANG, days: 1, seenDay: dayKey(now),
+    needs: { food: 62, water: 74, energy: 86, social: 55, mind: 60, bladder: 70, coat: 85 }, heat: 10, called: 0, log: [], ...o };
+}
+const dayKey = t => new Date(t).toDateString(), clockNow = () => S && S.scale === 'fast' ? S.simT : Date.now(), hourNow = () => { const d = new Date(clockNow()); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }, isNight = (h = hourNow()) => h >= 21.5 || h < 5.8;
+const shownAge = () => S.scale === 'sandbox' ? S.sandAge : S.age, months = () => shownAge() * 12;
+const teen = () => { const m = months(); return smoothstep(m, 5, 8) * (1 - smoothstep(m, 9, 13)); };       // adolescence: 8-month-olds ignore their owner more often (Asher et al. 2020)
+const blowing = () => { const m = months(); return m > 9 && m % 6 < 1.1; };                                // the double coat "blows" twice a year
+/* one step of biology. h: simulated hours. Fast-Life halves the hunger clock, so a five-minute day is not all meals */
+function live(h, away) {
+  const n = S.needs, m = months(), slp = S.asleep, fast = S.scale === 'fast', easy = fast && !away ? .5 : 1, dn = (k, v) => n[k] = clamp(n[k] - v * h * easy, 0, 100), meals = m < 6 ? 3 : 2, hold = Math.min(8, m + 1.5), awake = curveAt([[2, 1.6], [4, 2.6], [8, 4.5], [14, 7], [96, 7], [150, 4]], m), old = smoothstep(m, 100, 150);
+  dn('food', 100 / (24 / meals * 1.45) * (slp ? .7 : 1)); dn('water', (6 + S.heat * .08) * (slp ? .6 : 1)); dn('bladder', 100 / hold / 1.6 * (slp ? .45 : 1));
+  n.energy = clamp(n.energy + h * (slp ? (fast ? 12 : 30) : -100 / Math.max(fast ? 9 : 0, awake * 1.6)), 0, 100);
+  dn('mind', (slp ? .4 : 1) * lerp(5.2, 3, old) * (.6 + S.traits.energy * .5)); dn('social', (away ? 5 : 2.2) * (slp ? .4 : 1)); dn('coat', blowing() ? 2.2 : .8); S.heat += ((fast ? 12 : 15) - S.heat) * Math.min(1, h * 6);
+}
+/* catch up on the hours the page was closed. Closed time always runs at real pace, and a neighbour never lets the dog starve */
+function catchUp(ms) {
+  let h = ms / HOUR; if (h <= 0) return; const notes = [], total = h; let t = Date.now() - ms, helped = false; const step = Math.max(.25, h / 600);
+  if (S.scale !== 'sandbox') S.age = Math.min(15, S.age + ms / YEAR);
+  while (h > 0) { const d = Math.min(step, h), hr = new Date(t).getHours(), night = hr >= 22 || hr < 6; S.asleep = night || (S.asleep ? S.needs.energy < 90 : S.needs.energy < 18); live(d, true); const n = S.needs; if (n.bladder < 12) n.bladder = 96; if (n.food < 14 || n.water < 12) { if (total > 8) helped = true; n.food = Math.max(n.food, total > 8 ? 58 : 14); n.water = Math.max(n.water, total > 8 ? 64 : 12); } if (n.mind < 18) { n.mind = 34; if (notes.length < 3 && chance(.4)) notes.push([t, pick(['aDig', 'aHowl', 'aStick', 'aHole', 'aNap'])]); } t += d * HOUR; h -= d; }
+  if (helped) notes.push([t - total * .3 * HOUR, 'aNeighbour']); S.asleep = false; S.needs.energy = Math.max(S.needs.energy, 45); for (const [at, k] of notes.sort((a, b) => a[0] - b[0])) journal(k, {}, 'away', at);
+}
+function save() { if (!S) return; S.last = Date.now(); store.set(SIM.save, S); }
+function gainBond(x) { S.bond = clamp(S.bond + x * (1 - S.bond / 125), 0, 100); }
+const fill = (k, v) => { S.needs[k] = clamp(S.needs[k] + v, 0, 100); };
+/* adopt the puppy from the first VirtuPet version, read-only: its own save is never touched */
+function oldPuppy() { const o = store.get(SIM.oldSave); if (!o || !o.name || !o.ageBase) return null; const days = o.ageBase + (Date.now() - o.ageAt) / DAY * (o.pace || 1), t = o.tr || {}; return { name: String(o.name).slice(0, 14), sex: o.sex === 'betina' ? 'f' : 'm', age: clamp(days / 365.25, SIM.startAge, 15), bond: clamp(+o.dekat || 8, 0, 100), eyes: o.eyeR !== o.eyeL ? 'Blue and brown' : /cok|brown/i.test(String(o.eyeR)) ? 'Brown' : 'Ice blue', traits: { vocal: t.vokal ?? .8, energy: t.energi ?? .8, stubborn: t.keras ?? .7, friendly: t.ramah ?? .8, prey: t.buru ?? .8 } }; }

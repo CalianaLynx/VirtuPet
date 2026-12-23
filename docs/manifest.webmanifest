@@ -1,15 +1,15 @@
 {
- "name": "Husky di rumah",
+ "name": "VirtuPet: Husky",
  "short_name": "Husky",
- "description": "Membesarkan Siberian Husky dari puppy sampai dewasa.",
+ "description": "Membesarkan Siberian Husky dari puppy sampai tua.",
  "lang": "id",
  "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#1c1c21",
- "theme_color": "#1c1c21",
+ "background_color": "#a9dcf5",
+ "theme_color": "#a9dcf5",
  "icons": [
   {
    "src": "icon-192.png",

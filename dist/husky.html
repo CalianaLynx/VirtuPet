@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Koda, a Husky for life</title>
+<!-- HEAD -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--ink:#1e293b;--sky:#7dd3fc;--rose:#f4a2b8;--sun:#fde68a;--snow:#f8fafc;--soft:#e2e8f0;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#a9dcf5;color:var(--ink);font:600 15px/1.4 "M PLUS Rounded 1c","Nunito","Hiragino Maru Gothic ProN",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block;position:fixed;inset:0;touch-action:none;outline:none}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{font-weight:700;min-height:44px;border:2.5px solid var(--ink);border-radius:14px;background:var(--snow);cursor:pointer;touch-action:manipulation;padding:0 12px}
+button:active{transform:translateY(2px)}
+button[aria-pressed=true],button[aria-checked=true]{background:var(--rose)}
+:focus-visible{outline:3px solid #0284c7;outline-offset:2px}
+svg.i{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;display:block}
+.card{background:var(--snow);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
+/* top: who and how */
+#who{position:fixed;left:calc(10px + var(--l));top:calc(10px + var(--t));width:min(306px,calc(100vw - 78px));padding:8px 10px 9px;text-align:left;border-radius:18px;font-weight:600;display:block;min-height:0}
+#who .row{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+#nm{font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis}#age{font-variant-numeric:tabular-nums;font-size:14px}
+#stage{margin-left:auto;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--sun)}
+#needs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+#needs span{position:relative;display:grid;place-items:center}
+#needs .ring{width:38px;height:38px;transform:rotate(-90deg);fill:none;stroke-width:4.5}
+#needs .ring circle:first-child{stroke:var(--soft)}#needs .ring circle:last-child{stroke-dasharray:100;transition:stroke-dashoffset .6s;stroke-linecap:round}
+#needs svg.i{position:absolute;width:19px;height:19px}
+#side{position:fixed;right:calc(10px + var(--r));top:calc(10px + var(--t));display:grid;gap:8px}
+#side button{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:15px}
+#clock{position:fixed;left:calc(10px + var(--l));top:calc(108px + var(--t));padding:0 12px;min-height:44px;font-size:14px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px;border-radius:99px}
+#clock svg{width:19px;height:19px}
+.pop{position:fixed;display:grid;gap:7px;padding:9px;z-index:3}
+#scalepop{left:calc(10px + var(--l));top:calc(158px + var(--t));width:min(290px,calc(100vw - 20px))}
+.pop button.opt{text-align:left;padding:7px 11px;line-height:1.25}.pop .opt small{display:block;font-weight:600;font-size:13px}
+/* bottom: what you can do */
+#dock{position:fixed;left:0;right:0;bottom:calc(10px + var(--b));display:grid;justify-items:center;gap:9px;pointer-events:none;padding:0 calc(10px + var(--l))}
+#dock>*{pointer-events:auto}
+#bubble{max-width:min(440px,100%);padding:9px 14px;font-size:15px;line-height:1.35;text-align:left;font-weight:600;min-height:0;border-radius:16px;transition:opacity .35s,transform .35s;box-shadow:none}
+#bubble.off{opacity:0;transform:translateY(6px);pointer-events:none}
+#sub{display:flex;gap:7px}#sub button{display:flex;align-items:center;gap:7px;box-shadow:0 3px 0 var(--ink);padding:0 13px}
+#bar{display:grid;grid-template-columns:repeat(5,1fr);width:min(440px,100%);overflow:hidden;padding:0;border-radius:20px}
+#bar button{border:0;border-radius:0;height:62px;padding:5px 0 4px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:13px;line-height:1.2;background:none}
+#bar button+button{border-left:2px solid var(--soft)}#bar button[aria-pressed=true],#bar button[aria-expanded=true]{background:var(--rose)}#bar button:active{transform:none;background:var(--soft)}
+#bar button:focus-visible{outline-offset:-4px}
+/* sheets */
+.sheet{position:fixed;inset:auto 0 0;margin:auto;width:min(480px,100%);max-height:min(60vh,600px);overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;border-bottom:0;padding:14px 18px calc(22px + var(--b));z-index:5;box-shadow:none;animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;margin:-14px -18px 0;padding:12px 18px 8px;background:var(--snow);z-index:1}
+h2{font-size:21px;font-weight:800;margin:0;line-height:1.2}h3{font-size:16px;font-weight:800;margin:20px 0 7px}
+.sheet p{margin:6px 0;font-weight:500}.x{width:44px;padding:0;display:grid;place-items:center;flex:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}.seg button{padding:4px 6px;line-height:1.2}
+.need{display:grid;grid-template-columns:26px 104px 1fr;align-items:center;gap:9px;margin:7px 0}.need i,.tr i{height:12px;border:2px solid var(--ink);border-radius:9px;background:var(--soft);overflow:hidden;display:block}.need b,.tr b{display:block;height:100%;background:var(--sky)}
+.need svg.i{width:23px;height:23px}.tr{display:grid;grid-template-columns:139px 1fr;align-items:center;gap:9px;margin:7px 0}.tr b{background:var(--rose)}
+#log{list-style:none;margin:0;padding:0}#log li{padding:9px 0;border-top:2px solid var(--soft);display:grid;grid-template-columns:64px 1fr;gap:10px;font-weight:500}#log time{font-size:13px;font-variant-numeric:tabular-nums;padding-top:1px}
+#log li.day{display:block;font-weight:800;border:0;padding:14px 0 6px}#log li.day+li{border-top:0;padding-top:2px}
+input[type=text]{width:100%;height:48px;border:2.5px solid var(--ink);border-radius:13px;background:#fff;padding:0 13px;font-size:17px;user-select:text;-webkit-user-select:text}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;display:block;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;border:2.5px solid var(--ink);background:linear-gradient(90deg,#fde68a 0 5.3%,#86efac 5.3% 13.3%,#7dd3fc 13.3% 56.7%,#cbd5e1 56.7%)}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;border:2.5px solid var(--ink);background:linear-gradient(90deg,#fde68a 0 5.3%,#86efac 5.3% 13.3%,#7dd3fc 13.3% 56.7%,#cbd5e1 56.7%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10.5px;border-radius:50%;background:var(--snow);border:2.5px solid var(--ink);box-shadow:inset 0 0 0 5px var(--rose)}
+input[type=range]::-moz-range-thumb{width:23px;height:23px;border-radius:50%;background:var(--rose);border:2.5px solid var(--ink)}
+.eyes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.eyes button{padding:0;display:grid;place-items:center}.eyes i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink)}
+.wide{width:100%}.go{background:var(--sun);font-size:17px;min-height:52px;width:100%;margin-top:16px;box-shadow:0 4px 0 var(--ink)}
+label{display:block;font-weight:800;margin:14px 0 6px}
+a{color:#0369a1}#sci li{margin:8px 0;font-weight:500}#sci{padding-left:18px;margin:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;background:#a9dcf5;transition:opacity .5s;text-align:center;padding:24px;z-index:9}
+@media(max-width:700px) and (min-height:481px){.open #who,.open #clock,.open #side,.open #dock{visibility:hidden}}
+@media(min-width:701px) and (min-height:481px){.sheet{inset:auto calc(20px + var(--r)) 20px auto;width:400px;max-height:calc(100vh - 40px);border-bottom:2.5px solid var(--ink);border-radius:24px;padding-bottom:22px}}
+@media(max-height:480px){#clock{left:calc(326px + var(--l));top:calc(10px + var(--t))}#scalepop{left:calc(326px + var(--l));top:calc(60px + var(--t))}#bar button{height:50px}#side{grid-auto-flow:column}.sheet{max-height:92vh}#bubble{max-width:360px}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}#bubble{transition:none}}
+</style>
+<!-- Three.js as ES modules from a CDN -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"}}</script>
+</head><body>
+<div id="load">Waking the Husky…</div>
+<div id="hud" hidden>
+  <button id="who" class="card"><span class="row"><span id="nm"></span><span id="age"></span><span id="stage"></span></span><span id="needs"></span></button>
+  <button id="clock" aria-haspopup="true" aria-expanded="false"></button>
+  <div id="scalepop" class="pop card" hidden></div>
+  <div id="side"><button id="mute"></button><button id="book"></button><button id="gear"></button></div>
+  <div id="dock"><button id="bubble" class="card off" aria-live="polite"></button><div id="sub" hidden></div><nav id="bar" class="card"></nav></div>
+</div>
+<section id="sheet" class="sheet card" hidden role="dialog" aria-modal="false"></section>
+<script>setTimeout(()=>{const l=document.getElementById('load');if(l&&!window.__h)l.textContent='Three.js could not load or WebGL is off. Check the connection and reload.'},20000)</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* =====================================================================
+   CONFIG: everything you are likely to tune lives here
+   ===================================================================== */
+const CONFIG = {
+  eyeScale: 1.0,             // <<< EYE SCALE: overall size of both eyes (age multiplies this)
+  outline: 0.0022,           // <<< OUTLINE THICKNESS: ink width, relative to distance from camera
+  outlineColor: '#1A1D24',
+  toonThresholds: [0.02, 0.42], // <<< CEL-SHADING THRESHOLDS: N·L where shadow->mid and mid->light switch
+  toonLevels: [0.0, 0.62, 1.0], // brightness of the three bands (shadow is filled by the sky light)
+  rim: 0.30,                 // strength of the stylised rim highlight
+  speed: { breath: 1, tail: 1, ears: 1, blink: 1 }, // <<< ANIMATION SPEEDS: multipliers over the age curves
+  simulate: { young: 0.16, grown: 0.55 }, // years per second while "Simulate Time" runs (below / above age 2)
+  expression: {              // <<< EXPRESSION BLEND SPEEDS: higher = snappier (per second)
+    blend: 6.5, sleepyBlend: 1.8, lean: 7,
+    petRelease: 1.5,         // seconds after the last stroke before the face returns to neutral
+    sleepAfter: 15,          // seconds without interaction before the dog gets sleepy
+    curiousHold: 2.6,        // seconds a hover or tap keeps it curious
+    strokePixels: 10,        // how far you must rub before it counts as petting
+  },
+  cell: 0.0135,              // sculpt resolution: smaller = smoother mesh, slower start
+};
+/* Iris colours: [top, middle, bottom]. Right and left are the dog's own right and left. */
+const IRIS = { blue: ['#0b4a86', '#38BDF8', '#c9f1ff'], brown: ['#3a1a0c', '#8a4b22', '#e2a869'], amber: ['#6b3a06', '#d98a1c', '#ffe08a'], green: ['#14513f', '#46b48a', '#d3ffe0'] };
+const EYES = { 'Ice blue': ['blue', 'blue'], 'Brown': ['brown', 'brown'], 'Blue and brown': ['blue', 'brown'], 'Amber': ['amber', 'amber'], 'Green': ['green', 'green'] };
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z), { lerp, clamp, smoothstep } = THREE.MathUtils, C = h => new THREE.Color(h);
+const rng = (s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296)(7);
+
+/* =====================================================================
+   1. SKELETON: joint pivots of the adult dog. Units: withers are about 1.
+      root > pelvis > spine > chest > neck > head > ears, muzzle, nose
+      pelvis > tail1..tail5, legs hang from chest and pelvis
+   ===================================================================== */
+const JOINTS = { // name: [parent, x, y, z]
+  pelvis: ['root', 0, .87, -.44], spine: ['pelvis', 0, .885, -.18], chest: ['spine', 0, .86, .14], neck: ['chest', 0, .98, .33], head: ['neck', 0, 1.26, .50],
+  muzzle: ['head', 0, 1.305, .69], nose: ['muzzle', 0, 1.336, .866], jaw: ['head', 0, 1.262, .69], earL: ['head', .100, 1.496, .520], earR: ['head', -.100, 1.496, .520],
+  tail1: ['pelvis', 0, .95, -.60], tail2: ['tail1', 0, 1.090, -.665], tail3: ['tail2', .010, 1.240, -.650], tail4: ['tail3', .030, 1.335, -.515], tail5: ['tail4', .055, 1.290, -.360],
+};
+for (const [s, x] of [['L', 1], ['R', -1]]) Object.assign(JOINTS, {
+  ['armU' + s]: ['chest', .118 * x, .74, .27], ['armL' + s]: ['armU' + s, .128 * x, .52, .215], ['armP' + s]: ['armL' + s, .128 * x, .22, .235], ['pawF' + s]: ['armP' + s, .128 * x, .05, .255],
+  ['legU' + s]: ['pelvis', .105 * x, .74, -.42], ['legL' + s]: ['legU' + s, .128 * x, .53, -.315], ['legP' + s]: ['legL' + s, .125 * x, .28, -.545], ['pawH' + s]: ['legP' + s, .125 * x, .05, -.515] });
+const REST = {}; for (const k in JOINTS) REST[k] = V(...JOINTS[k].slice(1)); REST.root = V(0, 0, 0);
+const NAMES = Object.keys(JOINTS), root = new THREE.Group(), joint = { root }, shape = {};
+// each joint carries a "shape" bone. Joints rotate and move, shape bones only scale, so stretching a limb never shears its children.
+const AXIS = {}; for (const s of 'LR') for (const [a, b] of [['armU', 'armL'], ['armL', 'armP'], ['armP', 'pawF'], ['legU', 'legL'], ['legL', 'legP'], ['legP', 'pawH']]) AXIS[a + s] = REST[b + s].clone().sub(REST[a + s]).normalize();
+for (let i = 1; i < 5; i++) AXIS['tail' + i] = REST['tail' + (i + 1)].clone().sub(REST['tail' + i]).normalize(); AXIS.tail5 = V(.01, -.17, .06).normalize();
+AXIS.neck = REST.head.clone().sub(REST.neck).normalize();
+for (const k of NAMES) { const g = joint[k] = new THREE.Group(), b = shape[k] = new THREE.Bone(); g.name = k; b.name = k + 'Shape'; joint[JOINTS[k][0]].add(g); g.add(b); g.position.copy(REST[k]).sub(REST[JOINTS[k][0]]); if (AXIS[k]) b.quaternion.setFromUnitVectors(V(0, 1, 0), AXIS[k]); }
+root.updateMatrixWorld(true); const skeleton = new THREE.Skeleton(NAMES.map(k => shape[k])), BI = Object.fromEntries(NAMES.map((k, i) => [k, i]));
+
+/* =====================================================================
+   2. SCULPT: smooth-blended volumes, meshed once into a single clean skin
+   ===================================================================== */
+const prim = [], ell = (b, x, y, z, a, c, d, k = .05, j = 0) => prim.push({ b: BI[b], e: 1, x, y, z, a, c, d, k, j }), cone = (b, p, q, r, s, k = .05, j = 0) => { const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2]; prim.push({ b: BI[b], x: p[0], y: p[1], z: p[2], dx, dy, dz, i: 1 / (dx * dx + dy * dy + dz * dz), r, s, k, j }); }, at = n => REST[n].toArray();
+// trunk: proud deep chest, tucked waist
+ell('chest', 0, .815, .175, .150, .205, .225); ell('chest', 0, .90, .29, .125, .165, .135, .08); ell('chest', 0, .865, .01, .132, .150, .20, .08); ell('chest', 0, .975, .13, .088, .070, .17, .09); ell('spine', 0, .842, -.19, .134, .160, .23, .09); ell('pelvis', 0, .858, -.42, .142, .152, .185, .08);
+cone('neck', [0, .97, .30], [0, 1.27, .475], .138, .092, .07);
+// head: round skull, soft cheeks, short clean muzzle, separate lower jaw
+ell('head', 0, 1.388, .562, .172, .158, .168, .05); ell('head', 0, 1.430, .500, .146, .118, .130, .06); // domed cranium, full at the upper back
+ for (const x of [1, -1]) ell('head', .078 * x, 1.315, .60, .100, .095, .112, .05);
+cone('muzzle', [0, 1.312, .69], [0, 1.303, .815], .090, .060, .050); cone('muzzle', [0, 1.342, .69], [0, 1.336, .828], .050, .037, .035); for (const x of [1, -1]) { ell('head', .056 * x, 1.448, .684, .052, .038, .044, .05); ell('head', .092 * x, 1.322, .660, .056, .046, .056, .05); } // brow ridge makes the stop; soft cheek below each eye
+ // snout tapers to the nose
+const jawPrim = []; { const o = prim.length; cone('jaw', [0, 1.272, .655], [0, 1.262, .795], .056, .038, .02); jawPrim.push(...prim.splice(o)); } // lower jaw is its own mesh, so the mouth can open
+for (const [s, x] of [['L', 1], ['R', -1]]) {
+  ell('chest', .100 * x, .77, .255, .062, .155, .10, .05); cone('armU' + s, [.112 * x, .72, .265], at('armL' + s), .072, .049, .05); cone('armL' + s, at('armL' + s), at('armP' + s), .049, .037, .010, 1); cone('armP' + s, at('armP' + s), [.128 * x, .065, .258], .037, .038, .008, 1);
+  ell('legU' + s, .098 * x, .745, -.43, .084, .190, .138, .07); cone('legU' + s, [.105 * x, .70, -.40], at('legL' + s), .090, .058, .05, 1); cone('legL' + s, at('legL' + s), at('legP' + s), .058, .035, .014, 1); cone('legP' + s, at('legP' + s), [.125 * x, .065, -.518], .035, .036, .008, 1);
+  for (const [p, z, px] of [['pawF', .275, .128], ['pawH', -.495, .125]]) { ell(p + s, px * x, .045, z, .050, .043, .066, .024, 1); for (const t of [-1.5, -.5, .5, 1.5]) ell(p + s, px * x + t * .0245, .032, z + .052 - Math.abs(t) * .009, .0165, .030, .030, .008, 1); }
+}
+for (let i = 1; i < 6; i++) { const r = [0, .046, .066, .084, .082, .062, .025]; if (i < 2) cone('tail' + i, at('tail' + i), at('tail2'), r[i], .05, .06); } // only the root of the tail, the plume is a separate loft
+const pd = (o, x, y, z) => { x -= o.x; y -= o.y; z -= o.z; if (o.e) { const u = x / o.a, v = y / o.c, w = z / o.d, k0 = Math.sqrt(u * u + v * v + w * w); if (k0 < 1e-5) return -Math.min(o.a, o.c, o.d); const p = u / o.a, q = v / o.c, r = w / o.d; return k0 * (k0 - 1) / Math.sqrt(p * p + q * q + r * r); } const h = clamp((x * o.dx + y * o.dy + z * o.dz) * o.i, 0, 1); x -= o.dx * h; y -= o.dy * h; z -= o.dz * h; return Math.sqrt(x * x + y * y + z * z) - (o.r + (o.s - o.r) * h); };
+const headPrim = prim.filter(o => o.b === BI.head || o.b === BI.muzzle);
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
+function sdf(x, y, z, L = prim) { // limbs (j) are joined into one chain first, then blended into the body, so joints don't swell
+  let d = 9, g = 9, k = .05; for (const o of L) { const e = pd(o, x, y, z); if (o.j) g = smin(g, e, o.k); else { d = smin(d, g, k); g = e; k = o.k; } } d = smin(d, g, k);
+  // shallow eye sockets, so the eyes sit slightly recessed in the face
+  const sx = Math.abs(x) - .100, sy = y - 1.392, sz = z - .775, s = .058 - Math.sqrt(sx * sx * .8 + sy * sy + sz * sz), h = Math.max(.05 - Math.abs(d - s), 0) / .05; return s > -.1 ? Math.max(d, s) + h * h * .0125 : d; }
+const grad = (p, L, e = .002) => V(sdf(p.x + e, p.y, p.z, L) - sdf(p.x - e, p.y, p.z, L), sdf(p.x, p.y + e, p.z, L) - sdf(p.x, p.y - e, p.z, L), sdf(p.x, p.y, p.z + e, L) - sdf(p.x, p.y, p.z - e, L)).normalize();
+function snap(p, n = 4, L) { for (let i = 0; i < n; i++) p.addScaledVector(grad(p, L), -sdf(p.x, p.y, p.z, L)); return p; }
+/* bone weights come from how close each volume is, so joints bend smoothly */
+function weights(p) { const m = new Map(); for (const o of prim) { const d = pd(o, p.x, p.y, p.z), q = m.get(o.b); if (q === undefined || d < q) m.set(o.b, d); } const a = [...m].sort((u, v) => u[1] - v[1]).slice(0, 4), w = a.map(q => Math.exp(-(q[1] - a[0][1]) / .028)), s = w.reduce((u, v) => u + v); return [a.map(q => q[0]), w.map(q => q / s)]; }
+const HEADB = new Set(['head', 'muzzle', 'jaw'].map(k => BI[k])), TAILB = new Set([1, 2, 3, 4, 5].map(k => BI['tail' + k]));
+class Skin { // small geometry builder for everything that bends with the skeleton
+  constructor() { this.p = []; this.n = []; this.i = []; this.si = []; this.sw = []; this.part = []; this.root = []; this.reg = []; this.uv = []; }
+  vert(p, n, w, o = {}) { this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.si.push(...w[0]); this.sw.push(...w[1]); let h = 0, t = 0; w[0].forEach((b, i) => { if (HEADB.has(b)) h += w[1][i]; if (TAILB.has(b)) t += w[1][i]; }); this.part.push(h, t); const r = o.root || p; this.root.push(r.x, r.y, r.z); this.reg.push(o.reg || 0); this.uv.push(...(o.uv || [0, 0])); return this.p.length / 3 - 1; }
+  geo() { const g = new THREE.BufferGeometry(), f = (n, a, s) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); f('position', this.p, 3); f('normal', this.n, 3); f('uv', this.uv, 2); f('aPart', this.part, 2); f('aRoot', this.root, 3); f('aReg', this.reg, 1); f('skinWeight', this.sw, 4); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.si, 4)); g.setIndex(this.i); return g; }
+}
+function sculpt(prims = prim, wf = weights, h = CONFIG.cell, lo = [-.24, -.03, -.92], size = [.48, 1.62, 1.90]) { // surface nets on a sparse grid, then every vertex is pulled exactly onto the volume
+  const sdf_ = (x, y, z) => sdf(x, y, z, prims), B = 5, n = size.map(v => Math.ceil(v / h / B) * B + 1), [X, Y, Z] = n, F = new Float32Array(X * Y * Z).fill(NaN), id = (x, y, z) => x + X * (y + Y * z), S = new Skin(), vi = new Map(), R = h * B * .87 * 1.7;
+  const cells = []; for (let z = 0; z < Z - 1; z += B) for (let y = 0; y < Y - 1; y += B) for (let x = 0; x < X - 1; x += B) { if (Math.abs(sdf_(lo[0] + (x + B / 2) * h, lo[1] + (y + B / 2) * h, lo[2] + (z + B / 2) * h)) > R + .02) continue; cells.push([x, y, z]); for (let c = z; c <= z + B; c++) for (let b = y; b <= y + B; b++) for (let a = x; a <= x + B; a++) { const i = id(a, b, c); if (F[i] !== F[i]) F[i] = sdf_(lo[0] + a * h, lo[1] + b * h, lo[2] + c * h); } }
+  for (const [x0, y0, z0] of cells) for (let z = z0; z < z0 + B; z++) for (let y = y0; y < y0 + B; y++) for (let x = x0; x < x0 + B; x++) { let m = 0, sx = 0, sy = 0, sz = 0, k = 0; const f = []; for (let c = 0; c < 8; c++) { f[c] = F[id(x + (c & 1), y + (c >> 1 & 1), z + (c >> 2))]; if (f[c] < 0) m |= 1 << c; } if (!m || m === 255) continue;
+    for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) if (!(a & b) && (f[a] < 0) !== (f[a | b] < 0)) { const t = f[a] / (f[a] - f[a | b]); sx += (a & 1) + (b === 1 ? t : 0); sy += (a >> 1 & 1) + (b === 2 ? t : 0); sz += (a >> 2) + (b === 4 ? t : 0); k++; }
+    const p = snap(V(lo[0] + (x + sx / k) * h, lo[1] + (y + sy / k) * h, lo[2] + (z + sz / k) * h), 2, prims); vi.set(id(x, y, z), (() => { const n = grad(p, prims), q = sdf_(p.x + n.x * .03, p.y + n.y * .03, p.z + n.z * .03) / .03; const w = wf(p), of = b => { const i = w[0].indexOf(BI[b]); return i < 0 ? 0 : w[1][i]; }; return S.vert(p, n, w, { reg: Math.max(1 - smoothstep(q, .74, .985), smoothstep(Math.min(of('neck'), of('head')), .10, .28)) }); })()); } // no ink in the head and neck fold
+  const quad = (a, b, c, d, f) => { if (a === undefined || b === undefined || c === undefined || d === undefined) return; f ? S.i.push(a, c, b, a, d, c) : S.i.push(a, b, c, a, c, d); };
+  for (const i of vi.keys()) { const s = F[i] < 0, dx = 1, dy = X, dz = X * Y, g = j => vi.get(j);
+    if (F[i + dx] < 0 !== s) quad(g(i), g(i - dy), g(i - dy - dz), g(i - dz), !s); if (F[i + dy] < 0 !== s) quad(g(i), g(i - dz), g(i - dz - dx), g(i - dx), !s); if (F[i + dz] < 0 !== s) quad(g(i), g(i - dx), g(i - dx - dy), g(i - dy), !s); }
+  return S.geo();
+}
+
+/* =====================================================================
+   3. FUR TUFTS: layered, curved anime spikes. Region 0 cheeks, 1 mane and body, 2 tail
+   ===================================================================== */
+const FUR = new Skin(), PLUME = new Skin();
+function tuft(p, dir, len, wid, reg, curl = .35, flat = .42) {
+  const r = snap(p.clone()), n = grad(r), w = weights(r), d = dir.clone().addScaledVector(n, -dir.dot(n)).normalize(), side = V().crossVectors(d, n).normalize(), base = r.clone().addScaledVector(n, -wid * .30), rings = 7, K = 8, idx = [];
+  for (let i = 0; i <= rings; i++) { const t = i / rings, c = base.clone().addScaledVector(d, len * t).addScaledVector(n, len * (.42 * t - curl * t * t)), k = wid * (i === rings ? .001 : Math.pow(1 - t, .72) * (.80 + .55 * t)); idx.push([]);
+    for (let j = 0; j < K; j++) { const a = j / K * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), q = c.clone().addScaledVector(side, x * k).addScaledVector(n, y * k * flat); const nn = side.clone().multiplyScalar(x * .38).addScaledVector(n, y > -.2 ? 1.1 + y * .4 : y).addScaledVector(d, .18 * t).normalize(); idx[i].push(FUR.vert(q, nn, w, { root: base, reg, uv: [0, t] })); } }
+  for (let i = 0; i < rings; i++) for (let j = 0; j < K; j++) { const a = idx[i][j], b = idx[i][(j + 1) % K], c = idx[i + 1][(j + 1) % K], e = idx[i + 1][j]; FUR.i.push(a, c, b, a, e, c); }
+}
+function growFur() {
+  const J = (a = .14) => 1 + (rng() - .5) * 2 * a;
+  // the torso stays a smooth sculpted surface; locks grow only where a husky's coat naturally breaks
+  // chest ruff: three neat rows on the front of the neck and breastbone, ending above the front legs
+  const N0 = V(0, 1.10, .42), N1 = V(0, .90, .30), ax = N1.clone().sub(N0).normalize(), U1 = V(1, 0, 0), U2 = V().crossVectors(ax, U1).normalize(); if (U2.z < 0) U2.negate();
+  [[0, 5, 1.10, .125], [.45, 6, 1.15, .145], [.90, 5, .85, .150], [1.25, 3, .42, .130]].forEach(([t, n, arc, l]) => { const c = N0.clone().lerp(N1, t); for (let k = 0; k < n; k++) { const a = ((k + .5) / n * 2 - 1) * arc, d = U1.clone().multiplyScalar(Math.sin(a)).addScaledVector(U2, Math.cos(a)); tuft(c.addScaledVector(d, .17), V(d.x * .25, -1, -.05), l * J(.12), .050, 1, .20); c.addScaledVector(d, -.17); } });
+  for (const x of [1, -1]) {
+    // subtle cheek tufts
+    [[.160, 1.385, .535, .095, .038], [.163, 1.325, .550, .110, .042], [.150, 1.268, .565, .090, .038]].forEach(([a, b, c, l, w], i) => tuft(V(a * x, b, c), V(.45 * x, -.45 - i * .15, -.75), l, w, 0, .20));
+    // light feathering on the back of the upper legs
+    [[.60, .175, .080], [.54, .165, .078], [.48, .170, .066]].forEach(([b, c, l]) => tuft(V(.130 * x, b, c), V(.03 * x, -.85, -.5), l, .030, 1, .10));
+    [[.72, -.60, .100], [.66, -.59, .100], [.60, -.56, .085]].forEach(([b, c, l], i) => { for (const o of i % 2 ? [.125] : [.100, .148]) tuft(V(o * x, b, c), V(.06 * x, -1, -.20), l * J(.08), .046, 1, .16); });
+  }
+}
+
+/* ---- tail plume: ONE smooth loft along a Catmull-Rom sickle curve, swelling in the middle, soft at the tip ---- */
+const TAILCURVE = new THREE.CatmullRomCurve3([V(0, .905, -.52), REST.tail1, REST.tail2, REST.tail3, REST.tail4, REST.tail5, V(.082, 1.150, -.315), V(.105, 1.075, -.440)]), TAILKNOT = [1, 2, 3, 4, 5].map(i => i / 7);
+const tailRadius = t => .132 * Math.pow(Math.sin(Math.PI * Math.pow(clamp(t, 0, 1), .92) * .93 + .10), .80) * smoothstep(1 - t, -.04, .27) + .0006; // <<< TAIL THICKNESS along its length (0 root, 1 tip)
+function tailWeights(t) { let i = 0; while (i < 4 && t > TAILKNOT[i + 1]) i++; if (t < TAILKNOT[0]) { const u = smoothstep(t, .04, TAILKNOT[0]); return [[BI.pelvis, BI.tail1, 0, 0], [1 - u, u, 0, 0]]; } const u = i > 3 ? 0 : smoothstep(t, TAILKNOT[i], TAILKNOT[i + 1]); return [[BI['tail' + (i + 1)], BI['tail' + Math.min(5, i + 2)], 0, 0], [1 - u, u, 0, 0]]; }
+const tailFrame = t => { const T = TAILCURVE.getTangent(t), u = V(1, 0, 0), v = V().crossVectors(T, u).normalize(); return [TAILCURVE.getPoint(t), T, u, v]; };
+function loftTail() { const S = new Skin(), n = 64, m = 26; for (let i = 0; i <= n; i++) { const t = i / n, [c, T, u, v] = tailFrame(t), r = tailRadius(t), dr = (tailRadius(Math.min(1, t + .01)) - tailRadius(Math.max(0, t - .01))) / .02 / TAILCURVE.getLength(), w = tailWeights(t); for (let j = 0; j <= m; j++) { const a = j / m * Math.PI * 2, d = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)); S.vert(c.clone().addScaledVector(d, r), i === n ? T : d.clone().addScaledVector(T, -dr).normalize(), w); } }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; S.i.push(a, a + 1, b, a + 1, b + 1, b); } S.part = S.part.map((_, i) => i % 2); return S.geo(); }
+/* a few long locks lie almost flat (about 12 degrees) on the plume and are sunk into it. They get no outline of their own. */
+function plumeLocks() { const lock = (t, ang, len, wid, lift = .34) => { const [c, T, u, v] = tailFrame(t), d = u.clone().multiplyScalar(Math.cos(ang)).addScaledVector(v, Math.sin(ang)).normalize(), sd = V().crossVectors(d, T).normalize(), r = tailRadius(t), idx = [], R = 9, K = 8, L = TAILCURVE.getLength();
+    for (let i = 0; i <= R; i++) { const q = i / R, tt = Math.min(1, t + q * len / L), [cc, TT] = tailFrame(tt), over = Math.max(0, t + q * len / L - 1) * L, k = wid * (i === R ? .001 : Math.pow(1 - q, .7) * (.72 + .6 * q)), o = tailRadius(tt) * (1 - .06 * (1 - q)) - wid * .10 + len * lift * q * .42, p = cc.clone().addScaledVector(TT, over).addScaledVector(d, Math.max(o, 0)), w = tailWeights(tt); idx.push([]);
+      for (let j = 0; j < K; j++) { const a = j / K * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), pos = p.clone().addScaledVector(sd, x * k).addScaledVector(d, y * k * .38), n = d.clone().addScaledVector(sd, x * .35).normalize(); idx[i].push(PLUME.vert(pos, n, w, { root: cc.clone().addScaledVector(d, tailRadius(tt) * .7), reg: 2, uv: [0, q] })); } }
+    for (let i = 0; i < R; i++) for (let j = 0; j < K; j++) { const a = idx[i][j], b = idx[i][(j + 1) % K], c2 = idx[i + 1][(j + 1) % K], e = idx[i + 1][j]; PLUME.i.push(a, b, c2, a, c2, e); } };
+  const outer = Math.PI / 2; // side facing the outside of the curl
+  for (let i = 0; i < 10; i++) { const t = .08 + i * .078; for (const a of i % 2 ? [-.40, .40] : [-.82, 0, .82]) lock(t, outer + a, .225, .066, .24); }
+  PLUME.part = PLUME.part.map((_, i) => i % 2); return PLUME.geo(); }
+
+/* =====================================================================
+   4. CEL-SHADED MATERIALS
+   ===================================================================== */
+const ramp = (() => { const n = 128, a = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const d = (i + .5) / n * 2 - 1, v = CONFIG.toonLevels[d < CONFIG.toonThresholds[0] ? 0 : d < CONFIG.toonThresholds[1] ? 1 : 2] * 255; a.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(a, n, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const U = { uDark: { value: C('#2D3138') }, uWhite: { value: C('#F1EFEA') }, uMask: { value: 1 }, uFrostC: { value: C('#CBD5E1') }, uFrost: { value: 0 }, uJag: { value: 1 }, uFur: { value: V(1, 1, 1) }, uRim: { value: CONFIG.rim }, uOut: { value: CONFIG.outline }, uInk: { value: C(CONFIG.outlineColor) }, uMouth: { value: 0 }, uBlush: { value: 0 }, uBrow: { value: new THREE.Vector2(.31, 0) }, uBlushC: { value: C('#F472B6') } };
+/* Husky markings, drawn analytically in the rest pose so the borders stay razor sharp at any zoom */
+const COAT = `
+uniform vec3 uDark,uWhite,uFrostC,uInk; uniform vec3 uBlushC; uniform float uFrost,uJag,uMouth,uBlush; uniform vec2 uBrow; uniform float uMask; varying float vT0; varying vec3 vP; varying vec2 vPart;
+float tri(float x){return abs(fract(x)-.5)*2.;}
+float jag(float t,float f,float a){return (tri(t*f)+.5*tri(t*f*2.3+.37)-.75)*a*uJag;}
+float edge(float s){float w=min(fwidth(s)*.8,.004)+1e-5; /* capped: no dashes where head and body markings meet */ return smoothstep(-w,w,s);}
+float el(vec2 p,vec2 c,vec2 r){return (1.-length((p-c)/r))*min(r.x,r.y);}
+vec3 coat(vec3 p){
+  float ax=abs(p.x), white, frost=0., soft=0.; vec3 q=p-vec3(0.,1.38,.565); float brow=-1.,mouth=-1.,inside=-1.,blush=0.;
+  if(vPart.y>.5){ vec2 c=p.zy-vec2(-.490,1.185); float a=atan(c.y,c.x); white=min(.150+jag(a,2.6,.022)-length(c),p.y-1.06); }
+  else if(vPart.x>.5){
+    float front=q.z-.02;
+    float cheek=min(.012-smoothstep(.09,.15,ax)*.03-q.y, q.z+.035+jag(q.y+ax*.4,17.,.006));
+    float bc=cos(uBrow.x), bs=sin(uBrow.x); vec2 bp=mat2(bc,-bs,bs,bc)*(vec2(ax,q.y-uBrow.y)-mix(vec2(.074,.066),vec2(.070,.074),uMask));
+    float patch_=el(bp,vec2(0.),mix(vec2(.052,.040),vec2(.040,.024),uMask)); // cream eyebrow spots
+    float blaze=(.017*(1.-q.y/.17)+.004-ax);
+    float bridge=min(.052-q.y*.75-ax,.075-q.y);
+    white=max(max(cheek,-.105-q.y+jag(p.z,14.,.006)),min(front,max(patch_,max(min(blaze,.150-q.y),bridge))));
+    vec2 b=bp-vec2(.002,.014)*(1.-uMask); brow=min(front,el(b,vec2(0.),vec2(.021,.0085)))-uMask*.02;
+    float er=el(vec2(ax-.100,q.y-.012-(ax-.100)*.12),vec2(0.),vec2(.038,.022))-(1.-uMask)*.03; white=min(white,-er); // charcoal framing around the eyes
+    float u=ax+max(0.,.862-p.z)*.62, ym=1.287-.013*sin(3.1416*min(u/.055,1.))+.030*smoothstep(.055,.150,u);
+    mouth=min((.0032*(1.-.6*smoothstep(.08,.145,u)))-abs(p.y-ym),.142-u); mouth=max(mouth,min(.0022-ax,min(p.y-1.285,1.322-p.y))); mouth=min(mouth,p.z-.70); inside=min(ym-.001-.075*smoothstep(.075,.150,u)-p.y,.150-u); blush=1.-smoothstep(.35,1.,length((vec2(ax,q.y)-vec2(.118,-.052))/vec2(.040,.022)));
+    frost=edge(min(white+.006+jag(ax+q.y,34.,.005),front))*.95+smoothstep(.10,.2,q.z)*.6;
+  } else {
+    float yb=mix(.45+jag(p.z*1.2+p.y*.5,9.,.025)+(p.z+.45)*.55,.755,smoothstep(-.36,-.20,p.z)); yb=mix(yb,.625,smoothstep(.10,.18,p.z));
+    float f=(p.z-.33)*.857-(p.y-.98)*.514;
+    white=max(yb-p.y+jag(p.z+p.y*.25,13.,.014), f-.052+jag(p.y,13.,.022));
+  }
+  vec3 dark=mix(mix(uDark,uDark*1.9+.012,soft*.75),uFrostC,uFrost*clamp(frost,0.,1.)); vec3 wh=mix(uWhite,uFrostC,uFrost*frost*.22);
+  vec3 c=mix(dark,wh,edge(white)); c=mix(c,mix(uDark,uFrostC,uFrost*.75),edge(brow));
+  if(p.y<.062){ float cx=p.z>0.?.128:.125; float zt=p.z>0.?.275:-.495; float o=abs(ax-cx); float g=max(.0017-abs(o-.0245),.0017-o); c=mix(c,uInk,edge(min(min(g,p.z-zt-.038),p.y-.012))*.85); } // toe grooves
+  c=mix(c,uBlushC,blush*step(0.,q.z)*uBlush*.55); // rosy cheeks when happy
+  #ifdef JAW
+  inside=p.y-1.274-.045*smoothstep(.735,.675,p.z); mouth=-1.;
+  #endif
+  c=mix(c,vec3(.23,.045,.085),edge(inside)*uMouth); // mouth interior, only while the jaw is open
+  return mix(c,uInk,edge(mouth));
+}`;
+const hookFur = s => { s.uniforms.uFur = U.uFur; s.vertexShader = 'attribute vec3 aRoot; attribute float aReg; uniform vec3 uFur;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed=mix(aRoot,transformed,aReg<.5?uFur.x:aReg<1.5?uFur.y:uFur.z);'); };
+function toon({ sten = 0, jaw = 0, color = '#ffffff', coat = 0, fur = 0, rim = 1, ...o } = {}) {
+  const m = new THREE.MeshToonMaterial({ color, gradientMap: ramp, ...o }); if (sten) Object.assign(m, { stencilWrite: true, stencilRef: sten, stencilZPass: THREE.ReplaceStencilOp });
+  m.onBeforeCompile = s => { for (const k in U) s.uniforms[k] = U[k]; if (fur) hookFur(s);
+    if (coat) { s.vertexShader = 'attribute vec2 aPart; varying float vT0; varying vec3 vP; varying vec2 vPart;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vT0=uv.y; vP='+(fur?'mix(aRoot,position,aReg>1.5?.9:.22)':'position')+'; vPart=aPart;\n#include <begin_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + (jaw ? '#define JAW\n' : '') + COAT).replace('#include <color_fragment>', 'diffuseColor.rgb*=coat(vP)' + (fur ? '; { float tip=edge(vT0-.42+.10*sin(vP.x*90.+vP.z*70.)), dk=1.-smoothstep(.12,.45,diffuseColor.g); diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(.82,.82,.87),vec3(1.),tip),diffuseColor.rgb*mix(1.,1.45,tip),dk); }' : '') + ';'); }
+    s.fragmentShader = 'uniform float uRim;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 nv=normalize(normal), vv=normalize(vViewPosition); float fr=1.-max(dot(nv,vv),0.); float r=smoothstep(.66,.70,fr)*smoothstep(-.1,.5,nv.y+nv.x*.35); ${coat ? `float dk=1.-smoothstep(.10,.40,diffuseColor.g), nl=dot(nv,directionalLights[0].direction); outgoingLight+=diffuseColor.rgb*dk*(.55*smoothstep(.30,.31,nl)+.75*smoothstep(.70,.71,nl)); // clear light bands on the dark coat\n` : ''} outgoingLight+=uRim*${rim.toFixed(2)}*r*mix(diffuseColor.rgb,vec3(.80,.93,1.),.55); }\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'toon' + coat + fur + rim + jaw; return m;
+}
+/* inverted-hull ink: the same mesh, back faces only, pushed out along its normals */
+function ink(fur, sten = 0) { const m = new THREE.MeshBasicMaterial({ color: CONFIG.outlineColor, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 500 }); if (sten) Object.assign(m, { stencilWrite: true, stencilRef: sten, stencilFunc: THREE.NotEqualStencilFunc }); // drawn last, and only outside that fur group: no ink inside overlapping tufts
+  m.onBeforeCompile = s => { s.uniforms.uOut = U.uOut; if (fur) hookFur(s); s.vertexShader = 'uniform float uOut;\n' + (fur ? '' : 'attribute float aReg;\n') + // aReg on the body: 1 in concave folds, where ink would bleed through
+     s.vertexShader.replace('#include <project_vertex>', `#ifndef USE_SKINNING\n#include <beginnormal_vertex>\n#endif\n#include <project_vertex>\n mvPosition.xyz+=normalize(normalMatrix*objectNormal)*uOut*${fur ? '1.' : '(1.-2.*aReg)'}*clamp(-mvPosition.z,1.,9.); gl_Position=projectionMatrix*mvPosition;`); }; m.customProgramCacheKey = () => 'ink' + fur; return m; }
+const INK = ink(0, 3), INKT = ink(0, 2);
+
+/* =====================================================================
+   5. ASSEMBLE THE DOG
+   ===================================================================== */
+const dog = new THREE.Group(); dog.add(root);
+const bindId = new THREE.Matrix4();
+function skinned(geo, mat, inkMat) { const add = (m, sh) => { const s = new THREE.SkinnedMesh(geo, m); s.bind(skeleton, bindId); s.frustumCulled = false; s.castShadow = s.receiveShadow = sh; dog.add(s); return s; }; const a = add(mat, true); if (inkMat) { const q = add(inkMat, false); if (inkMat.stencilWrite) q.renderOrder = 1; } return a; }
+function rigid(parent, geo, mat, outline = 1) { const g = new THREE.Mesh(geo, mat); g.castShadow = g.receiveShadow = true; parent.add(g); if (outline) g.add(new THREE.Mesh(geo, INK)); return g; }
+
+let eyeTex = {}, lidU = {};
+/* ---- eyes: almond patches projected onto the face, so they are flush by construction and never bulge ---- */
+const EYE = { x: [.088, .099], y: [1.394, 1.392], w: .047, h: .042, tilt: [.13, .17], // [young puppy, adult]: adult eyes sit further out and back along the bridge
+  nu: 22, nt: 20 }, eyeGeo = {};
+const lidTop = a => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(a + .10) / (a > -.10 ? 1.10 : .90), 2.0)), .72), lidBot = a => -.78 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(a - .06) / (a > .06 ? .94 : 1.06), 2.2)), .80);
+function buildEye(s, scale, out, G, grown = 1, squash = 1) { // s: +1 left, -1 right. t: 0 at the upper lid line, 1 at the lower one
+  const { nu, nt } = EYE, k = new Skin(), W = EYE.w * scale, H = EYE.h * scale * squash, tilt = lerp(...EYE.tilt, grown), c = V(lerp(...EYE.x, grown), lerp(...EYE.y, grown), .72); snap(c, 6, headPrim); const n = grad(c, headPrim, .01), D = V(n.x * lerp(.8, 1.05, grown), n.y * .4, n.z).normalize(), R = V(0, 1, 0).cross(D).normalize(), Up = V().crossVectors(D, R);
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nt; j++) { const a = i / nu * 2 - 1, t = lerp(-.60, 1.20, j / nt), top = lidTop(a), bot = lidBot(a) - .02, y = t < 0 ? top - t * .75 : t > 1 ? bot - (t - 1) * .75 : lerp(top, bot, t), px = a * (1 + (t < 0 || t > 1 ? .10 : 0)), tx = px * W, ty = y * H + px * tilt * W;
+    const p = c.clone().addScaledVector(R, tx).addScaledVector(Up, ty).addScaledVector(D, .05); for (let q = 0; q < 9; q++) p.addScaledVector(D, -sdf(p.x, p.y, p.z, headPrim)); const N = grad(p, headPrim, .008); p.addScaledVector(N, out); const w = weights(p); if (s < 0) { p.x *= -1; N.x *= -1; } k.vert(p, N, w, { uv: [a, t], root: V(tx / W, y, 0) }); }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nt; j++) { const a = i * (nt + 1) + j, b = a + nt + 1; s > 0 ? k.i.push(a, a + 1, b, b, a + 1, b + 1) : k.i.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = k.geo(); if (!G) return g; for (const n of ['position', 'normal', 'skinIndex', 'skinWeight']) { G.attributes[n].array.set(g.attributes[n].array); G.attributes[n].needsUpdate = true; } g.dispose();
+}
+function drawEye(cv, col, soft, s, wide = 0) { // CanvasTexture: gradient iris, pupil, two catchlights
+  const g = cv.getContext('2d'), S = cv.width, m = S / 2, mixc = (h, t) => '#' + C(h).lerp(C('#94a9b8'), t).getHexString(), [a, b, c] = col.map(h => mixc(h, soft * .38)); g.fillStyle = '#f4f8fc'; g.fillRect(0, 0, S, S);
+  const cx = m - s * S * .012, cy = m - S * .01, rx = S * .385, ry = S * .43; const e = (x, y, u, v, f) => { g.beginPath(); g.ellipse(x, y, u, v, 0, 0, 7); g.fillStyle = f; g.fill(); };
+  e(cx, cy, rx * 1.05, ry * 1.05, '#12263f'); let q = g.createLinearGradient(0, cy - ry, 0, cy + ry); q.addColorStop(.08, a); q.addColorStop(.55, b); q.addColorStop(1, c); e(cx, cy, rx * .97, ry * .97, q);
+  g.save(); g.beginPath(); g.ellipse(cx, cy, rx * .97, ry * .97, 0, 0, 7); g.clip(); g.globalAlpha = .55; e(cx, cy + ry * .78, rx * .70, ry * .42, c); g.globalAlpha = .5; for (let i = 0; i < 26; i++) { const an = i / 26 * 6.283; g.strokeStyle = i % 2 ? c : a; g.lineWidth = S * .006; g.beginPath(); g.moveTo(cx + Math.cos(an) * rx * .50, cy + Math.sin(an) * ry * .50); g.lineTo(cx + Math.cos(an) * rx * .86, cy + Math.sin(an) * ry * .86); g.stroke(); } g.globalAlpha = 1; g.restore();
+  e(cx, cy, rx * .43, ry * .47, '#0b1424'); q = g.createLinearGradient(0, 0, 0, S * .52); q.addColorStop(0, 'rgba(24,44,84,.62)'); q.addColorStop(1, 'rgba(12,22,44,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S * .52); // shade under the lashes
+  g.globalAlpha = 1 - soft * .28; const k = 1 + wide * .45; e(cx - rx * .40, cy - ry * .40, rx * .27 * k, ry * .25 * k, '#fff'); e(cx + rx * .40, cy + ry * .42, rx * .12 * k, ry * .11 * k, '#fff'); g.globalAlpha = 1;
+}
+function makeEyes() { for (const s of [1, -1]) { const k = s > 0 ? 'L' : 'R', cv = document.createElement('canvas'); cv.width = cv.height = 512; const tx = eyeTex[k] = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const g = eyeGeo[k] = buildEye(s, 1, .0025), lid = lidU[k] = { value: 0 };
+    // eyeball surface: unlit so the gradient stays clean
+    const m = new THREE.ShaderMaterial({ uniforms: { map: { value: tx }, uGaze: U.uGaze }, transparent: true, vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nattribute vec3 aRoot; varying vec2 vA; varying vec2 vT; void main(){ vA=aRoot.xy; vT=uv; #include <skinbase_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\n gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.); }'.replace('vT=uv; #', 'vT=uv;\n#'), fragmentShader: 'uniform sampler2D map; uniform vec2 uGaze; varying vec2 vA; varying vec2 vT; void main(){ float d=min(vT.y,1.-vT.y), a=smoothstep(-fwidth(d),0.,d); if(a<.01) discard; gl_FragColor=vec4(texture2D(map,clamp((vA-uGaze)*vec2(' + (s > 0 ? '' : '-') + '.5,.5)+vec2(.5,.52),0.,1.)).rgb,a);\n#include <colorspace_fragment>\n}' });
+    const e = new THREE.SkinnedMesh(g, m); e.bind(skeleton, bindId); e.frustumCulled = false; e.renderOrder = 2; dog.add(e);
+    // eyelid and lashes: the same patch, uncovered by the blink amount
+    const l = new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: ramp, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); l.onBeforeCompile = q => { q.uniforms.uLid = lid; q.uniforms.uHappy = U.uHappy; q.uniforms.uDroop = U.uDroop; q.uniforms.uMaskL = U.uMaskL; q.uniforms.uDark = U.uDark; q.uniforms.uInk = U.uInk; q.uniforms.uWhite = U.uWhite; q.vertexShader = 'attribute vec3 aRoot; varying vec2 vT; varying vec2 vA;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vT=uv; vA=aRoot.xy;');
+      q.fragmentShader = 'uniform float uLid,uHappy,uDroop,uMaskL; uniform vec3 uDark; uniform vec3 uInk,uWhite; varying vec2 vT; varying vec2 vA;\n' + q.fragmentShader.replace('#include <color_fragment>', `float L=uLid+uDroop*vT.x; float w=fwidth(vT.y), o=smoothstep(-1.,1.,vT.x); float th=mix(.13,.40,o)*(1.-smoothstep(.86,1.03,abs(vT.x))); 
+        float lash=(1.-smoothstep(L-w*.5,L+w*.5,vT.y))*smoothstep(L-th-w*.5,L-th+w*.5,vT.y);
+        float skin=(1.-smoothstep(L-w*.5,L+w*.5,vT.y))*step(-.02,vT.y);
+        float low=(1.-smoothstep(.04*(1.-vT.x*vT.x),.04*(1.-vT.x*vT.x)+w,abs(vT.y-1.02)))*.85*step(abs(vT.x),.96);
+        float hs=step(.5,uHappy); lash*=1.-hs; low*=1.-hs; // happy: the closed lash line flips up into a ^ arc
+        float x2=vA.x*vA.x, arcY=mix(-.78*(1.-x2),.46-1.20*x2,smoothstep(.45,1.,uHappy)), ty=.30*(1.-.66*x2), wy=fwidth(vA.y);
+        float arc=hs*(1.-smoothstep(ty-wy,ty+wy,abs(vA.y-arcY)))*(1.-smoothstep(.90,.96,abs(vA.x))); lash=max(lash,arc);
+        float al=max(max(lash,skin),low); if(al<.01) discard; diffuseColor=vec4(mix(mix(uWhite*vec3(.95,.96,.99),uDark,uMaskL),uInk*.55,max(lash,low)),al);`); };
+    const L = new THREE.SkinnedMesh(g, l); L.bind(skeleton, bindId); L.frustumCulled = false; L.renderOrder = 3; L.name = 'eyelid' + k; dog.add(L); } }
+U.uGaze = { value: new THREE.Vector2() }; U.uHappy = { value: 0 }; U.uDroop = { value: 0 }; U.uMaskL = { value: 0 };
+
+/* ---- ears: tall sharp shells with a recessed pink inside ---- */
+const M = { ear: toon({ color: '#334155' }), pink: toon({ color: '#F4A2B8', rim: 0 }), nose: toon({ color: '#111827', rim: 0 }), shine: new THREE.MeshBasicMaterial({ color: '#dbeafe' }), fluff: toon({ color: '#F8FAFC', rim: .3 }), tongue: toon({ color: '#F58BA6', rim: 0 }) }; let tongue;
+M.ear.onBeforeCompile = (f => s => { f(s); s.vertexShader = 'varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vH=position.y;'); s.fragmentShader = 'varying float vH; uniform vec3 uFrostC; uniform float uFrost;\n' + s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,uFrostC,uFrost*.85*smoothstep(.080,.092,vH));'); })(M.ear.onBeforeCompile); M.ear.customProgramCacheKey = () => 'ear';
+function earGeo(inner) { const H = .154, W = .092, nv = 16, nu = inner ? 10 : 20, p = [], ix = []; const w = v => W * Math.pow(1 - v, .80) * (1 + .42 * Math.sin(Math.PI * Math.min(1, v * 1.15)) * (1 - v)) * (.70 + .30 * Math.min(1, v * 4.5)) + .001, front = (a, v) => -.030 * (1 - a * a) * (1 - v) * Math.min(1, v * 3 + .6) + .008;
+  for (let i = 0; i <= nv; i++) { const v = inner ? lerp(.02, .84, i / nv) : i / nv, k = w(v) * (inner ? .68 * (1 - .18 * i / nv) : 1), z0 = -.030 * v * v + .012; for (let j = 0; j <= nu; j++) { if (inner) { const a = j / nu * 2 - 1; p.push(a * k, v * H - .01, front(a * .68, v) + z0 + .0025); } else { const t = j / nu; if (t <= .5) { const a = 1 - t * 4; p.push(a * k, v * H - .02, front(a, v) + z0); } else { const a = -1 + (t - .5) * 4; p.push(a * k, v * H - .02, -.074 * Math.sqrt(Math.max(0, 1 - a * a)) * (1 - v * .9) + z0 + .008); } } } }
+  for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const a = i * (nu + 1) + j, b = a + nu + 1; inner ? ix.push(a, a + 1, b, a + 1, b + 1, b) : ix.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); if (!inner) { const n = g.attributes.normal; for (let i = 0; i <= nv; i++) { const a = i * (nu + 1), b = a + nu; const q = V().fromBufferAttribute(n, a).add(V().fromBufferAttribute(n, b)).normalize(); n.setXYZ(a, ...q); n.setXYZ(b, ...q); } } return g; }
+function spike(len, w) { const g = new THREE.ConeGeometry(w, len, 8, 5); g.translate(0, len / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / len; p.setZ(i, p.getZ(i) * .45 + t * t * len * .18); } g.computeVertexNormals(); return g; }
+function makeHeadParts() {
+  const a = earGeo(0), b = earGeo(1); for (const s of [1, -1]) { const e = joint[s > 0 ? 'earL' : 'earR'], g = new THREE.Group(); g.name = 'earMesh'; e.add(g); rigid(g, a, M.ear); rigid(g, b, M.pink, 0); const f = rigid(g, spike(.070, .030), M.fluff, 0); f.position.set(-.012 * s, -.012, .006); f.rotation.z = .12 * s; } // one soft white tuft at the base
+  const n = new THREE.SphereGeometry(1, 28, 20), p = n.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 - .30 * smoothstep(-y, -.2, 1); p.setXYZ(i, p.getX(i) * .034 * k, y * .023, p.getZ(i) * .024); } n.computeVertexNormals(); rigid(joint.nose, n, M.nose);
+  const tg = new THREE.SphereGeometry(1, 20, 14), tp = tg.attributes.position; for (let i = 0; i < tp.count; i++) { const z = tp.getZ(i), x = tp.getX(i); tp.setXYZ(i, x * .026, tp.getY(i) * .0085 - Math.max(0, z) ** 2 * .020 + Math.abs(x) * .004, z * .078); } tg.computeVertexNormals(); tongue = rigid(joint.jaw, tg, M.tongue); tongue.position.set(0, .020, .085); const h = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), M.shine); h.scale.set(.0105, .0042, .004); h.position.set(.008, .0135, .0185); h.rotation.x = -.6; joint.nose.add(h);
+}
+
+/* =====================================================================
+   6. LIFESPAN: every proportion, colour and tempo is a smooth curve over age
+   ===================================================================== */
+const KEY = [0, .35, .8, 1.3, 2.0, 8.5, 12, 15]; //  years
+const LIFE = {
+  size:    [.40, .58, .80, .94, 1.00, 1.00, .99, .98],   // overall size
+  head:    [1.26, 1.18, 1.06, 1.03, 1.04, 1.04, 1.04, 1.04], // head to body ratio
+  leg:     [.52, .60, .80, .91, .84, .84, .835, .83],  // lanky spurt around 1.3 years
+  limb:    [1.38, 1.36, 1.28, 1.26, 1.44, 1.44, 1.40, 1.36], // limb thickness
+  paw:     [1.45, 1.42, 1.32, 1.22, 1.14, 1.14, 1.14, 1.14],
+  chestW:  [1.10, 1.14, 1.22, 1.28, 1.56, 1.56, 1.53, 1.48], chestH: [1.00, 1.02, 1.10, 1.16, 1.36, 1.36, 1.33, 1.30],
+  waist:   [1.22, 1.20, 1.20, 1.22, 1.42, 1.44, 1.44, 1.40],
+  trunk:   [.74, .80, .92, .97, 1.00, 1.00, 1.00, 1.00],  // body length
+  neckL:   [.56, .57, .59, .62, .55, .55, .545, .54], neckW: [1.02, 1.05, 1.16, 1.24, 1.56, 1.56, 1.53, 1.48],
+  muzzle:  [.45, .585, .95, 1.10, 1.17, 1.17, 1.17, 1.17], muzzleW: [.90, .90, .92, .94, 1.00, 1.00, 1.00, 1.00],
+  eye:     [.80, .77, .72, .71, .70, .70, .69, .68],  // -33% from adolescence on
+  eyeH:    [1.00, .98, .90, .84, .80, .80, .79, .78],  // almond: flatter with age
+  dome:    [1.04, 1.04, 1.05, 1.08, 1.015, 1.015, 1.015, 1.015], headW: [1.08, 1.05, 1.01, 1.02, 1.06, 1.06, 1.06, 1.06],
+  mask:    [.0, .12, .55, .85, 1.00, 1.00, 1.00, 1.00],
+  ear:     [.80, .92, 1.10, 1.14, 1.00, 1.00, 1.00, 1.00], earOut: [.32, .26, .16, .12, .12, .13, .24, .30], earBack: [.02, .0, -.03, -.03, 0, 0, -.14, -.2],
+  furCheek:[.30, .38, .60, .80, 1.05, 1.05, 1.03, 1.0], furMane: [.02, .10, .45, .72, 1.0, 1.0, .98, .95], furTail: [.10, .22, .55, .80, 1.05, 1.05, 1.00, .94],
+  tailL:   [.50, .56, .76, .90, 1.00, 1.00, 1.00, 1.00], tailW: [.62, .66, .80, .90, 1.12, 1.12, 1.07, 1.02], tailCurl: [-.75, -.62, -.30, -.10, 0, 0, -.10, -.18], tailDrop: [.0, .0, .0, 0, 0, .02, .38, .62],
+  headDrop:[0, 0, 0, -.02, 0, 0, .13, .19],
+  jag:     [.35, .45, .75, .9, 1, 1, 1, 1], coat: [0, .12, .5, .8, 1, 1, 1, 1], frost: [0, 0, 0, 0, 0, 0, .62, 1],
+  breath:  [2.5, 2.2, 1.7, 1.4, 1.15, 1.1, .85, .72], breathAmp: [.022, .021, .018, .016, .015, .015, .019, .021], // cycles per ~2π s
+  wag:     [13, 12.5, 9.5, 7, 4.4, 4.2, 2.8, 2.2], wagAmp: [.36, .36, .30, .26, .20, .20, .15, .12],
+  earRate: [1.1, 1.4, 1.7, 2.6, 3.4, 3.6, 5.5, 7], blinkLen: [.15, .15, .16, .16, .17, .18, .28, .34], bob: [1, 1, .55, .3, .12, .1, .03, 0], idle: [1.5, 1.45, 1.2, 1.05, 1, 1, .6, .45],
+};
+const P = {}, curve = (v, a) => { let i = 0; while (i < KEY.length - 2 && a > KEY[i + 1]) i++; return lerp(v[i], v[i + 1], smoothstep(a, KEY[i], KEY[i + 1])); };
+let ageInYears = 3, eyeSet = 'Ice blue', eyeDrawn = '';
+const L0 = {}; for (const s of 'LR') { L0['f' + s] = [REST['armU' + s], REST['armL' + s], REST['armP' + s]]; L0['h' + s] = [REST['legU' + s], REST['legL' + s], REST['legP' + s]]; }
+function place(k, sx = 1, sy = sx, sz = sx) { const p = JOINTS[k][0]; joint[k].position.set((REST[k].x - REST[p].x) * sx, (REST[k].y - REST[p].y) * sy, (REST[k].z - REST[p].z) * sz); }
+function updateAge(a) {
+  ageInYears = a; for (const k in LIFE) P[k] = curve(LIFE[k], a); const S = shape;
+  dog.scale.setScalar(P.size); P.bodyY = .05 * P.paw + .69 * P.leg - .74; // paws always meet the ground
+  joint.pelvis.position.set(0, REST.pelvis.y + P.bodyY, REST.pelvis.z * P.trunk); place('spine', 1, 1, P.trunk); place('chest', 1, 1, P.trunk); place('neck', 1, P.chestH, 1); place('head', 1, P.neckL, P.neckL);
+  S.pelvis.scale.set(lerp(1, P.waist, .60), lerp(1, P.waist, .38), P.trunk); S.spine.scale.set(P.waist, lerp(1, P.waist, .62), P.trunk); S.neck.scale.set(P.neckW, P.neckL, P.neckW);
+  const H = P.head; joint.head.scale.setScalar(H); // head keeps its own ratio to the body
+  S.head.scale.set(P.headW, P.dome, 1); place('earL', P.headW, P.dome, 1); place('earR', P.headW, P.dome, 1); place('jaw'); S.jaw.scale.set(P.muzzleW, 1, P.muzzle);
+  place('muzzle'); S.muzzle.scale.set(P.muzzleW, lerp(1, P.muzzleW, .6) + .10 * P.mask, P.muzzle); place('nose', 1, lerp(1, P.muzzleW, .6), P.muzzle); joint.nose.scale.setScalar(lerp(.86, 1, smoothstep(a, 0, 2)));
+  for (const s of 'LR') { joint['ear' + s].children[1].scale.set(lerp(P.ear, 1, .45), P.ear, 1);
+    for (const k of ['armU', 'armL', 'armP', 'legU', 'legL', 'legP']) S[k + s].scale.set(P.limb, P.leg, P.limb); place('armU' + s, lerp(1, P.chestW, .78), 1, 1); place('legU' + s, lerp(1, P.waist, .3), 1, P.trunk); for (const k of ['armL', 'armP', 'legL', 'legP']) place(k + s, 1, P.leg, P.leg); place('pawF' + s, 1, P.leg, P.leg); place('pawH' + s, 1, P.leg, P.leg); for (const k of ['pawF', 'pawH']) S[k + s].scale.setScalar(P.paw); }
+  place('tail1', 1, 1, P.trunk); for (let i = 2; i < 6; i++) place('tail' + i, P.tailL); for (let i = 1; i < 6; i++) S['tail' + i].scale.set(P.tailW, P.tailL, P.tailW);
+  U.uFur.value.set(P.furCheek, P.furMane, P.furTail); U.uJag.value = P.jag; U.uFrost.value = P.frost;
+  U.uDark.value.set('#64748B').lerp(C('#2D3138'), P.coat); U.uWhite.value.set('#F3F3F2').lerp(C('#F1EFEA'), P.coat); M.ear.color.copy(U.uDark.value); M.fluff.color.copy(U.uWhite.value);
+  refreshEyes(); paintEyes();
+}
+let wideNow = 0, joyNow = 0; function refreshEyes() { const grown = smoothstep(ageInYears, .4, 1.6); for (const s of [1, -1]) buildEye(s, P.eye * CONFIG.eyeScale * (1 + wideNow * .13 + joyNow * .25), .0025, eyeGeo[s > 0 ? 'L' : 'R'], grown, P.eyeH * (1 + wideNow * .06 + joyNow * .08)); }
+function paintEyes() { const key = eyeSet + P.frost.toFixed(2) + wideNow; if (key === eyeDrawn) return; eyeDrawn = key; const [r, l] = EYES[eyeSet]; drawEye(eyeTex.R.image, IRIS[r], P.frost, -1, wideNow); drawEye(eyeTex.L.image, IRIS[l], P.frost, 1, wideNow); eyeTex.R.needsUpdate = eyeTex.L.needsUpdate = true; }
+
+/* =====================================================================
+   7. EXPRESSIONS: four faces, continuously blended
+   ===================================================================== */
+const FACE = { // targets per state. Angles in radians.
+  //        brow: 0 keen..1 soft | lid: upper lid 0 open..1 shut | arc: ^ ^ eyes | jaw, tongue | blush | roll, pitch (down +), lean: head and neck | earBack, earOut both ears | earAsym: one up, one out | wide: eyes | wagS, wagA, breath: multipliers
+  neutral: { brow: 0, lid: 0,   arc: 0, jaw: 0,   tongue: 0, blush: 0, roll: 0,    pitch: 0,    lean: 0,   earBack: 0,    earOut: 0,   earAsym: 0, wide: 0, wagS: 1,   wagA: 1,   breath: 1 },
+  happy:   { brow: .45, lid: 0,   arc: 1, jaw: .27, tongue: 1, blush: 1, roll: 0,    pitch: -.10, lean: 0,   earBack: -.30, earOut: .14, earAsym: 0, wide: 0, wagS: 2.5, wagA: 2.5, breath: 1.5 },
+  curious: { brow: .35, lid: -.1, arc: 0, jaw: 0,   tongue: 0, blush: 0, roll: .314, pitch: -.03, lean: .15, earBack: .05,  earOut: 0,   earAsym: 1, wide: 1, wagS: 1,   wagA: .8,  breath: 1 }, // 0.314 rad = 18 degrees
+  sleepy:  { brow: 1, lid: .62, arc: 0, jaw: 0,   tongue: 0, blush: 0, roll: .04,  pitch: .16,  lean: .13, earBack: -.12, earOut: .34, earAsym: 0, wide: 0, wagS: .35, wagA: .45, breath: .55 },
+};
+Object.assign(FACE, { // extra faces used by the living dog
+  asleep:  { ...FACE.sleepy, lid: 1.04, pitch: 0, lean: 0, roll: 0, brow: .8, wagS: .1, wagA: .05, breath: .42 },
+  pant:    { ...FACE.neutral, brow: .35, jaw: .17, tongue: 1, earBack: -.12, earOut: .10, breath: 2.1, wagA: .8 },
+  smile:   { ...FACE.neutral, brow: .45, jaw: .13, tongue: .8, blush: .5, wagS: 1.7, wagA: 1.7, breath: 1.2 },
+  alert:   { ...FACE.neutral, brow: .15, wide: .8, earBack: .10, earOut: -.05, wagS: .6, wagA: .35 },
+  sass:    { ...FACE.neutral, brow: -.15, lid: .34, earBack: -.22, earOut: .22, roll: -.10, wagS: .4, wagA: .3 },
+  howl:    { ...FACE.neutral, brow: .5, lid: .58, jaw: .20, earBack: -.38, earOut: .10, breath: .8, wagA: .6 },
+  bliss:   { ...FACE.sleepy, lid: .74, pitch: .04, lean: .05, roll: .16, blush: .6, wagS: .7, wagA: .8, breath: .6 },
+});
+let expression = 'neutral'; const X = { ...FACE.neutral };
+function setExpression(state) { if (FACE[state]) expression = state; }
+function blendFace(dt) { const E = CONFIG.expression, k = 1 - Math.exp(-dt * (expression === 'sleepy' ? E.sleepyBlend : E.blend)); for (const n in X) X[n] = lerp(X[n], FACE[expression][n], k);
+  U.uHappy.value = X.arc; U.uDroop.value = .55 * smoothstep(X.lid, .05, .6); // sleepy lids sag at the outer corner
+  U.uBlush.value = X.blush; U.uMask.value = P.mask * (1 - .9 * smoothstep(X.arc, .1, .9)); U.uMaskL.value = P.mask * (1 - smoothstep(X.arc, .1, .6)); // the frame opens up so ^ ^ stays readable
+  U.uBrow.value.set(lerp(.18, .12, P.mask) - X.brow * lerp(.75, .5, P.mask), X.wide * .008 + X.arc * .005); U.uMouth.value = smoothstep(X.jaw + voice.jaw + body.chew, .015, .07);
+  const w = Math.round(X.wide * 6) / 6, j = Math.round(X.arc * 6) / 6; if (w !== wideNow || j !== joyNow) { wideNow = w; joyNow = j; refreshEyes(); paintEyes(); }
+  // the jaw swings on a hinge below the ear, not around its own middle
+  const hy = -.026, hz = .060, a = clamp(X.jaw + voice.jaw + body.chew, 0, .46) * (1 + .10 * Math.sin(A.breath * 5) * X.tongue), c = Math.cos(a), n = Math.sin(a), B = REST.jaw, Hd = REST.head; joint.jaw.rotation.x = a; joint.jaw.position.set(0, B.y - Hd.y - hy + (hy * c - hz * n), B.z - Hd.z - hz + (hy * n + hz * c)); tongue.visible = X.jaw + body.chew > .05; tongue.scale.set(1, 1, lerp(.55, 1, X.tongue) * P.muzzle * .92); tongue.position.z = .085 * P.muzzle; }
+
+
+/* =====================================================================
+   8. BODY LANGUAGE: whole-body poses, gaits and the per-frame rig
+      A pose only says how low the hips and shoulders are and where the paws go;
+      two-bone IK finds the joint angles, so every pose works at every age.
+   ===================================================================== */
+const POSE0 = { dr: 0, df: 0, nk: 0, hd: 0, hz: 0, hk: 0, fz: 0, wr: 0, bend: 0, tl: 0, sz: 0 };
+/* dr, df: rear and front drop (0 standing .. 1 belly on the ground) | nk, hd: neck and head pitch, down is + | hz, fz: hind and front paws forward
+   hk, wr: 1 lays the hock / wrist flat on the ground | bend: sideways curl | tl: tail lowered | sz: body slides forward */
+const POSES = {
+  stand: {},
+  sit:    { dr: .80, df: .03, hz: .17, hk: .95, nk: .10, tl: .35 },
+  lie:    { dr: .97, df: .95, hz: .15, hk: 1, fz: .25, wr: 1, nk: -.12, tl: .5 },
+  rest:   { dr: .97, df: 1.17, hz: .15, hk: 1, fz: .27, wr: 1, nk: 1.72, hd: -1.42, tl: .9 },          // chin on the paws
+  curl:   { dr: 1, df: 1.17, hz: .22, hk: 1, fz: .08, wr: 1, nk: 1.72, hd: -1.12, bend: 1, tl: 1.1 },    // the "Siberian swirl"
+  bow:    { dr: 0, df: .74, fz: .24, wr: .95, nk: -.42, hd: -.10, tl: -.15 },
+  eat:    { dr: .02, df: .66, fz: .20, wr: .35, nk: 1.22, hd: -.10 },
+  sniff:  { dr: .04, df: .42, fz: .09, nk: 1.02, hd: -.25 },
+  howl:   { dr: .80, df: .0, hz: .17, hk: .95, nk: -.62, hd: -.62, tl: .35 },
+  howlUp: { nk: -.62, hd: -.58 },
+  crouch: { dr: .34, df: .50, nk: .12, hd: -.16, fz: .06, tl: .35 },
+  squat:  { dr: .52, hz: .13, hk: .35, nk: .02, tl: -.35 },
+  dig:    { dr: 0, df: .46, fz: .14, nk: .62, hd: .05 },
+  tug:    { dr: .30, df: .26, fz: .18, hz: .02, nk: .22, hd: -.10, sz: -.07 },
+  lens:   { nk: .10, hd: -.10, sz: .05 },
+};
+const body = { pose: 'stand', cur: { ...POSE0 }, rate: 5, x: 0, z: 0, yaw: .4, v: 0, turn: 0, phase: 0, jump: 0, vy: 0, dig: 0, dream: 0, chew: 0, shake: 0, heli: 0, gaze: null, gz: [0, 0], roll: 0, step: 0 };
+const voice = { jaw: 0, t: 9, syl: [], shaking: 0 };
+const A = { breath: 0, wag: 0, blinkT: 2, blink: -1, look: [0, 0, 0], lookTo: [0, 0, 0], lookT: 2, ear: { L: [0, 0], R: [0, 0] }, earT: 1.5, bob: 0 };
+const flick = (s, k = 9) => { A.ear[s || (Math.random() < .5 ? 'L' : 'R')][1] += (Math.random() < .5 ? -1 : 1) * k; };
+
+/* gait: where each paw is in its step. Returns [forward offset, lift] in leg space */
+const GAIT = { hL: [0, 0, 0], fL: [.25, .5, .52], hR: [.5, .5, .10], fR: [.75, 0, .62] }; // phase in walk, trot, gallop
+function step(leg, v, swing) {
+  const w1 = smoothstep(v, .75, 1.15), w2 = smoothstep(v, 1.9, 2.5), g = GAIT[leg], ph = (body.phase + lerp(lerp(g[0], g[1], w1), g[2], w2)) % 1, duty = lerp(lerp(.64, .50, w1), .42, w2), S = Math.min(.66, v / Math.max(.6, gaitHz(v)) * duty), on = Math.min(1, v / .25 + swing);
+  if (ph < duty) return [S * (.5 - ph / duty), 0]; const u = (ph - duty) / (1 - duty); return [S * (u * u * (3 - 2 * u) - .5), Math.sin(Math.PI * u) * lerp(.07, .17, smoothstep(v, .4, 2.4)) * on];
+}
+const gaitHz = v => .85 + .66 * v - .10 * Math.max(0, v - 1.2) ** 2;
+
+function solveLeg(names, rest, S, th, paw, flat, bend) { // S: shoulder or hip [y,z]; th: body pitch; paw [y,z]; flat: how far the last segment lies down
+  const [u, m, e, f] = rest, k = P.leg, l1 = Math.hypot(m.y - u.y, m.z - u.z) * k, l2 = Math.hypot(e.y - m.y, e.z - m.z) * k, a = -flat, ca = Math.cos(a), sa = Math.sin(a), py = (e.y - f.y) * k, pz = (e.z - f.z) * k;
+  const wy = paw[0] + py * ca - pz * sa - S[0], wz = paw[1] + py * sa + pz * ca - S[1], ct = Math.cos(-th), st = Math.sin(-th), dy = wy * ct - wz * st, dz = wy * st + wz * ct;
+  const d = clamp(Math.hypot(dy, dz), Math.abs(l1 - l2) * 1.04, (l1 + l2) * .9995), ang = Math.atan2(dz, dy), q = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)) * bend, a1 = ang + q, ky = Math.cos(a1) * l1, kz = Math.sin(a1) * l1, a2 = Math.atan2(Math.sin(ang) * d - kz, Math.cos(ang) * d - ky), r1 = Math.atan2(m.z - u.z, m.y - u.y), r2 = Math.atan2(e.z - m.z, e.y - m.y);
+  joint[names[0]].rotation.x = a1 - r1; joint[names[1]].rotation.x = (a2 - r2) - (a1 - r1); joint[names[2]].rotation.x = a - th - (a2 - r2); joint[names[3]].rotation.x = -a;
+}
+const LEGS = [['fL', 'arm', 'L', 1], ['fR', 'arm', 'R', 1], ['hL', 'leg', 'L', -1], ['hR', 'leg', 'R', -1]].map(([id, n, s, bend]) => { const N = [n + 'U' + s, n + 'L' + s, n + 'P' + s, 'paw' + id[0].toUpperCase() + s]; return { id, bend, N, rest: N.map(k => REST[k]), front: n === 'arm', s: s === 'L' ? 1 : -1 }; });
+
+function animate(dt) {
+  blendFace(dt); const sp = CONFIG.speed, c = body.cur, k = 1 - Math.exp(-dt * body.rate), T = POSES[body.pose]; for (const n in c) c[n] += ((T[n] || 0) * (n === 'bend' ? body.side || 1 : 1) - c[n]) * k;
+  A.breath += dt * P.breath * X.breath * sp.breath * 1.35; A.wag += dt * P.wag * X.wagS * sp.tail * (1 + body.heli * .8); A.bob += dt * 7.5;
+  const vl = body.v / P.size, down = Math.max(c.dr, c.df); body.phase = (body.phase + dt * (vl > .02 ? gaitHz(vl) : Math.min(1.6, Math.abs(body.turn) * 1.1))) % 1; const swing = Math.min(1, Math.abs(body.turn) * .9), run = smoothstep(vl, 1.9, 2.5);
+  // the voice: jaw follows the syllables
+  voice.t += dt; let env = 0; for (const [a, b, g] of voice.syl) if (voice.t > a && voice.t < b) env = Math.max(env, g * Math.sin(Math.PI * Math.pow((voice.t - a) / (b - a), .7))); voice.jaw += (env * .26 - voice.jaw) * (1 - Math.exp(-dt * 26));
+  // 1. breathing: the ribcage swells, the head counters softly
+  const calm = 1 - smoothstep(X.lid, .1, .6), b = Math.sin(A.breath), br = b * P.breathAmp * (down > .8 ? 1.5 : 1); shape.chest.scale.set(P.chestW * (1 + br * 1.4), P.chestH * (1 + br), 1 + br * .4);
+  const bounce = Math.pow(Math.abs(Math.sin(A.bob * .5)), 1.6) * P.bob * .020 * calm * (1 - down) * (vl < .05 ? 1 : 0) + br * .16 + (vl > .05 ? Math.sin(body.phase * 12.566) * .010 * Math.min(1, vl) + run * Math.sin(body.phase * 6.283 + 1) * .05 : 0), by = bounce - .010 - P.bob * .016;
+  // 2. body: hips and shoulders at their pose height give the pitch of the trunk
+  const js = joint.spine.position, jc = joint.chest.position, ja = joint.armUL.position, jh = joint.legUL.position, sy = js.y + jc.y + ja.y, sz = js.z + jc.z + ja.z, stand = REST.pelvis.y + P.bodyY;
+  const hip = lerp(stand + jh.y, .165, c.dr) + by * (1 - c.dr), sho = lerp(stand + sy, .25 * P.chestH - .12, c.df) + by * (1 - c.df) + br * .1, dy = sy - jh.y, dz = sz - jh.z, R = Math.hypot(dy, dz), th = Math.acos(clamp((sho - hip) / R, -.9, .9)) - Math.atan2(dz, dy) + run * Math.sin(body.phase * 6.283 - .6) * .13;
+  const ct = Math.cos(th), st = Math.sin(th), shoZ = REST.pelvis.z * P.trunk + sz + c.sz, py = hip - (jh.y * ct - jh.z * st), pz = shoZ - (sy * st + sz * ct); joint.pelvis.position.set(0, py, pz);
+  const side = c.bend, turnBend = clamp(body.turn * .10, -.22, .22); joint.pelvis.rotation.set(th, -side * .30, 0); joint.spine.rotation.set(0, side * .62 + turnBend, 0); joint.chest.rotation.set(0, side * .75 + turnBend, 0);
+  body.shake = Math.max(0, body.shake - dt); const shk = body.shake > 0 ? Math.sin(body.shake * 34) * Math.min(1, body.shake * 3) : 0; root.rotation.z = shk * .13 + body.roll; joint.spine.rotation.z = -shk * .16;
+  // 3. head: idle glances, or a target to follow
+  if ((A.lookT -= dt) < 0) { A.lookT = 1.8 + Math.random() * 3.2; A.lookTo = Math.random() < .4 ? [0, 0, 0] : [(Math.random() - .5) * .75, (Math.random() - .5) * .16, (Math.random() - .5) * .30]; }
+  let to = A.lookTo.map((v, i) => v * P.idle * (i === 2 ? P.idle : 1)); if (body.gaze) { const dx = body.gaze.x - body.x, dz2 = body.gaze.z - body.z; let a = Math.atan2(dx, dz2) - body.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); const h = joint.head.getWorldPosition(tmp).y; to = [clamp(a, -1.15, 1.15), clamp(-(body.gaze.y - h) / Math.max(.4, Math.hypot(dx, dz2)) * .9, -.5, .6), 0]; }
+  for (let i = 0; i < 3; i++) A.look[i] += (to[i] - A.look[i]) * (1 - Math.exp(-dt * (body.gaze ? 6 : 4.2) * lerp(.6, 1.3, P.idle / 1.5)));
+  const still = body.gaze ? 1 : (1 - .75 * Math.min(1, X.wide + X.arc)) * lerp(.35, 1, calm), Lp = pet.lean, back = -th * lerp(.85, .55, c.df), chew = body.chew;
+  joint.neck.rotation.set(back + c.nk + P.headDrop * (1 - down) + X.lean + b * .010 * P.idle + Lp[1] * .4 + (vl > .05 ? .12 * Math.min(1, vl) + Math.sin(body.phase * 12.566) * .03 : 0), A.look[0] * .45 * still + Lp[0] * .4 + side * .8, Lp[2] * .3 - shk * .2);
+  joint.head.rotation.set(-P.headDrop * .55 * (1 - down) - X.lean * .5 + X.pitch + c.hd - b * .016 * P.idle + A.look[1] * still + Lp[1] - voice.jaw * .5 + chew * .4, A.look[0] * .55 * still + Lp[0] + side * .5, A.look[2] * still + X.roll + Lp[2] + shk * .5);
+  U.uGaze.value.set(clamp((to[0] - A.look[0]) * .2 + body.gz[0], -.16, .16), clamp(-(to[1] - A.look[1]) * .2 + body.gz[1], -.06, .06));
+  // 4. blinking every 3 to 5 seconds
+  if (A.blink < 0 && X.arc < .1 && (A.blinkT -= dt * sp.blink) < 0) A.blink = 0; if (A.blink >= 0) { A.blink += dt / P.blinkLen; if (A.blink >= 1) { A.blink = -1; A.blinkT = 3 + Math.random() * 2; } }
+  const lid = Math.max(A.blink < 0 ? 0 : Math.pow(Math.sin(Math.PI * Math.min(1, A.blink)), .6) * 1.04, lerp(.0, .04, smoothstep(ageInYears, .5, 2.4)) + P.frost * .10 + X.lid, X.lid, smoothstep(X.arc, 0, .45) * 1.04); lidU.L.value = lidU.R.value = lid;
+  // 5. tail: a wave from base to tip; "helicopter" swings the whole tail in circles
+  for (let i = 1; i < 6; i++) { const w = Math.sin(A.wag - i * .62) * Math.min(P.wagAmp * X.wagA, lerp(P.wagAmp, .52, smoothstep(X.wagA, 1, 2.5))) * (i === 1 ? .8 : .55), j = joint['tail' + i], h = body.heli * (i === 1 ? .75 : .12); j.rotation.set(P.tailCurl * (i > 1 ? -.55 : -.2) - (i === 1 ? P.tailDrop + c.tl + Math.abs(side) * .9 : i === 2 ? P.tailDrop * .35 : -P.tailDrop * .10) + Math.cos(A.wag) * h * .7 - (i === 1 ? th * .5 + h * .3 : 0), w * .5 + side * (i === 1 ? -1.0 : i < 5 ? -.55 : 0), w + Math.sin(A.wag) * h); }
+  // 6. ears: independent twitches on a damped spring
+  if ((A.earT -= dt * sp.ears) < 0) { A.earT = P.earRate * (.5 + Math.random()); flick(null, 7); }
+  for (const [s, x] of [['L', 1], ['R', -1]]) { const e = A.ear[s], h = Math.min(dt, .02); for (let q = dt; q > 1e-5; q -= h) { e[1] += (-e[0] * 260 - e[1] * 17) * Math.min(h, q); e[0] += e[1] * Math.min(h, q); } const up = X.earAsym * (x > 0 ? .10 : -.21), fl = run * .30; joint['ear' + s].rotation.set(P.earBack - .06 + e[0] * .5 + X.earBack - fl, x * (.30 + e[0] * .9 - X.earBack * .6), -x * (.13 + P.earOut + X.earOut - up) - e[0] * .5); joint['ear' + s].scale.y = 1 + X.earAsym * (x > 0 ? .07 : -.02); }
+  // 7. legs: planted paws, steps, digging strokes and dream twitches
+  for (const L of LEGS) { const [f, l] = step(L.id, vl, swing), air = body.jump > .01 ? 1 : 0; let zz = (L.front ? c.fz : c.hz) * P.leg / .84, y = L.rest[3].y * P.paw, fold = L.front ? c.wr : c.hk;
+    if (body.dig && L.front) { const q = Math.sin(body.dig * 15 + (L.s > 0 ? 0 : Math.PI)); zz += q * .10; y += Math.max(0, Math.cos(body.dig * 15 + (L.s > 0 ? 0 : Math.PI))) * .12; }
+    if (body.dream) { const q = Math.max(0, Math.sin(body.dream * 9 + L.s * 1.3 + (L.front ? 0 : 2)) - .3) * Math.max(0, Math.sin(body.dream * 1.7)); zz += q * .07; y += q * .03; }
+    if (body.reach && L.id === body.reach) { zz += .20; y += .22; }
+    solveLeg(L.N, L.rest, L.front ? [py + sy * ct - sz * st, pz + sy * st + sz * ct] : [hip, pz + jh.y * st + jh.z * ct], th, [y + l + air * .10, L.rest[3].z * P.leg + (L.front ? 0 : 0) + restShift(L) + zz + f + air * (L.front ? .16 : -.16)], Math.max(fold * 1.40, 0) + (l > 0 ? l * 3.2 : 0) + air * .7, L.bend); }
+  // 8. place the dog on the meadow
+  dog.position.set(body.x, body.jump, body.z); dog.rotation.y = body.yaw;
+}
+const tmp = V(0, 0, 0), restShift = L => { const j = joint[L.N[0]].position; return L.front ? (REST.pelvis.z * P.trunk + joint.spine.position.z + joint.chest.position.z + j.z) - L.rest[0].z * P.leg : (REST.pelvis.z * P.trunk + j.z) - L.rest[0].z * P.leg; }; // paws rest below their own shoulder or hip
+
+/* =====================================================================
+   9. THE MEADOW: stage, day and night, props, particles
+   ===================================================================== */
+const MEADOW = 3.3, SNOW = { x: -1.95, z: -1.75, r: .95 }, TREE = { x: -2.35, z: -2.15 }, HOME = V(0, 0, 0); // radius of the walkable grass, the cool snow patch, the pine
+const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700;
+const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.__test }); let pixel = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(pixel); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .05, 90), ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = .7; ctl.maxDistance = 15; ctl.maxPolarAngle = 1.60;
+const hemi = new THREE.HemisphereLight('#cfe6ff', '#b4bce6', 2.25); scene.add(hemi); // sky fill, this is the shadow colour
+const key = new THREE.DirectionalLight('#fff1d8', 1.5); key.castShadow = true; key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); key.shadow.radius = 2.5; key.shadow.normalBias = .02; key.shadow.bias = -.0006; Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.8, bottom: -1.4, near: 1, far: 10 }); scene.add(key, key.target);
+const rimL = new THREE.DirectionalLight('#bfe6ff', .35); rimL.position.set(-3, 2.5, -3.5); scene.add(rimL);
+const SKY = { uDay: { value: 1 }, uDusk: { value: 0 } }, WIND = { value: 0 }; const prop = {}; let skyMesh;
+/* daylight for a given hour, 0..24 */
+function setHour(h) {
+  const day = smoothstep(h, 5.2, 7.2) * (1 - smoothstep(h, 17.8, 19.8)), dusk = Math.max(0, 1 - Math.abs(h - 6.2) / 1.5, 1 - Math.abs(h - 18.4) / 1.6); SKY.uDay.value = day; SKY.uDusk.value = dusk;
+  hemi.intensity = lerp(1.25, 2.25, day); hemi.color.set('#7f9be8').lerp(C('#cfe6ff'), day).lerp(C('#ffd9c9'), dusk * .35); hemi.groundColor.set('#5a62a8').lerp(C('#b4bce6'), day);
+  key.intensity = lerp(.75, 1.5, day); key.color.set('#a9c4ff').lerp(C('#fff1d8'), day).lerp(C('#ffb27a'), dusk * .7); sunX = lerp(2.4, -1.2, clamp((h - 6) / 13, 0, 1));
+}
+let sunX = 2.2;
+function makeStage() {
+  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...SKY, uT: WIND }, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform float uDay,uDusk,uT; float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);} void main(){ vec3 n=normalize(d); float y=smoothstep(-.25,.55,n.y); vec3 c=mix(mix(vec3(.24,.30,.55),vec3(.06,.09,.26),y),mix(vec3(.93,.97,1.),vec3(.46,.76,.95),y),uDay); c=mix(c,mix(vec3(1.,.66,.48),vec3(.62,.55,.80),smoothstep(-.05,.45,n.y)),uDusk*.8); float a=atan(n.z,n.x);
+    vec2 g=vec2(a*22.,n.y*26.), id=floor(g); float s0=h(id); vec2 o=fract(g)-.5-(vec2(h(id+3.),h(id+7.))-.5)*.6; c+=vec3(.95,.97,1.)*step(.86,s0)*(1.-smoothstep(.03,.09,length(o)))*(1.-uDay)*(.6+.4*sin(uT*2.+s0*90.))*smoothstep(.02,.2,n.y);
+    float md=length(n-normalize(vec3(-.55,.42,-.72))); c=mix(c,vec3(1.,.98,.90),(1.-smoothstep(.055,.060,md))*(1.-uDay)); 
+    a+=uT*.004; a=mod(a+3.1416,6.2832)-3.1416; for(int i=0;i<9;i++){ float f=float(i); float ca=-3.1+f*.70+h(vec2(f,1.))*.3, cy=.02+h(vec2(f,2.))*.26, s=.10+.10*h(vec2(f,3.)); vec2 p=vec2(a-ca,(n.y-cy)); float m=-1.; for(int k=0;k<5;k++){ float g2=float(k)-2.; m=max(m,1.-length((p-vec2(g2*s*.52,s*.10*(2.-abs(g2))))/(s*(.50-.09*abs(g2))))); } m*=smoothstep(-s*.16,-s*.02,p.y); vec3 cc=mix(mix(vec3(.17,.21,.42),vec3(.24,.29,.53),step(.22,m)),mix(vec3(.84,.92,.98),vec3(1.),step(.22,m)),uDay); cc=mix(cc,cc*vec3(1.,.84,.80),uDusk*.7); c=mix(c,cc,smoothstep(0.,.03,m)*.9); }
+    gl_FragColor=vec4(c,1.); }` })); scene.add(skyMesh);
+  const cyl = (r, s, h, y, col) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, s, h, 96), toon({ color: col, rim: .2 })); m.position.y = y; m.receiveShadow = true; scene.add(m); m.add(new THREE.Mesh(m.geometry, INK)); return m; };
+  const E = MEADOW + .42; prop.ground = cyl(E, E - .02, .09, -.045, '#8fd07a'); cyl(E - .06, E - .4, .32, -.25, '#c9cfdc'); cyl(E - .34, E - .36, .10, -.44, '#aeb6c8');
+  const sway = m => { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.uniforms.uT = WIND; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n { float q=position.y*position.y*22.; transformed.x+=sin(uT*1.7+instanceMatrix[3][0]*2.2+instanceMatrix[3][2]*1.4)*q*.05; }\n#endif'); }; m.customProgramCacheKey = () => 'sway'; return m; };
+  const g = new THREE.ConeGeometry(.013, .10, 4, 2); g.translate(0, .05, 0); { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / .10; p.setZ(i, p.getZ(i) * .5 + t * t * .018); } g.computeVertexNormals(); }
+  const clear = (x, z) => Math.hypot(x - SNOW.x, z - SNOW.z) > SNOW.r * 1.02, m = new THREE.Matrix4(), q = new THREE.Quaternion(), N = mobile ? 620 : 900, im = new THREE.InstancedMesh(g, sway(toon({ color: '#ffffff', rim: 0 })), N); im.receiveShadow = true; for (let i = 0; i < N; i++) { let x, z; do { const a = rng() * 6.283, r = (E - .06) * Math.sqrt(lerp(.02, 1, Math.pow(rng(), .75))); x = Math.cos(a) * r; z = Math.sin(a) * r; } while (!clear(x, z)); const s = (.45 + rng() * .9) * lerp(.55, 1.1, smoothstep(Math.hypot(x, z), .6, 3)); q.setFromEuler(new THREE.Euler(rng() * .5 - .25, rng() * 6, rng() * .5 - .25)); im.setMatrixAt(i, m.compose(V(x, 0, z), q, V(1, s, 1))); im.setColorAt(i, C(['#6fbf63', '#83cc70', '#a5de85'][i % 3])); } scene.add(im); im.frustumCulled = false;
+  const F = 34, fl = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 5), toon({ color: '#ffffff', rim: 0 }), F * 6); let k = 0; for (let i = 0; i < F; i++) { let x, z; do { const a = rng() * 6.283, r = lerp(.9, E - .12, Math.sqrt(rng())); x = Math.cos(a) * r; z = Math.sin(a) * r; } while (!clear(x, z)); const c = V(x, .055 + rng() * .02, z); for (let j = 0; j < 6; j++) { const b = j / 5 * 6.283, o = j < 5; fl.setMatrixAt(k, m.compose(c.clone().add(o ? V(Math.cos(b) * .015, 0, Math.sin(b) * .015) : V(0, .004, 0)), q.identity(), o ? V(.011, .004, .011) : V(.008, .006, .008))); fl.setColorAt(k++, C(o ? ['#ffffff', '#F4A2B8', '#c9e7ff'][i % 3] : '#fde047')); } } scene.add(fl); fl.frustumCulled = false;
+  // the cool spot: a leftover snow patch under a pine
+  const snow = rigid(scene, new THREE.SphereGeometry(1, 40, 14, 0, 6.2832, 0, 1.5708), toon({ color: '#f4f8ff', rim: .2 })); snow.scale.set(SNOW.r, .045, SNOW.r * .86); snow.position.set(SNOW.x, -.004, SNOW.z); snow.castShadow = false;
+  for (const [x, z, r] of [[-1.15, -2.3, .20], [-2.75, -1.1, .24], [-2.62, -2.1, .3]]) { const s = rigid(scene, new THREE.SphereGeometry(1, 20, 12), toon({ color: '#f4f8ff', rim: .2 })); s.scale.set(r, r * .55, r); s.position.set(x, 0, z); }
+  const trunk = rigid(scene, new THREE.CylinderGeometry(.07, .10, .5, 12), toon({ color: '#8a6a55' })); trunk.position.set(TREE.x, .22, TREE.z); [[.50, .66, .60, '#4f9b72'], [.40, .58, .93, '#5aab7c'], [.29, .48, 1.24, '#6cbb88']].forEach(([r, h, y, c]) => { const t = rigid(scene, new THREE.ConeGeometry(r, h, 14), toon({ color: c })); t.position.set(TREE.x, y, TREE.z); const cap = rigid(scene, new THREE.ConeGeometry(r * .52, h * .50, 14), toon({ color: '#f4f8ff' }), 0); cap.position.set(TREE.x, y + h * .262, TREE.z); });
+  makeProps();
+}
+/* ---- props the dog and the player share ---- */
+function makeProps() {
+  const grp = n => { const g = prop[n] = new THREE.Group(); g.visible = false; scene.add(g); return g; }, T = (c, o) => toon({ color: c, ...o });
+  { const g = grp('bowl'), pts = [[0, .012], [.115, .012], [.15, .115], [.175, .115], [.19, .10], [.165, 0], [0, 0]].map(p => new THREE.Vector2(...p)); prop.bowlM = T('#F4A2B8', { side: THREE.DoubleSide }); rigid(g, new THREE.LatheGeometry(pts, 36), prop.bowlM); prop.water = rigid(g, new THREE.CircleGeometry(.142, 28), T('#7dd3fc', { rim: 0 }), 0); prop.water.rotation.x = -Math.PI / 2; prop.food = new THREE.Group(); g.add(prop.food); const kib = new THREE.SphereGeometry(.026, 8, 6), km = [T('#a8693c'), T('#8d5430'), T('#c98d55')]; for (let i = 0; i < 26; i++) { const a = i * 2.4, r = .125 * Math.sqrt(i / 26), k = new THREE.Mesh(kib, km[i % 3]); k.position.set(Math.cos(a) * r, .100 + .035 * (1 - r / .125) + (i % 3) * .004, Math.sin(a) * r); k.scale.y = .7; prop.food.add(k); } }
+  { const g = grp('ball'), m = T('#38BDF8'), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = 'varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vB=position;'); s.fragmentShader = 'varying vec3 vB;\n' + s.fragmentShader.replace('#include <color_fragment>', 'if(abs(vB.y)<.012) diffuseColor.rgb=vec3(.95,.95,.92); else if(vB.y>0.) diffuseColor.rgb=vec3(.93,.28,.38);'); }; m.customProgramCacheKey = () => 'ball'; rigid(g, new THREE.SphereGeometry(.065, 22, 16), m); }
+  { const g = grp('rope'), c = new THREE.CatmullRomCurve3([V(-.24, 0, 0), V(-.08, .015, .01), V(.08, -.01, -.01), V(.24, 0, 0)]); rigid(g, new THREE.TubeGeometry(c, 24, .022, 10), T('#fde68a')); for (const x of [-.2, .2]) { const k = rigid(g, new THREE.SphereGeometry(.043, 14, 10), T('#F4A2B8')); k.position.x = x; for (let i = -1; i < 2; i++) { const t = rigid(g, new THREE.ConeGeometry(.012, .09, 6), T('#fde68a'), 0); t.position.set(x * 1.38, i * .014, 0); t.rotation.z = x > 0 ? 1.57 + i * .3 : -1.57 + i * .3; } } }
+  { const g = grp('stick'); const s = rigid(g, new THREE.CylinderGeometry(.013, .018, .42, 8), T('#8a6a55')); s.rotation.z = 1.57; const b = rigid(g, new THREE.CylinderGeometry(.007, .010, .11, 6), T('#8a6a55')); b.position.set(.07, .045, 0); b.rotation.z = -.6; const l = rigid(g, new THREE.SphereGeometry(.03, 10, 6), T('#83cc70')); l.scale.set(1, .25, .6); l.position.set(.115, .095, 0); }
+  { const g = grp('leaf'); const l = rigid(g, new THREE.SphereGeometry(.07, 14, 8), T('#f0a24b'), 0); l.scale.set(1.2, .14, .7); const st = rigid(g, new THREE.CylinderGeometry(.005, .005, .08, 5), T('#b5672e'), 0); st.rotation.z = 1.57; st.position.x = -.11; }
+  { const g = grp('butterfly'); const S = new THREE.Shape(); S.moveTo(0, 0); S.bezierCurveTo(.02, .05, .07, .07, .075, .035); S.bezierCurveTo(.075, .01, .04, 0, .045, -.005); S.bezierCurveTo(.06, -.03, .03, -.05, 0, 0); const wg = new THREE.ShapeGeometry(S, 8), wm = new THREE.MeshBasicMaterial({ color: '#fbbf24', side: THREE.DoubleSide }); prop.wings = [1, -1].map(s => { const p = new THREE.Group(), w = new THREE.Mesh(wg, wm); w.rotation.x = -1.57; w.scale.x = s; p.add(w); g.add(p); return p; }); prop.wingM = wm; const bd = new THREE.Mesh(new THREE.CapsuleGeometry(.006, .045, 3, 6), new THREE.MeshBasicMaterial({ color: CONFIG.outlineColor })); bd.rotation.x = 1.57; g.add(bd); }
+  { const g = grp('hole'); const d = new THREE.Mesh(new THREE.CircleGeometry(.17, 24), T('#7a5a44', { rim: 0 })); d.rotation.x = -1.57; d.position.y = .004; d.scale.y = .75; g.add(d); const i = new THREE.Mesh(new THREE.CircleGeometry(.11, 20), T('#59402f', { rim: 0 })); i.rotation.x = -1.57; i.position.y = .006; i.scale.y = .7; g.add(i); for (let k = 0; k < 7; k++) { const a = 2.2 + k * .33, c = rigid(g, new THREE.SphereGeometry(.03 + (k % 3) * .012, 8, 6), T('#8f6b50'), 0); c.position.set(Math.cos(a) * .19, .01, -Math.sin(a) * .17); c.scale.y = .7; } }
+  { const g = grp('brush'); const h = rigid(g, new THREE.BoxGeometry(.16, .028, .07, 2, 1, 2), T('#F4A2B8')); h.position.y = .03; const n = rigid(g, new THREE.CapsuleGeometry(.014, .11, 4, 8), T('#F4A2B8')); n.rotation.z = 1.57; n.position.set(.14, .03, 0); const b = rigid(g, new THREE.BoxGeometry(.14, .03, .055), T('#e2e8f0'), 0); }
+}
+
+/* ---- particles: one pool of billboards for hearts, fluff, dirt, sleep, sound waves ---- */
+const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; f(g); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const INKC = CONFIG.outlineColor, FX = {
+  heart: canvasTex(128, 128, g => { g.lineWidth = 9; g.strokeStyle = INKC; g.beginPath(); g.moveTo(64, 108); g.bezierCurveTo(4, 66, 14, 18, 42, 18); g.bezierCurveTo(56, 18, 64, 30, 64, 38); g.bezierCurveTo(64, 30, 72, 18, 86, 18); g.bezierCurveTo(114, 18, 124, 66, 64, 108); g.fillStyle = '#F472B6'; g.stroke(); g.fill(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(42, 40, 9, 13, .6, 0, 7); g.fill(); }),
+  star: canvasTex(128, 128, g => { g.lineWidth = 9; g.strokeStyle = INKC; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 17 : 52; g.lineTo(64 + Math.sin(a) * r, 64 - Math.cos(a) * r); } g.closePath(); g.fillStyle = '#fde68a'; g.stroke(); g.fill(); }),
+  fluff: canvasTex(128, 128, g => { g.fillStyle = '#f1efea'; g.strokeStyle = '#aab2c0'; g.lineWidth = 4; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; g.beginPath(); g.moveTo(64, 64); g.quadraticCurveTo(64 + Math.cos(a + .5) * 34, 64 + Math.sin(a + .5) * 34, 64 + Math.cos(a) * (40 + i % 3 * 7), 64 + Math.sin(a) * (40 + i % 3 * 7)); g.quadraticCurveTo(64 + Math.cos(a - .2) * 26, 64 + Math.sin(a - .2) * 26, 64, 64); g.stroke(); g.fill(); } g.beginPath(); g.arc(64, 64, 25, 0, 7); g.fill(); }),
+  dirt: canvasTex(64, 64, g => { g.fillStyle = '#7a5a44'; g.strokeStyle = INKC; g.lineWidth = 5; g.beginPath(); g.ellipse(32, 32, 20, 16, .5, 0, 7); g.stroke(); g.fill(); }),
+  snow: canvasTex(64, 64, g => { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(32, 32, 20, 0, 7); g.fill(); }),
+  drop: canvasTex(64, 64, g => { g.fillStyle = '#7dd3fc'; g.strokeStyle = INKC; g.lineWidth = 5; g.beginPath(); g.moveTo(32, 8); g.bezierCurveTo(50, 30, 52, 54, 32, 55); g.bezierCurveTo(12, 54, 14, 30, 32, 8); g.stroke(); g.fill(); }),
+  zzz: canvasTex(128, 128, g => { g.font = '900 96px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 14; g.strokeStyle = INKC; g.strokeText('z', 64, 60); g.fillStyle = '#c7dcff'; g.fillText('z', 64, 60); }),
+  note: canvasTex(64, 128, g => { g.lineWidth = 26; g.strokeStyle = INKC; g.beginPath(); g.moveTo(32, 22); g.lineTo(32, 74); g.moveTo(32, 104); g.lineTo(32, 105); g.stroke(); g.lineWidth = 14; g.strokeStyle = '#fde047'; g.stroke(); }),
+  wave: canvasTex(128, 128, g => { g.lineWidth = 17; g.strokeStyle = INKC; g.beginPath(); g.arc(24, 64, 66, -.75, .75); g.stroke(); g.lineWidth = 9; g.strokeStyle = '#ffffff'; g.stroke(); }),
+}, bits = [];
+function puff(kind, p, o = {}) { let q = bits.find(q => q.t >= 1); if (!q) { if (bits.length > 47) return; q = { s: new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })) }; q.s.renderOrder = 9; scene.add(q.s); bits.push(q); } const m = q.s.material; m.map = FX[kind]; m.depthTest = !(kind === 'heart' || kind === 'star' || kind === 'wave' || kind === 'zzz' || kind === 'note'); m.needsUpdate = true; Object.assign(q, { t: 0, kind, life: 1.5, k: .07, vx: 0, vy: .22, vz: 0, g: 0, sway: .03, grow: 0, rot: 0, spin: 0, w: Math.random() * 6 }, o, { x: p.x, y: p.y, z: p.z }); q.s.visible = true; m.opacity = 0; }
+const jitter = (p, r = .06) => tmp2.set(p.x + (Math.random() - .5) * r * 2, p.y + (Math.random() - .5) * r, p.z + (Math.random() - .5) * r * 2), tmp2 = V(0, 0, 0);
+function spawnSpark(p) { puff(Math.random() < .7 ? 'heart' : 'star', tmp2.set(p.x + (Math.random() - .5) * .12, p.y + .05, p.z), { k: (.055 + Math.random() * .035) * lerp(.7, 1.15, P.size) }); }
+function moveBits(dt) { for (const q of bits) { if (q.t >= 1) { q.s.visible = false; continue; } q.t += dt / q.life; q.vy -= q.g * dt; q.x += q.vx * dt; q.y = Math.max(.01, q.y + q.vy * dt); q.z += q.vz * dt; const e = Math.min(1, q.t * 7) * (1 + q.grow * q.t); q.s.position.set(q.x + Math.sin(q.w + q.t * 5) * q.sway, q.y, q.z); q.s.scale.set(q.kind === 'note' ? q.k * .5 * e : q.k * e, q.k * e, 1); q.s.material.rotation = q.rot + (q.sway ? Math.sin(q.w + q.t * 4) * .22 : 0) + q.spin * q.t; q.s.material.opacity = Math.min(1, q.t * 9) * (1 - smoothstep(q.t, .55, 1)); } }
+
+/* ---- the butterfly has a life of its own ---- */
+const fly = { on: false, t: 0, p: V(0, .7, 0), to: V(1, .7, 1), flee: 0 };
+function moveFly(dt) { const g = prop.butterfly; g.visible = fly.on; if (!fly.on) return; fly.t += dt; if (fly.p.distanceTo(fly.to) < .15 || Math.random() < dt * .4) { const a = Math.random() * 6.283, r = Math.random() * MEADOW * .85; fly.to.set(Math.cos(a) * r, fly.flee > 0 ? 1.7 : .28 + Math.random() * .6, Math.sin(a) * r); } fly.flee -= dt; const d = fly.to.clone().sub(fly.p); fly.p.addScaledVector(d.normalize(), dt * (fly.flee > 0 ? 1.4 : .42)); g.position.copy(fly.p); g.position.y += Math.sin(fly.t * 6) * .04; g.rotation.y += (Math.atan2(d.x, d.z) - g.rotation.y) * Math.min(1, dt * 4); const f = Math.abs(Math.sin(fly.t * 15)) * 1.25; prop.wings[0].rotation.z = f; prop.wings[1].rotation.z = -f; }
+
+/* =====================================================================
+   10. SOUND: everything is synthesised with Web Audio, no files
+   ===================================================================== */
+const Sound = (() => {
+  let ac, out, on = true; const r = (a, b) => a + Math.random() * (b - a);
+  const boot = () => { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .5; const c = ac.createDynamicsCompressor(); out.connect(c); c.connect(ac.destination); } if (ac.state !== 'running') ac.resume().catch(() => { }); } catch (e) { } };
+  const ok = () => on && ac && ac.state === 'running';
+  const noise = d => { const b = ac.createBuffer(1, Math.max(1, ac.sampleRate * d), ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; };
+  /* a dog's throat: saw + triangle through two moving formants. pts: [time, pitch, vowel 0 = u .. 1 = a, loudness] */
+  function throat(pts, k, rough = .06) {
+    if (!ok()) return; const t0 = ac.currentTime + .02, end = pts[pts.length - 1][0], N = () => ac.createGain(), B = () => ac.createBiquadFilter(), o = ac.createOscillator(), o2 = ac.createOscillator(), vib = ac.createOscillator(), vg = N(), g = N(), f1 = B(), f2 = B(), lp = B(), g1 = N(), g2 = N();
+    o.type = 'sawtooth'; o2.type = 'triangle'; vib.frequency.value = 5.2; vg.gain.value = 9 * k; vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency); f1.type = f2.type = 'bandpass'; f1.Q.value = 3.5; f2.Q.value = 5; lp.type = 'lowpass'; lp.frequency.value = 3400; g2.gain.value = .5;
+    o.connect(f1); o.connect(f2); o2.connect(g1); f1.connect(g1); f2.connect(g2); g1.connect(lp); g2.connect(lp); lp.connect(g); g.connect(out); g.gain.value = 0;
+    pts.forEach(([t, f, v, l], i) => { const m = i ? 'linearRampToValueAtTime' : 'setValueAtTime', T = t0 + t; o.frequency[m](f * k, T); o2.frequency[m](f * k, T); f1.frequency[m]((380 + 520 * v) * Math.sqrt(k), T); f2.frequency[m]((820 + 700 * v) * Math.sqrt(k), T); g.gain[m](l * .5, T); });
+    if (rough) { const n = noise(end), ng = N(); ng.gain.value = rough; n.connect(ng); ng.connect(f1); n.start(t0); } for (const x of [o, o2, vib]) { x.start(t0); x.stop(t0 + end + .05); }
+  }
+  function air(d, f, q, l, at = 0) { if (!ok()) return; const n = noise(d), b = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + at; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + d * .3); g.gain.linearRampToValueAtTime(0, t + d); n.connect(b); b.connect(g); g.connect(out); n.start(t); }
+  function tone(f0, f1, d, l) { if (!ok()) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + .02); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02); }
+  return { boot, throat, get on() { return on; }, set on(v) { on = v; }, pant: () => { air(.16, 1500, .8, .05); air(.14, 2300, .8, .035, .2); }, munch: () => air(.07, r(1400, 2600), 1.5, .16), lap: () => air(.06, r(500, 900), 3, .16), dig: () => air(.13, r(700, 1300), .8, .12), snore: () => air(1.1, 260, 1.5, .035), brush: () => air(.18, 3200, .6, .05), pour: () => air(.8, 1800, .4, .08), sniff: () => { air(.07, 2600, .8, .06); air(.07, 2900, .8, .05, .13); }, shake: () => { for (let i = 0; i < 9; i++) air(.07, 1000, .7, .09, i * .085); }, boing: () => tone(240, 420, .12, .12), whistle: () => { tone(1500, 2300, .16, .10); setTimeout(() => tone(1900, 2700, .22, .10), 190); } };
+})();
+/* Huskies rarely bark. They howl, "woo-woo" and grumble. Every call returns its length and drives the jaw and the sound rings. */
+function speak(kind) {
+  const r = (a, b) => a + Math.random() * (b - a), k = curve([2.1, 1.75, 1.25, 1.08, 1, 1, .92, .88], ageInYears), pts = [], syl = []; let t = 0;
+  const add = (len, f0, f1, f2, vow, g) => { syl.push([t, t + len, g]); pts.push([t, f0, vow * .3, 0], [t + len * .25, f1, vow, g], [t + len * .7, f1 * .96, vow * .6, g * .85], [t + len, f2, .05, 0]); t += len; };
+  if (kind === 'howl') { const p = r(.94, 1.08), L = r(2.3, 3.3); syl.push([0, L, 1]); pts.push([0, 270 * p, .2, 0], [.18, 330 * p, .5, .5], [.55, 520 * p, 1, .9], [L * .5, 560 * p, .55, 1], [L * .8, 500 * p, .15, .8], [L, 340 * p, 0, 0]); t = L; }
+  else if (kind === 'talk') { const n = 3 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { add(r(.18, .42), r(230, 300), r(300, 480), r(210, 330), r(.5, 1), r(.55, .95)); t += r(.03, .10); } }
+  else if (kind === 'whine') { add(.6, 640, 960, 720, .1, .26); }
+  else if (kind === 'huff') { add(.22, 240, 280, 170, .4, .35); }
+  else { const n = kind === 'woo1' ? 1 : 2 + (Math.random() < .4); for (let i = 0; i < n; i++) { add(r(.32, .55), 250, r(380, 500), 300, .75, r(.7, 1)); t += .09; } } // the classic "woo-woo"
+  Sound.throat(pts, k, kind === 'huff' ? .4 : .09); voice.syl = syl; voice.t = 0; voice.rings = syl.map(s => s[0] + .05); if (kind === 'howl') voice.rings = [.4, .9, 1.4, 1.9]; return t;
+}
+/* sound rings: they leave the muzzle sideways, or to both sides of the head when the dog faces the camera */
+function voiceRings() {
+  while (voice.rings && voice.rings.length && voice.t > voice.rings[0]) { voice.rings.shift(); const m = joint.nose.getWorldPosition(V()), d = V(0, 0, 1).applyQuaternion(joint.head.getWorldQuaternion(new THREE.Quaternion())), right = V(1, 0, 0).applyQuaternion(cam.quaternion), up = V(0, 1, 0).applyQuaternion(cam.quaternion), x = d.dot(right), y = d.dot(up), z = P.size;
+    const ring = (sx, sy, off) => { const n = Math.hypot(sx, sy), a = Math.atan2(sy, sx); for (let i = 0; i < 2; i++) puff('wave', m.clone().addScaledVector(right, sx / n * (off + i * .10) * z).addScaledVector(up, sy / n * (off + i * .10) * z), { k: (.13 + i * .07) * z, life: .75, rot: a, sway: 0, vy: sy / n * .22, vx: right.x * sx / n * .22, vz: right.z * sx / n * .22 }); };
+    if (Math.hypot(x, y) > .62) ring(x, y, .10); else { ring(1, .25, .30); ring(-1, .25, .30); } }
+}
+
+/* =====================================================================
+   11. LIFE: needs, clock, growth, personality, save file. Pure data, no graphics
+   ===================================================================== */
+const SIM = { // <<< SIMULATION: tune pace here
+  fast: 288,               // Fast-Life clock: 1 day = 5 minutes
+  fastYearsPerDay: 1 / 6,  // Fast-Life growth: each 5-minute day ages the dog two months, so adulthood takes about an hour
+  startAge: 0.1537,         // eight weeks, the usual age to come home
+  save: 'koda-husky-v1', oldSave: 'husky-di-rumah-v1',
+  greetAfter: 20 * 60e3,   // away longer than this earns a reunion
+};
+const HOUR = 3600e3, DAY = 24 * HOUR, YEAR = 365.25 * DAY;
+let S = null; const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
+const rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], chance = p => Math.random() < p, curveAt = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); return pts[pts.length - 1][1]; };
+const TRAITS = { vocal: .82, energy: .85, stubborn: .74, friendly: .78, prey: .80 }; // breed averages. Breed explains only about 9% of behaviour (Morrill et al. 2022), so every pup varies widely
+function newborn(o) {
+  const now = Date.now(), bell = () => (Math.random() + Math.random() + Math.random()) / 3 - .5, tr = {}; for (const k in TRAITS) tr[k] = clamp(TRAITS[k] + bell() * .6, .1, 1);
+  return { v: 1, name: 'Koda', sex: 'm', eyes: 'Ice blue', born: now - SIM.startAge * YEAR, age: SIM.startAge, bond: 8, traits: tr, scale: 'real', sandAge: 3, simT: now, last: now, seen: now, asleep: false, mute: false, lang: LANG, days: 1, seenDay: dayKey(now),
+    needs: { food: 62, water: 74, energy: 86, social: 55, mind: 60, bladder: 70, coat: 85 }, heat: 10, called: 0, log: [], ...o };
+}
+const dayKey = t => new Date(t).toDateString(), clockNow = () => S && S.scale === 'fast' ? S.simT : Date.now(), hourNow = () => { const d = new Date(clockNow()); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }, isNight = (h = hourNow()) => h >= 21.5 || h < 5.8;
+const shownAge = () => S.scale === 'sandbox' ? S.sandAge : S.age, months = () => shownAge() * 12;
+const teen = () => { const m = months(); return smoothstep(m, 5, 8) * (1 - smoothstep(m, 9, 13)); };       // adolescence: 8-month-olds ignore their owner more often (Asher et al. 2020)
+const blowing = () => { const m = months(); return m > 9 && m % 6 < 1.1; };                                // the double coat "blows" twice a year
+/* one step of biology. h: simulated hours. Fast-Life halves the hunger clock, so a five-minute day is not all meals */
+function live(h, away) {
+  const n = S.needs, m = months(), slp = S.asleep, fast = S.scale === 'fast', easy = fast && !away ? .5 : 1, dn = (k, v) => n[k] = clamp(n[k] - v * h * easy, 0, 100), meals = m < 6 ? 3 : 2, hold = Math.min(8, m + 1.5), awake = curveAt([[2, 1.6], [4, 2.6], [8, 4.5], [14, 7], [96, 7], [150, 4]], m), old = smoothstep(m, 100, 150);
+  dn('food', 100 / (24 / meals * 1.45) * (slp ? .7 : 1)); dn('water', (6 + S.heat * .08) * (slp ? .6 : 1)); dn('bladder', 100 / hold / 1.6 * (slp ? .45 : 1));
+  n.energy = clamp(n.energy + h * (slp ? (fast ? 12 : 30) : -100 / Math.max(fast ? 9 : 0, awake * 1.6)), 0, 100);
+  dn('mind', (slp ? .4 : 1) * lerp(5.2, 3, old) * (.6 + S.traits.energy * .5)); dn('social', (away ? 5 : 2.2) * (slp ? .4 : 1)); dn('coat', blowing() ? 2.2 : .8); S.heat += ((fast ? 12 : 15) - S.heat) * Math.min(1, h * 6);
+}
+/* catch up on the hours the page was closed. Closed time always runs at real pace, and a neighbour never lets the dog starve */
+function catchUp(ms) {
+  let h = ms / HOUR; if (h <= 0) return; const notes = [], total = h; let t = Date.now() - ms, helped = false; const step = Math.max(.25, h / 600);
+  if (S.scale !== 'sandbox') S.age = Math.min(15, S.age + ms / YEAR);
+  while (h > 0) { const d = Math.min(step, h), hr = new Date(t).getHours(), night = hr >= 22 || hr < 6; S.asleep = night || (S.asleep ? S.needs.energy < 90 : S.needs.energy < 18); live(d, true); const n = S.needs; if (n.bladder < 12) n.bladder = 96; if (n.food < 14 || n.water < 12) { if (total > 8) helped = true; n.food = Math.max(n.food, total > 8 ? 58 : 14); n.water = Math.max(n.water, total > 8 ? 64 : 12); } if (n.mind < 18) { n.mind = 34; if (notes.length < 3 && chance(.4)) notes.push([t, pick(['aDig', 'aHowl', 'aStick', 'aHole', 'aNap'])]); } t += d * HOUR; h -= d; }
+  if (helped) notes.push([t - total * .3 * HOUR, 'aNeighbour']); S.asleep = false; S.needs.energy = Math.max(S.needs.energy, 45); for (const [at, k] of notes.sort((a, b) => a[0] - b[0])) journal(k, {}, 'away', at);
+}
+function save() { if (!S) return; S.last = Date.now(); store.set(SIM.save, S); }
+function gainBond(x) { S.bond = clamp(S.bond + x * (1 - S.bond / 125), 0, 100); }
+const fill = (k, v) => { S.needs[k] = clamp(S.needs[k] + v, 0, 100); };
+/* adopt the puppy from the first VirtuPet version, read-only: its own save is never touched */
+function oldPuppy() { const o = store.get(SIM.oldSave); if (!o || !o.name || !o.ageBase) return null; const days = o.ageBase + (Date.now() - o.ageAt) / DAY * (o.pace || 1), t = o.tr || {}; return { name: String(o.name).slice(0, 14), sex: o.sex === 'betina' ? 'f' : 'm', age: clamp(days / 365.25, SIM.startAge, 15), bond: clamp(+o.dekat || 8, 0, 100), eyes: o.eyeR !== o.eyeL ? 'Blue and brown' : /cok|brown/i.test(String(o.eyeR)) ? 'Brown' : 'Ice blue', traits: { vocal: t.vokal ?? .8, energy: t.energi ?? .8, stubborn: t.keras ?? .7, friendly: t.ramah ?? .8, prey: t.buru ?? .8 } }; }
+
+/* =====================================================================
+   12. JOURNAL: what the dog is up to, in words. [English, Indonesian]
+       {n} name, {he}/{He}/{his}/{him} follow the dog's sex in English
+   ===================================================================== */
+let LANG = /^(id|in|ms)/i.test(navigator.language || '') ? 'id' : 'en'; const L = (en, id) => LANG === 'id' ? id : en;
+const LINES = {
+  home: ['{n} is home. Eight weeks old, and everything smells new.', '{n} sampai di rumah. Umurnya delapan minggu dan semua bau masih baru.'],
+  moved: ['{n} moved here from your first VirtuPet home, and still knows you.', '{n} pindah dari rumah VirtuPet yang lama, dan masih mengenalimu.'],
+  woo: ['{n} tilted {his} head and let out a soft “woo”. {He} wants to play!', '{n} memiringkan kepala dan mengeluarkan “woo” pelan. Ia mengajak bermain!'],
+  talk: ['{n} has opinions and is telling you all of them.', '{n} punya banyak pendapat, dan semuanya sedang disampaikan kepadamu.'],
+  hungry: ['{n} stared at the empty grass where the bowl goes. “Woo?”', '{n} menatap rumput tempat mangkuknya biasa ada. “Woo?”'],
+  thirsty: ['{n} is licking {his} lips. Some fresh water would help.', '{n} menjilati bibirnya. Ia butuh air segar.'],
+  zoom: ['Zoomies! {n} suddenly has to run, and nobody knows why.', 'Zoomies! {n} mendadak harus lari, entah kenapa.'],
+  stalk: ['{n} locked {his} ears on a butterfly. Every muscle is waiting.', 'Telinga {n} terkunci pada seekor kupu-kupu. Seluruh ototnya menunggu.'],
+  miss: ['The butterfly won. {n} pretends {he} was only stretching.', 'Kupu-kupunya menang. {n} pura-pura cuma meregangkan badan.'],
+  rustle: ['Something rustled in the grass. {n} froze, then pounced on nothing.', 'Ada yang berdesir di rumput. {n} membeku, lalu menerkam ruang kosong.'],
+  sass: ['{n} gave you a long side-eye, sighed “woo”, and then did it {his} way.', '{n} melirikmu lama, menghela “woo”, lalu menurut dengan caranya sendiri.'],
+  ignore: ['{n} is stubbornly ignoring your call until you earn {his} attention. Try some play first.', '{n} keras kepala mengabaikan panggilanmu sampai kamu merebut perhatiannya. Coba ajak main dulu.'],
+  come: ['{n} came when you called. For a Husky, that is a big deal.', '{n} datang saat dipanggil. Untuk Husky, itu prestasi besar.'],
+  dig: ['{n} dug a small pit. The earth below is cooler.', '{n} menggali lubang kecil. Tanah di bawah lebih sejuk.'],
+  sleep: ['{n} circled the spot, settled down and sighed. Nap time.', '{n} berputar di tempat, merebah, lalu menghela napas. Waktunya tidur.'],
+  curl: ['{n} circled the spot and curled into a tight ball, the way sled dogs keep warm.', '{n} berputar di tempat lalu melingkar rapat, cara anjing kereta salju menjaga hangat.'],
+  dream: ['{n} is running in {his} sleep. The paws are twitching.', '{n} berlari dalam mimpi. Kakinya berkedut-kedut.'],
+  wake: ['{n} woke up and stretched, front end first.', '{n} bangun dan meregang, badan depan lebih dulu.'],
+  snow: ['Too warm. {n} went straight to the snow patch and lay down on it.', 'Kepanasan. {n} langsung ke petak salju dan rebahan di sana.'],
+  pant: ['{n} is panting with a big open smile. Dogs cool down through the mouth.', '{n} terengah dengan mulut terbuka lebar. Anjing mendinginkan badan lewat mulut.'],
+  pee: ['{n} picked a spot at the edge, circled it, and felt much better.', '{n} memilih tempat di pinggir, memutarinya, lalu merasa jauh lebih lega.'],
+  accident: ['{n} could not hold it any longer. Puppies are still learning.', '{n} tidak tahan lagi. Puppy memang masih belajar.'],
+  tail: ['{n} discovered {his} own tail and is chasing it at full speed.', '{n} menemukan ekornya sendiri dan mengejarnya sekuat tenaga.'],
+  stick: ['{n} brought you a stick. It is clearly the best stick.', '{n} membawakanmu ranting. Jelas ini ranting terbaik.'],
+  leaf: ['{n} laid a fallen leaf in front of you and waited for praise.', '{n} menaruh sehelai daun gugur di depanmu dan menunggu pujian.'],
+  lens: ['{n} came up to sniff the camera. Very close. Very wet nose.', '{n} mendekat untuk mengendus kamera. Dekat sekali. Hidungnya basah.'],
+  howl: ['{n} lifted {his} head and howled. Somewhere, a pack might answer.', '{n} mengangkat kepala dan melolong. Mungkin ada kawanan yang menjawab.'],
+  bow: ['{n} dropped into a play bow. In dog, that means “everything next is a game”.', '{n} membungkuk mengajak main. Dalam bahasa anjing artinya “setelah ini cuma main”.'],
+  sniffing: ['{n} is reading the news with {his} nose.', '{n} sedang membaca berita lewat hidung.'],
+  ate: ['{n} finished the bowl and checked underneath it, just in case.', '{n} menghabiskan isi mangkuk, lalu memeriksa bawahnya, siapa tahu masih ada.'],
+  full: ['{n} sniffed the food and walked off. Huskies stop when they are full.', '{n} mengendus makanannya lalu pergi. Husky berhenti saat sudah kenyang.'],
+  drank: ['{n} drank, then dripped half of it on the grass.', '{n} minum, lalu meneteskan separuhnya ke rumput.'],
+  nodrink: ['{n} dipped {his} nose in the water. Not thirsty right now.', '{n} mencelupkan hidung ke air. Sedang tidak haus.'],
+  fetch: ['{n} brought the ball back!', '{n} membawa bolanya kembali!'],
+  bored: ['{n} is done with fetch. You threw it, you get it.', '{n} selesai main lempar bola. Kamu yang melempar, kamu yang ambil.'],
+  keep: ['{n} has the ball and has decided this is a chasing game now.', '{n} memegang bola dan memutuskan ini sekarang permainan kejar-kejaran.'],
+  tug: ['Tug of war! {n} leaned back with {his} whole weight.', 'Tarik tambang! {n} menarik mundur dengan seluruh berat badannya.'],
+  tugwin: ['{n} won the rope and shook it proudly.', '{n} memenangkan tali dan mengibaskannya dengan bangga.'],
+  tuglose: ['You won the rope. {n} wants a rematch.', 'Kamu memenangkan talinya. {n} minta tanding ulang.'],
+  brush: ['Tufts of undercoat drifted off across the meadow. {n} leaned into the brush.', 'Gumpalan bulu halus melayang di padang. {n} bersandar ke sikat.'],
+  blow: ['{n} is blowing {his} coat. There is enough fur here for a second Husky.', '{n} sedang rontok besar. Bulunya cukup untuk satu Husky lagi.'],
+  chin: ['Chin scratches. {n} leaned forward and closed {his} eyes in joy.', 'Garukan di dagu. {n} condong ke depan dan memejam senang.'],
+  ears: ['Slow ear rubs. {n} is melting.', 'Usapan pelan di telinga. {n} meleleh.'],
+  belly: ['A good rub along the back. {n} pressed against your hand.', 'Usapan panjang di punggung. {n} menempel ke tanganmu.'],
+  hello: ['You are back! {n} gave you the full helicopter tail.', 'Kamu kembali! Ekor {n} berputar seperti baling-baling.'],
+  hellolong: ['You were away for {t}. {n} ran to you, wooing the whole way.', 'Kamu pergi selama {t}. {n} berlari kepadamu sambil ber-woo sepanjang jalan.'],
+  shake: ['{n} shook from nose to tail and started over, fresh.', '{n} mengibaskan badan dari hidung sampai ekor, lalu segar lagi.'],
+  stage1: ['{n} is an adolescent now. Expect selective hearing.', '{n} sudah remaja. Siap-siap, pendengarannya jadi pilih-pilih.'],
+  stage2: ['{n} is fully grown. The coat is thick, the eyes are calm.', '{n} sudah dewasa penuh. Mantelnya tebal, matanya tenang.'],
+  stage3: ['{n} is a senior now. More naps, and more leaning on you.', '{n} sudah senior. Lebih banyak tidur, lebih sering bersandar padamu.'],
+  bday: ['Happy birthday! {n} turned {t}.', 'Selamat ulang tahun! {n} berumur {t}.'],
+  aDig: ['While you were away, {n} improved the meadow with a new hole.', 'Selama kamu pergi, {n} menghias padang dengan lubang baru.'],
+  aHole: ['While you were away, {n} chased the same butterfly four times.', 'Selama kamu pergi, {n} mengejar kupu-kupu yang sama empat kali.'],
+  aHowl: ['While you were away, {n} howled at a passing cloud.', 'Selama kamu pergi, {n} melolong pada awan yang lewat.'],
+  aStick: ['While you were away, {n} collected three sticks and hid two.', 'Selama kamu pergi, {n} mengumpulkan tiga ranting dan menyembunyikan dua.'],
+  aNap: ['While you were away, {n} slept on the snow patch for hours.', 'Selama kamu pergi, {n} tidur berjam-jam di atas petak salju.'],
+  aNeighbour: ['You were gone a long time, so a neighbour stopped by with food and water.', 'Kamu lama pergi, jadi seorang tetangga datang membawa makanan dan air.'],
+};
+const said = {};
+function phrase(e) { const f = S.sex === 'f', v = { n: S.name, he: f ? 'she' : 'he', He: f ? 'She' : 'He', his: f ? 'her' : 'his', him: f ? 'her' : 'him', ...(e.v || {}) }; if (v.h != null) v.t = span(v.h); if (v.y != null) v.t = v.y + L(v.y === 1 ? ' year old' : ' years old', ' tahun'); return LINES[e.k] ? LINES[e.k][LANG === 'id' ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '') : ''; }
+const span = h => h < 1 ? L(Math.round(h * 60) + ' minutes', Math.round(h * 60) + ' menit') : h < 36 ? L(Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours'), Math.round(h) + ' jam') : L(Math.round(h / 24) + ' days', Math.round(h / 24) + ' hari');
+function journal(k, v = {}, kind = '', at, cool = 0) { const now = performance.now() / 1000; if (cool && said[k] && T0 - said[k] < cool) return; said[k] = T0; const e = { t: at || clockNow(), a: +shownAge().toFixed(2), k, v, c: kind }; S.log.unshift(e); if (S.log.length > 90) S.log.length = 90; if (kind !== 'away') bubble(e); }
+let T0 = 1; // seconds this visit
+
+/* =====================================================================
+   13. BRAIN: utility AI. Needs, traits, hour and age weigh every option;
+       each behaviour is a small script that yields once per frame
+   ===================================================================== */
+const brain = { id: '', gen: null, pr: 0, next: 2, face: 'neutral', wakeUntil: 0, fetches: 0, fetchT: 0 }, view = { dolly: 1, follow: 1, head: 0, ox: 0, oz: 0 };
+let steered = false;
+const HOLD = { ball: null, rope: null, stick: null, leaf: null }; // props in the mouth
+function reset() { Object.assign(body, { dig: 0, dream: 0, chew: 0, heli: 0, gaze: null, reach: null, roll: 0, jump: 0, vy: 0, rate: 5 }); body.gz = [0, 0]; brain.face = 'neutral'; Object.assign(view, { dolly: 1, follow: 1, head: 0, ox: 0, oz: 0 }); if (brain.end) { const f = brain.end; brain.end = null; f(); } }
+function act(id, fn, pr = 1, ...a) { if (brain.gen && pr < brain.pr) return false; if (S.asleep && id !== 'sleep') { S.asleep = false; brain.wakeUntil = T0 + 100; } reset(); brain.id = id; brain.gen = fn(...a); brain.pr = pr; return true; }
+function think(dt) {
+  steered = false; if (brain.gen) { const r = brain.gen.next(dt); if (r.done) { reset(); brain.gen = null; brain.id = ''; brain.pr = 0; brain.next = rand(.8, 3.2) * lerp(1.5, .8, S.traits.energy); } } else if ((brain.next -= dt) < 0) choose();
+  if (!steered) { body.v *= Math.exp(-dt * 7); if (body.v < .02) body.v = 0; body.turn *= Math.exp(-dt * 9); if (Math.abs(body.turn) < .02) body.turn = 0; advance(dt); }
+  if (body.v > 1.5 * P.size) S.heat = Math.min(100, S.heat + dt * 5.5); else S.heat = Math.max(8, S.heat - dt * .55); if (brain.fetchT < T0 - 90) brain.fetches = 0;
+}
+function advance(dt) { body.yaw += body.turn * dt; body.x += Math.sin(body.yaw) * body.v * dt; body.z += Math.cos(body.yaw) * body.v * dt; const r = Math.hypot(body.x, body.z), m = MEADOW - .1 - P.size * .35; if (r > m) { body.x *= m / r; body.z *= m / r; } }
+const pace = k => ({ walk: .52, trot: 1.15, run: 2.55 })[k] * Math.pow(P.size, .75) * lerp(1, .62, smoothstep(shownAge(), 8.5, 14));
+function steer(dt, x, z, v) { steered = true; const dx = x - body.x, dz = z - body.z, d = Math.hypot(dx, dz); let a = Math.atan2(dx, dz) - body.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); const max = v > 1.6 * P.size ? 5.2 : 3.2; body.turn += (clamp(a * 5, -max, max) - body.turn) * Math.min(1, dt * 12); const want = v * (Math.abs(a) > 1.1 ? .22 : lerp(1, .45, Math.abs(a) / 1.1)) * Math.min(1, .25 + d / (.35 * P.size + v * .18)); body.v += (want - body.v) * Math.min(1, dt * 6); advance(dt); return d; }
+/* script helpers */
+function* wait(t) { while (t > 0) t -= yield; }
+function* go(x, z, how = 'walk', tol = .14, max = 9) { body.pose = 'stand'; const m = MEADOW - .2 - P.size * .35, r = Math.hypot(x, z); if (r > m) { x *= m / r; z *= m / r; } while (max > 0) { const dt = yield; max -= dt; if (steer(dt, x, z, pace(how)) < tol + body.v * .08) return true; } return false; }
+function* face(x, z, tol = .12, max = 2.5) { while (max > 0) { const dt = yield; max -= dt; let a = Math.atan2(x - body.x, z - body.z) - body.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); steered = true; body.v *= Math.exp(-dt * 8); body.turn += (clamp(a * 5, -3, 3) - body.turn) * Math.min(1, dt * 12); advance(dt); if (Math.abs(a) < tol) return; } }
+function* pose(p, t = .5, rate = 5) { body.pose = p; body.rate = rate; yield* wait(t); }
+const toCam = () => { const d = V(cam.position.x - body.x, 0, cam.position.z - body.z); return d.normalize(); }, camGaze = () => { body.gaze = cam.position; }, mouth = (o = .05) => joint.nose.localToWorld(V(0, -.045, o * .2)), spot = (d, side = 0) => { const c = toCam(); return [body.x + c.x * d + c.z * side, body.z + c.z * d - c.x * side]; };
+const randomSpot = (r = MEADOW * .72) => { const a = Math.random() * 6.283, q = r * Math.sqrt(rand(.08, 1)); return [Math.cos(a) * q, Math.sin(a) * q]; }, adultish = () => smoothstep(P.size, .4, .95);
+function* facePlayer() { yield* face(cam.position.x, cam.position.z, .22); camGaze(); }
+function* say(kind) { const t = speak(kind); yield* wait(t + .15); }
+function* leap(vx = 1.3, up = 1.75) { const k = Math.sqrt(P.size); body.vy = up * k; body.jump = .012; body.rate = 12; body.pose = 'stand'; while (body.jump > 0) { const dt = yield; steered = true; body.vy -= 6.2 * dt; body.jump = Math.max(0, body.jump + body.vy * dt); body.v = vx * k; advance(dt); } body.pose = 'crouch'; yield* wait(.16); body.rate = 6; body.pose = 'stand'; }
+function* spin(turns = 2, rate = 5.6, bend = .5) { let a = 0; const dir = chance(.5) ? 1 : -1; body.side = dir; while (a < turns * 6.283) { const dt = yield; steered = true; body.turn = dir * rate; body.v = .42 * P.size; body.cur.bend += (bend * dir - body.cur.bend) * Math.min(1, dt * 8); advance(dt); a += rate * dt; } }
+function* digging(t) { body.pose = 'dig'; yield* wait(.35); let n = 0; const nose = V(); while (t > 0) { const dt = yield; t -= dt; body.dig += dt; if ((n -= dt) < 0) { n = .16; Sound.dig(); joint.pawFL.getWorldPosition(nose); for (let i = 0; i < 2; i++) puff(onSnow() ? 'snow' : 'dirt', jitter(nose, .05), { k: rand(.025, .05) * lerp(.7, 1.2, P.size), vx: -Math.sin(body.yaw) * rand(.4, 1) + rand(-.2, .2), vz: -Math.cos(body.yaw) * rand(.4, 1) + rand(-.2, .2), vy: rand(.7, 1.2), g: 3.6, life: .8, sway: 0, spin: 3 }); } } body.dig = 0; if (!onSnow()) { joint.pawFL.getWorldPosition(nose); const q = joint.pawFR.getWorldPosition(V()); prop.hole.position.set((nose.x + q.x) / 2, 0, (nose.z + q.z) / 2); prop.hole.scale.setScalar(lerp(.6, 1.1, P.size)); prop.hole.rotation.y = body.yaw; prop.hole.visible = true; } }
+const onSnow = () => Math.hypot(body.x - SNOW.x, body.z - SNOW.z) < SNOW.r;
+
+/* ---------- autonomous behaviours ---------- */
+const DO = {
+  *idle() { const p = pick(['stand', 'sit', 'sit', S.needs.energy < 45 ? 'lie' : 'stand']); if (chance(.55)) yield* facePlayer(); body.pose = p; if (chance(.5)) body.gaze = null; if (S.heat > 45) brain.face = 'pant'; yield* wait(rand(3, 7)); },
+  *wander() { body.gaze = null; if (S.heat > 45) brain.face = 'pant'; yield* go(...randomSpot(), chance(.7) ? 'walk' : 'trot'); },
+  *sniff() { yield* go(...randomSpot(), 'walk', .15, 5); body.pose = 'sniff'; journal('sniffing', {}, '', 0, 240); for (let i = 0; i < 5; i++) { Sound.sniff(); body.chew = .02; yield* wait(.4); body.chew = 0; const dt = .5; let t = dt; while (t > 0) { const d = yield; t -= d; steered = true; body.v = .16 * P.size; body.turn = Math.sin(i * 2.1) * .9; advance(d); } } fill('mind', 5); },
+  *shakeoff() { body.pose = 'stand'; body.shake = 1.1; Sound.shake(); journal('shake', {}, '', 0, 400); yield* wait(1.3); },
+  *askPlay() { yield* go(...spot(.7), 'trot', .2, 3); yield* facePlayer(); if (chance(.5)) { brain.face = 'curious'; yield* wait(.5); yield* say('woo1'); journal('woo', {}, '', 0, 100); yield* wait(1.2); } else { brain.face = 'smile'; yield* pose('bow', .7, 9); yield* say(chance(.5) ? 'woo' : 'huff'); journal('bow', {}, '', 0, 100); yield* wait(.9); yield* leap(.3, 1.1); yield* pose('bow', .8, 10); } body.pose = 'stand'; yield* wait(.6); },
+  *talk() { yield* facePlayer(); body.pose = chance(.5) ? 'sit' : 'stand'; brain.face = 'smile'; yield* wait(.4); yield* say('talk'); brain.face = 'curious'; yield* wait(.8); yield* say(chance(.5) ? 'woo' : 'talk'); journal('talk', {}, '', 0, 120); fill('social', 3); yield* wait(1); },
+  *howl() { if (chance(.5)) { body.pose = 'howl'; } else body.pose = 'howlUp'; body.gaze = null; A.lookTo = [0, 0, 0]; A.lookT = 9; yield* wait(.7); brain.face = 'howl'; yield* wait(.25); yield* say('howl'); if (chance(S.traits.vocal)) { yield* wait(.4); yield* say('howl'); } brain.face = 'neutral'; body.pose = 'sit'; journal('howl', {}, '', 0, 150); yield* wait(1); },
+  *beg(kind) { yield* go(...spot(.9), 'trot', .2, 4); yield* facePlayer(); body.pose = 'sit'; brain.face = 'curious'; yield* wait(.8); yield* say(chance(.6) ? 'woo' : 'whine'); journal(kind, {}, 'need', 0, 90); yield* wait(2.5); },
+  *zoomies() { journal('zoom', {}, '', 0, 90); brain.face = 'alert'; body.pose = 'bow'; body.rate = 11; yield* wait(.45); brain.face = 'smile'; view.dolly = 1.22; const n = 4 + (Math.random() * 4 | 0); let a = Math.random() * 6.283; for (let i = 0; i < n; i++) { a += rand(1.6, 2.7) * (chance(.8) ? 1 : -1); const r = MEADOW * rand(.45, .72); yield* go(Math.cos(a) * r, Math.sin(a) * r, 'run', .35, 3); if (chance(.25)) { body.pose = 'bow'; body.rate = 11; yield* wait(.35); } } if (chance(.5)) yield* spin(1.5, 7); fill('mind', 16); fill('energy', -9); brain.face = 'pant'; body.pose = 'stand'; yield* wait(2); journal('pant', {}, '', 0, 200); body.pose = 'lie'; yield* wait(3.5); },
+  *tailchase() { journal('tail', {}, '', 0, 120); brain.face = 'alert'; yield* spin(3.5, 6.4, .85); brain.face = 'curious'; body.pose = 'sit'; yield* wait(1.2); fill('mind', 8); },
+  *stalk() { if (!fly.on) { fly.on = true; fly.p.set(...pick([[-3, 1.2, 1], [3, 1.2, 0], [0, 1.4, -3]])); prop.wingM.color.set(pick(['#fbbf24', '#f4a2b8', '#93c5fd', '#ffffff'])); } fly.to.set(...randomSpot(1.6).flatMap((v, i) => i ? [v] : [v, .35])); body.pose = 'stand'; brain.face = 'alert'; body.gaze = fly.p; yield* wait(1.4); journal('stalk', {}, '', 0, 90); body.pose = 'crouch'; let t = 6; while (t > 0) { const dt = yield; t -= dt; const d = Math.hypot(fly.p.x - body.x, fly.p.z - body.z); if (d < .95 * P.size + .15) break; steer(dt, fly.p.x, fly.p.z, pace('walk') * .72); } body.v = 0; body.roll = 0; for (let i = 0; i < 10; i++) { body.roll = Math.sin(i * 2.2) * .035; yield* wait(.05); } body.roll = 0; fly.flee = 2.6; fly.to.y = 1.8; yield* leap(1.7, 2.0); Sound.boing(); body.gaze = fly.p; body.pose = 'sit'; yield* wait(1.4); brain.face = 'curious'; journal('miss', {}, '', 0, 90); fill('mind', 18); fill('energy', -3); yield* wait(1.2); },
+  *rustle() { const [x, z] = randomSpot(1.9), p = V(x, .05, z); body.gaze = p; brain.face = 'alert'; Sound.dig(); puff('note', joint.head.getWorldPosition(V()).add(V(0, .34 * P.size, 0)), { k: .14, life: 1, sway: 0, vy: .1 }); yield* wait(1); body.pose = 'crouch'; let t = 5; while (t > 0) { const dt = yield; t -= dt; if (steer(dt, x, z, pace('walk') * .8) < .75 * P.size) break; } yield* wait(.5); yield* leap(1.5, 2.1); body.pose = 'sniff'; for (let i = 0; i < 3; i++) { Sound.sniff(); yield* wait(.45); } journal('rustle', {}, '', 0, 90); fill('mind', 12); },
+  *digpit() { yield* go(...randomSpot(), 'walk'); for (let i = 0; i < 2; i++) { yield* digging(rand(1.3, 2.2)); body.pose = 'sniff'; Sound.sniff(); yield* wait(.6); } journal('dig', {}, '', 0, 120); fill('mind', 10); S.needs.coat = Math.max(0, S.needs.coat - 1); },
+  *cool() { yield* go(SNOW.x + .25, SNOW.z + .25, 'trot', .22); brain.face = 'pant'; yield* digging(1); body.pose = 'lie'; journal('snow', {}, '', 0, 120); let t = 12; while (t > 0) { const dt = yield; t -= dt; S.heat = Math.max(8, S.heat - dt * 6); if (S.heat < 14) brain.face = 'neutral'; } },
+  *toilet() { const m = months(), late = S.needs.bladder < 6 && m < 6; if (!late) { const a = Math.atan2(body.x, body.z) + rand(-.6, .6); yield* go(Math.sin(a) * MEADOW, Math.cos(a) * MEADOW, 'trot', .3, 5); body.pose = 'sniff'; Sound.sniff(); yield* wait(.7); yield* spin(1.2, 3.6, .3); } body.pose = 'squat'; body.gaze = null; body.gz = [.12, 0]; let t = 2.6; while (t > 0) { const dt = yield; t -= dt; S.needs.bladder = clamp(S.needs.bladder + dt * 42, 0, 100); } S.needs.bladder = 100; journal(late ? 'accident' : 'pee', {}, '', 0, 60); body.pose = 'stand'; body.shake = .5; yield* wait(.6); if (!late && chance(.5)) yield* leap(.9, .7); },
+  *gift() { const w = pick(['stick', 'stick', 'leaf']), [x, z] = randomSpot(1.9); prop[w].position.set(x, .02, z); prop[w].visible = true; prop[w].scale.setScalar(lerp(.6, 1.05, P.size)); brain.end = () => drop(w); yield* go(x, z, 'trot', .62 * P.size); body.pose = 'sniff'; yield* wait(.8); HOLD[w] = 1; body.pose = 'stand'; const c = toCam(); yield* go(...spot(1.0), 'trot', .2, 6); yield* facePlayer(); yield* wait(.3); body.pose = 'sniff'; yield* wait(.6); drop(w); body.pose = 'sit'; brain.face = 'smile'; camGaze(); yield* say('woo1'); journal(w, {}, '', 0, 60); fill('social', 4); gainBond(.4); yield* wait(3.2); },
+  *lens() { view.follow = .25; yield* go(...spot(1.25 * adultish() + .55), 'trot', .15, 4); yield* facePlayer(); view.dolly = .40; view.head = 1; body.pose = 'lens'; brain.face = 'curious'; yield* wait(1.2); for (let i = 0; i < 3; i++) { Sound.sniff(); body.chew = .025; yield* wait(.12); body.chew = 0; yield* wait(.36); } journal('lens', {}, '', 0, 120); if (chance(.6)) { brain.face = 'happy'; yield* wait(.9); } fill('social', 4); yield* wait(.6); },
+  *sleep() {
+    if (S.needs.energy > 60 && !isNight()) return; body.pose = 'stand'; brain.face = 'sleepy'; if (chance(.6)) { yield* digging(1.2); prop.hole.visible = false; } yield* spin(1.6, 2.6, .35); const how = P.size < .55 && chance(.5) ? 'rest' : pick(['curl', 'curl', 'rest']); body.side = chance(.5) ? 1 : -1; { const c = toCam(), a = Math.atan2(c.x, c.z) - body.side * 1.2; yield* face(body.x + Math.sin(a), body.z + Math.cos(a), .2); } body.pose = how; body.rate = 2.4; yield* wait(1.6); S.asleep = true; brain.face = 'asleep'; body.gaze = null; A.lookTo = [0, 0, 0]; journal(how === 'curl' ? 'curl' : 'sleep', {}, '', 0, 60); let z = 1.5, d = rand(9, 20); const nose = V();
+    while (S.asleep) { const dt = yield; A.lookT = 9; if ((z -= dt) < 0) { z = 2.4; Sound.snore(); joint.head.getWorldPosition(nose); nose.y += .16 * P.size; puff('zzz', nose, { k: .11 * lerp(.7, 1.1, P.size), life: 2.3, vy: .16, vx: .05, grow: .6, sway: .04 }); } if ((d -= dt) < 0) { if (body.dream) { body.dream = 0; d = rand(14, 40); } else { body.dream = .01; d = rand(4, 7); flick(); if (chance(.4)) speak('whine'); journal('dream', {}, '', 0, 300); } } if (body.dream) { body.dream += dt; if (chance(dt * 2)) flick(null, 5); } if (S.needs.energy > 96 && !isNight()) S.asleep = false; if (S.needs.bladder < 8 || S.needs.food < 6) S.asleep = false; }
+    body.dream = 0; brain.wakeUntil = T0 + 100; yield* stretch();
+  },
+};
+function* stretch() { brain.face = 'sleepy'; body.pose = 'bow'; body.rate = 2.6; yield* wait(1.7); body.pose = 'stand'; body.rate = 4; brain.face = 'neutral'; body.shake = .9; Sound.shake(); journal('wake', {}, '', 0, 200); yield* wait(1.1); }
+/* the weights. Everything here is relative */
+function weights_() {
+  const n = S.needs, t = S.traits, m = months(), h = hourNow(), night = isNight(h), young = 1 - smoothstep(m, 8, 30), old = smoothstep(m, 96, 150), up = T0 < brain.wakeUntil, pep = n.energy / 100, dawn = Math.max(0, 1 - Math.abs(h - 7) / 2, 1 - Math.abs(h - 18) / 2.5); // Huskies peak at dawn and dusk
+  const w = {
+    sleep: up ? 0 : (night ? 6 : 0) + (n.energy < 22 ? 9 : n.energy < 35 ? 1.5 : 0) + old * .4, idle: 1.8, wander: 1.5 * pep, sniff: 1.0 + (100 - n.mind) / 90, shakeoff: .22, askPlay: n.mind < 60 ? 1.6 * pep : .35 * pep, talk: t.vocal * (.55 + (60 - n.social) / 60 * .8), howl: t.vocal * (night ? .55 : .2),
+    zoomies: pep > .4 && S.heat < 45 ? t.energy * (.25 + dawn * .7 + (n.mind < 45 ? .9 : 0) + young * .4) * (1 - old * .9) * pep : 0, tailchase: young * .7 * pep, stalk: night ? 0 : t.prey * .75 * pep * (1 - old * .6), rustle: t.prey * .5 * pep, digpit: .30 + (S.heat > 40 ? .5 : 0), gift: .25 + S.bond / 160, lens: .30 + S.bond / 220,
+    cool: S.heat > 55 ? 4 : S.heat > 35 ? 1 : .08, toilet: n.bladder < 12 ? 30 : n.bladder < 28 ? 4 : 0 };
+  if (n.food < 28) w.hungry = 4 + (28 - n.food) / 6; if (n.water < 26) w.thirsty = 4 + (26 - n.water) / 6; for (const k of brain.recent || []) if (w[k] && k !== 'idle' && k !== 'sleep' && k !== 'toilet') w[k] *= .22; return w;
+}
+function choose() { const w = weights_(); let s = 0; for (const k in w) s += Math.max(0, w[k]); let r = Math.random() * s, id = 'idle'; for (const k in w) { r -= Math.max(0, w[k]); if (r <= 0) { id = k; break; } } brain.recent = [id, ...(brain.recent || [])].slice(0, 4); if (id === 'hungry' || id === 'thirsty') act(id, DO.beg, 1, id); else act(id, DO[id], id === 'toilet' ? 2 : 1); }
+
+/* ---------- answers to the player ---------- */
+function mind_() { const n = S.needs, x = .10 + .28 * S.traits.stubborn + (n.mind < 40 ? .24 : 0) + (n.energy > 80 ? .12 : 0) + teen() * .25 - S.bond * .0028; if (Math.random() > x) return 'yes'; return n.mind < 24 && chance(.6) ? 'no' : 'sass'; }
+function* sass() { const s = chance(.5) ? 1 : -1; yield* face(cam.position.x, cam.position.z, .5, 1.6); body.gaze = null; brain.face = 'sass'; A.lookTo = [s * .95, -.05, 0]; A.lookT = 3; body.gz = [-s * .16, 0]; flick(null, 12); yield* wait(.9); yield* say(chance(.6) ? 'woo1' : 'huff'); flick(null, 10); yield* wait(.8); body.gz = [0, 0]; }
+function* command(k) {
+  Sound.whistle(); yield* wait(.35); const m = brain.force || mind_(); brain.force = null; if (m === 'no') { yield* sass(); journal('ignore', {}, 'need', 0, 5); body.gaze = null; yield* go(...randomSpot(), 'walk', .2, 3); return; } if (m === 'sass') { yield* sass(); journal('sass', {}, '', 0, 5); }
+  brain.face = 'smile'; if (k === 'come') { const c = toCam(); view.follow = .35; yield* go(...spot(1.1 * adultish() + .45), m === 'sass' ? 'walk' : 'run', .2, 5); yield* facePlayer(); body.pose = 'sit'; if (m === 'yes') journal('come', {}, '', 0, 40); gainBond(.5); fill('social', 5); yield* wait(3); }
+  else if (k === 'sit') { yield* facePlayer(); body.pose = 'sit'; gainBond(.3); fill('mind', 4); yield* wait(5); } else if (k === 'down') { yield* facePlayer(); body.pose = 'lie'; gainBond(.3); fill('mind', 4); yield* wait(5); }
+  else if (k === 'paw') { yield* facePlayer(); body.pose = 'sit'; yield* wait(.8); body.reach = 'fR'; body.rate = 8; yield* wait(1.8); body.reach = null; gainBond(.4); fill('mind', 5); yield* wait(1); } else { yield* facePlayer(); if (chance(.5)) yield* say('talk'); else { body.pose = 'howlUp'; brain.face = 'howl'; yield* wait(.5); yield* say('howl'); } fill('social', 4); journal('talk', {}, '', 0, 60); body.pose = 'stand'; yield* wait(1); }
+}
+function* serve(kind) {
+  const k = lerp(.72, 1.22, smoothstep(P.size, .4, 1)), c = toCam(), a = Math.atan2(c.x, c.z) + 1.15 * (chance(.5) ? 1 : -1), r = .95 * P.size + .35; let x = body.x + Math.sin(a) * r, z = body.z + Math.cos(a) * r; const R0 = Math.hypot(x, z), lim = MEADOW - .55; if (R0 > lim) { x *= lim / R0; z *= lim / R0; } const b = prop.bowl, food = kind === 'food'; b.position.set(x, .8, z); b.scale.setScalar(k); b.visible = true; prop.food.visible = food; prop.food.scale.set(1, 1, 1); prop.water.visible = !food; prop.water.position.y = .098; prop.bowlM.color.set(food ? '#F4A2B8' : '#7dd3fc'); brain.end = () => { b.visible = false; };
+  brain.face = 'alert'; body.gaze = b.position; let v = 0; while (b.position.y > 0) { const dt = yield; v += 6 * dt; b.position.y = Math.max(0, b.position.y - v * dt); } Sound[food ? 'munch' : 'pour'](); if (food && S.needs.food < 90) { brain.face = 'smile'; yield* say('woo1'); }
+  const reach = lerp(.62, .80, adultish()) * P.size, d = Math.hypot(x - body.x, z - body.z) || 1; let sx = x - (x - body.x) / d * reach, sz = z - (z - body.z) / d * reach; if (d < reach * .85) { yield* go(body.x + (body.x - x) / d * .4, body.z + (body.z - z) / d * .4, 'walk', .12, 2); } yield* go(sx, sz, 'trot', .06, 5); yield* face(x, z, .05); body.pose = 'eat'; body.gaze = null; A.lookTo = [0, 0, 0]; A.lookT = 30; yield* wait(.7);
+  const key_ = food ? 'food' : 'water', fullUp = S.needs[key_] > (food ? 90 : 92); if (fullUp) { Sound.sniff(); yield* wait(1); journal(food ? 'full' : 'nodrink', {}, '', 0, 5); body.pose = 'stand'; yield* go(...randomSpot(), 'walk', .2, 3); return; }
+  brain.face = 'neutral'; let t = 0, n = 0; const T = food ? 6.5 : 4.5, from = S.needs[key_]; while (t < T) { const dt = yield; t += dt; const f = food ? 3.1 : 3.8; body.chew = Math.max(0, Math.sin(t * f * 6.283)) * (food ? .13 : .10); if (t * f > n) { n++; Sound[food ? 'munch' : 'lap'](); if (!food && n % 3 === 0) puff('drop', mouth(), { k: .03 * lerp(.7, 1.2, P.size), vy: .3, g: 3, vx: rand(-.2, .2), vz: rand(-.2, .2), life: .6, sway: 0 }); } S.needs[key_] = Math.max(S.needs[key_], lerp(from, food ? 98 : 100, t / T)); if (food) prop.food.scale.set(1 - .25 * t / T, Math.max(.05, 1 - t / T), 1 - .25 * t / T), prop.food.position.y = -.05 * t / T; else prop.water.position.y = lerp(.098, .05, t / T); }
+  body.chew = 0; if (food) S.needs.bladder = Math.max(0, S.needs.bladder - 14); else S.needs.bladder = Math.max(0, S.needs.bladder - 10); gainBond(.8); fill('social', 4); body.pose = 'stand'; brain.face = 'smile'; journal(food ? 'ate' : 'drank', {}, '', 0, 5); yield* facePlayer(); tongueOut(); yield* wait(1.8); prop.food.position.y = 0;
+}
+const tongueOut = () => { brain.face = 'smile'; };
+/* fetch: chase, pounce, maybe bring it back. Huskies tire of fetch quickly, so every throw is a little less certain */
+const ball = { live: false, p: V(), v: V() };
+function throwBall(x, z) { const b = prop.ball, c = toCam(); let tx = x, tz = z; if (x == null) { const a = Math.atan2(-c.x, -c.z) + rand(-1.1, 1.1), r = rand(1.5, 2.3); tx = Math.sin(a) * r; tz = Math.cos(a) * r; } const r = Math.hypot(tx, tz); if (r > MEADOW - .25) { tx *= (MEADOW - .25) / r; tz *= (MEADOW - .25) / r; } HOLD.ball = null; ball.p.set(body.x + c.x * 1.5, .9, body.z + c.z * 1.5); const T = .85; ball.v.set((tx - ball.p.x) / T * .82, 2.4, (tz - ball.p.z) / T * .82); ball.live = true; b.visible = true; b.scale.setScalar(lerp(.75, 1.05, P.size)); Sound.boing(); act('fetch', fetch_, 4); }
+function moveBall(dt) { const b = prop.ball; if (!b.visible) return; if (HOLD.ball) return; if (ball.live) { ball.v.y -= 7.5 * dt; ball.p.addScaledVector(ball.v, dt); const r = .065 * b.scale.x; if (ball.p.y < r) { ball.p.y = r; if (Math.abs(ball.v.y) > .5) Sound.boing(); ball.v.y = Math.abs(ball.v.y) * .52; ball.v.x *= .74; ball.v.z *= .74; if (ball.v.length() < .18) ball.live = false; } const q = Math.hypot(ball.p.x, ball.p.z), m = MEADOW + .1; if (q > m) { ball.p.x *= m / q; ball.p.z *= m / q; ball.v.x *= -.5; ball.v.z *= -.5; } b.rotation.x += ball.v.z * dt * 14; b.rotation.z -= ball.v.x * dt * 14; } b.position.copy(ball.p); }
+function* fetch_() {
+  brain.end = () => { drop('ball'); }; brain.face = 'alert'; body.gaze = ball.p; view.dolly = 1.18; brain.fetches++; brain.fetchT = T0; if (S.needs.energy < 14) { body.pose = 'lie'; brain.face = 'sleepy'; journal('bored', {}, '', 0, 10); yield* wait(3); return; } yield* wait(.25); body.pose = 'stand'; let t = 9; while (t > 0) { const dt = yield; t -= dt; const d = steer(dt, ball.p.x, ball.p.z, pace('run')); if (d < .72 * P.size + .12) break; }
+  if (ball.live || chance(.5)) yield* leap(1.2, 1.5); t = 3; while (t > 0) { const dt = yield; t -= dt; if (steer(dt, ball.p.x, ball.p.z, pace('walk')) < .66 * P.size) break; } body.pose = 'sniff'; body.rate = 9; yield* wait(.45); HOLD.ball = 1; ball.live = false; body.pose = 'stand'; body.gaze = null; brain.face = 'smile'; fill('mind', 13); fill('energy', -4); fill('social', 4); gainBond(.5); yield* wait(.25);
+  const give = brain.fetches <= 2 || Math.random() > .22 * (brain.fetches - 1) + S.traits.stubborn * .12; if (!give && chance(.55)) { journal('keep', {}, '', 0, 5); for (let i = 0; i < 3; i++) yield* go(...randomSpot(), 'run', .35, 3); body.pose = 'lie'; drop('ball'); yield* wait(3); fill('mind', 8); return; } if (!give) { drop('ball'); journal('bored', {}, '', 0, 5); body.pose = 'stand'; yield* go(...randomSpot(), 'walk', .2, 4); body.pose = 'lie'; yield* wait(3); return; }
+  view.follow = .5; yield* go(...spot(1.5), 'trot', .2, 5); yield* facePlayer(); body.pose = 'sniff'; yield* wait(.4); drop('ball'); journal('fetch', {}, '', 0, 25); body.pose = 'bow'; body.rate = 9; yield* say('woo1'); yield* wait(4);
+}
+function drop(w) { if (!HOLD[w]) return; HOLD[w] = null; const p = mouth(); if (w === 'ball') { ball.p.copy(p); ball.v.set(Math.sin(body.yaw) * .3, 0, Math.cos(body.yaw) * .3); ball.live = true; } else if (prop[w]) { prop[w].position.set(p.x, .02, p.z); prop[w].rotation.set(0, body.yaw + 1.57, 0); } }
+function carry() { for (const w of ['ball', 'stick', 'leaf']) if (HOLD[w]) { const p = mouth(.6); prop[w].position.copy(p); prop[w].rotation.set(0, body.yaw, 0); if (w === 'ball') ball.p.copy(p); } if (HOLD.rope) { const a = mouth(.6), b = HOLD.rope, d = b.clone().sub(a), g = prop.rope; const n = d.length(); g.visible = true; g.scale.set(n / .48, lerp(.7, 1, P.size), lerp(.7, 1, P.size)); g.position.copy(a).addScaledVector(d, .5); g.quaternion.setFromUnitVectors(V(1, 0, 0), d.normalize()); } }
+/* tug: the player drags, the dog leans back */
+const tug = { pull: 0, score: 0 };
+function* tug_() {
+  brain.end = () => { HOLD.rope = null; prop.rope.visible = false; view.follow = 1; }; tug.pull = tug.score = 0; brain.face = 'smile'; const e = toCam().applyAxisAngle(V(0, 1, 0), chance(.5) ? 1.0 : -1.0); view.ox = e.x * .4 * P.size; view.oz = e.z * .4 * P.size; view.dolly = 1.1; yield* face(body.x + e.x, body.z + e.z, .12); HOLD.rope = V(); let t = 0; const T = 9; body.pose = 'tug'; journal('tug', {}, '', 0, 20); hint(L('Drag to pull the rope', 'Geser untuk menarik tali'));
+  const place_ = dt => { const c = e, len = .62 * lerp(.6, 1, P.size) + tug.pull * .10, m = mouth(.6); HOLD.rope.set(m.x + c.x * len + Math.sin(t * 9) * .02, m.y + .06 + Math.sin(t * 7) * .02, m.z + c.z * len); };
+  while (t < T) { const dt = yield; t += dt; place_(dt); tug.pull *= Math.exp(-dt * 2.2); const heave = Math.max(0, Math.sin(t * 2.4)); steered = true; body.v = 0; const c = e, mv = (tug.pull * .55 - heave * .26 - .04) * dt; body.x += c.x * mv; body.z += c.z * mv; body.roll = Math.sin(t * 15) * .05 * heave; A.look[0] = Math.sin(t * 13) * .22 * heave; tug.score += (tug.pull * 1.3 - .30) * dt; if (chance(dt * .8)) speak('huff'); fill('mind', dt * 2.6); fill('energy', -dt * .6); }
+  const won = tug.score > .55; fill('social', 9); gainBond(1); body.roll = 0; if (won) { HOLD.rope = null; prop.rope.visible = false; brain.face = 'curious'; body.pose = 'bow'; body.rate = 9; journal('tuglose', {}, '', 0, 5); yield* say('woo'); yield* wait(1.4); } else { let q = 1.4; body.pose = 'stand'; journal('tugwin', {}, '', 0, 5); while (q > 0) { const dt = yield; q -= dt; t += dt; const m = mouth(.6); HOLD.rope.set(m.x + Math.cos(body.yaw) * .3 * P.size, m.y - .18 * P.size, m.z - Math.sin(body.yaw) * .3 * P.size); A.look[0] = Math.sin(q * 22) * .5; } brain.face = 'happy'; yield* wait(1); }
+}
+function* reunion(h) {
+  const c = toCam(), far = MEADOW * .62; body.x = -c.x * far; body.z = -c.z * far; body.yaw = Math.atan2(-c.x, -c.z) + 1.2; view.follow = .15; body.pose = 'stand'; yield* wait(.7); brain.face = 'alert'; camGaze(); puff('note', joint.head.getWorldPosition(V()).add(V(0, .36 * P.size, 0)), { k: .16, life: 1, sway: 0, vy: .1 }); yield* wait(.7); brain.face = 'smile'; speak('woo'); const n = V(c.x * .7, 0, c.z * .7); yield* go(n.x, n.z, 'run', .25, 6); view.follow = 1; body.heli = 1; brain.face = 'happy'; yield* facePlayer(); journal(h > 1.5 ? 'hellolong' : 'hello', { h }, 'good', 0, 1); for (let i = 0; i < 4; i++) { spawnSpark(joint.head.getWorldPosition(V())); yield* wait(.15); } yield* say('talk'); yield* leap(.1, 1.1); body.heli = 1; if (h > 3) { yield* spin(1, 6.5, .4); yield* facePlayer(); body.heli = 1; } view.dolly = .62; view.head = .7; body.pose = 'lens'; brain.face = 'happy'; yield* say('woo'); yield* wait(2.2); fill('social', 24); gainBond(1.5); body.heli = 0; view.dolly = 1; view.head = 0; body.pose = 'sit'; brain.face = 'smile'; yield* wait(2);
+}
+function* firstMeet() { const c = toCam(); body.x = -c.x * .9; body.z = -c.z * .9; body.yaw = Math.atan2(c.x, c.z) + .8; body.pose = 'sit'; brain.face = 'curious'; yield* wait(1.4); camGaze(); yield* wait(.8); body.pose = 'stand'; yield* go(c.x * .25, c.z * .25, 'walk', .15, 4); yield* facePlayer(); body.pose = 'sit'; yield* say('woo1'); brain.face = 'smile'; journal('home', {}, 'good', 0, 1); yield* wait(3); }
+function* petted() { body.pose = brain.petPose || body.pose; while (T0 - pet.last < CONFIG.expression.petRelease || pet.down !== false) { yield; } yield* wait(.4); }
+function* brushed() { body.pose = 'stand'; body.gaze = null; brain.face = 'neutral'; let idle = 0; while (tool === 'brush' && idle < 14) { const dt = yield; idle = T0 - pet.last < .5 ? 0 : idle + dt; brain.face = T0 - pet.last < 1 ? 'bliss' : 'neutral'; } if (tool === 'brush') setTool(null); }
+
+/* =====================================================================
+   14. TOUCH: petting zones, brushing, throwing, tugging
+   ===================================================================== */
+const PET_ZONES = [ // <<< PET ZONES: [name, joint, offset from the joint, radii]. Set DEBUG_ZONES to true to see them. Small zones first: they win
+  ['ear', 'earL', [0, .07, 0], [.085, .11, .08]], ['ear', 'earR', [0, .07, 0], [.085, .11, .08]], ['chin', 'head', [0, -.02, .20], [.10, .075, .17]], ['head', 'head', [0, .14, .06], [.18, .19, .19]], ['head', 'head', [0, .07, .27], [.08, .07, .15]], ['neck', 'neck', [0, .11, .07], [.23, .22, .23]], ['back', 'spine', [0, .03, .0], [.20, .19, .34]], ['back', 'chest', [0, .03, .02], [.24, .27, .27]], ['back', 'pelvis', [0, .03, .02], [.18, .18, .20]] ], DEBUG_ZONES = false;
+const zones = [], pet = { down: false, moved: 0, last: -99, x: 0, y: 0, lean: [0, 0, 0], to: [0, 0, 0], over: false, zone: '', hoverAt: -99, spawn: 0 }; let tool = null, pinned = false;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(V(0, 1, 0), 0);
+const RUB = { ear: ['bliss', 'ears'], chin: ['happy', 'chin'], head: ['happy', 'ears'], neck: ['happy', 'chin'], back: ['smile', 'belly'] };
+function makePetting() {
+  for (const [name, j, o, r] of PET_ZONES) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), new THREE.MeshBasicMaterial({ wireframe: true, color: '#F472B6' })); m.name = name; m.position.set(...o); m.scale.set(...r); m.visible = DEBUG_ZONES; joint[j].add(m); zones.push(m); }
+  const el = renderer.domElement, aim = e => { const b = el.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(ndc, cam); }, hit = e => { aim(e); const a = ray.intersectObjects(zones, false); if (!a.length) return null; const near = a[0].distance; return a.filter(q => q.distance < near + .16 * P.size).sort((p, q) => zones.indexOf(p.object) - zones.indexOf(q.object))[0]; };
+  // capture phase: runs before OrbitControls, so a press on the dog never starts a camera drag
+  el.addEventListener('pointerdown', e => { Sound.boot(); pet.gx = e.clientX; pet.gy = e.clientY; pet.gt = T0; if (pet.down !== false) return; const h = brain.id === 'tug' ? {} : hit(e); if (!h) return; ctl.enabled = false; pet.down = e.pointerId; pet.moved = 0; pet.spawn = 0; pet.x = e.clientX; pet.y = e.clientY; pet.zone = h.object ? h.object.name : ''; try { el.setPointerCapture(e.pointerId); } catch (_) { } }, true);
+  el.addEventListener('pointermove', e => {
+    if (pet.down === false) { if (e.pointerType === 'mouse') { const h = hit(e); el.style.cursor = h ? 'grab' : ''; if (h && !pet.over && !e.buttons && T0 - pet.hoverAt > 7 && brain.pr < 2 && !S.asleep) { pet.hoverAt = T0; notice(); } pet.over = !!h; } return; }
+    if (e.pointerId !== pet.down) return; const d = Math.hypot(e.clientX - pet.x, e.clientY - pet.y); pet.x = e.clientX; pet.y = e.clientY; if (brain.id === 'tug') { tug.pull = Math.min(1, tug.pull + d * .006); return; }
+    const h = hit(e); if (!h) return; pet.moved += d; if (pet.moved < CONFIG.expression.strokePixels) return; if (h.object.name !== pet.zone && (pet.sw = (pet.sw || 0) + d) > 40) { pet.zone = h.object.name; pet.sw = 0; } stroke(h, d); });
+  const up = e => { if (e.pointerId !== pet.down) return; pet.down = false; ctl.enabled = true; el.style.cursor = ''; if (e.type === 'pointerup' && pet.moved < CONFIG.expression.strokePixels && brain.id !== 'tug') poke(); }; el.addEventListener('pointerup', e => { const tap = pet.down === false && Math.hypot(e.clientX - pet.gx, e.clientY - pet.gy) < 9 && T0 - pet.gt < .5; up(e); if (tap) tapGround(e); }); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  function tapGround(e) { aim(e); const p = ray.ray.intersectPlane(groundPlane, V()); if (!p || Math.hypot(p.x, p.z) > MEADOW + .4) return; if (tool === 'ball') throwBall(p.x, p.z); else if (brain.pr < 2 && !S.asleep) act('look', function* () { body.gaze = p; brain.face = 'curious'; puff('star', p.clone().setY(.08), { k: .07 }); yield* wait(.7); if (chance(.75)) yield* go(p.x, p.z, 'trot', .5 * P.size, 5); body.pose = 'sniff'; Sound.sniff(); yield* wait(1); fill('mind', 2); }, 1); }
+}
+function stroke(h, d) {
+  const on = tool === 'brush'; pet.last = T0; pinned = false; if (S.asleep) { fill('social', d * .004); if ((pet.sl = (pet.sl || 0) + d) > 900) { pet.sl = 0; S.asleep = false; } else return; }
+  if (!on && brain.pr < 3) { brain.petPose = ['sit', 'lie', 'stand'].includes(body.pose) ? body.pose : 'stand'; act('petted', petted, 3); } else if (on && brain.id !== 'brushed') act('brushed', brushed, 3);
+  const z = pet.zone, l = joint.head.getWorldPosition(V()).sub(h.point).divideScalar(P.size), c = Math.cos(body.yaw), s = Math.sin(body.yaw), lx = l.x * c - l.z * s; pet.to = z === 'chin' ? [0, -.30, clamp(lx, -.2, .2)] : z === 'ear' ? [clamp(-lx * 1.2, -.3, .3), .06, clamp(lx * 2.2, -.34, .34)] : z === 'back' ? [clamp(-lx * .6, -.3, .3), -.04, 0] : [clamp(-lx * 1.5, -.34, .34), -.10, clamp(lx * 1.1, -.24, .24)];
+  fill('social', d * (on ? .012 : .010)); gainBond(d * .0011);
+  if (on) { const b = prop.brush; b.visible = true; b.position.copy(h.point).addScaledVector(ray.ray.direction, -.06); b.lookAt(h.point.clone().add(h.face.normal.clone().transformDirection(h.object.matrixWorld))); b.rotateX(1.57); b.scale.setScalar(lerp(.7, 1.05, P.size)); fill('coat', d * .035); if (pet.moved - pet.spawn > 20) { pet.spawn = pet.moved; Sound.brush(); for (let i = 0; i < (blowing() ? 3 : 1); i++) puff('fluff', jitter(h.point, .07), { k: rand(.05, .10) * lerp(.6, 1.2, P.size), life: rand(2, 3.4), vx: rand(.05, .3), vz: rand(-.15, .15), vy: rand(.05, .25), g: .05, sway: .06, spin: rand(-2, 2) }); } journal(blowing() ? 'blow' : 'brush', {}, '', 0, 60); }
+  else if (pet.moved - pet.spawn > 26) { pet.spawn = pet.moved; spawnSpark(h.point); if (pet.moved > 160) journal(RUB[z][1], {}, 'good', 0, 45); }
+}
+function notice() { if (brain.pr < 2) act('notice', function* () { camGaze(); brain.face = 'curious'; yield* wait(CONFIG.expression.curiousHold); }, 1); }
+function poke() { if (S.asleep) { S.asleep = false; return; } pinned = false; notice(); if (chance(.3)) speak('woo1'); }
+/* the face: petting wins, then a pinned preview, then the brain */
+function chooseFace(dt) { const rub = T0 - pet.last < CONFIG.expression.petRelease && pet.last > 0 && !S.asleep; if (rub && tool !== 'brush') setExpression((RUB[pet.zone] || RUB.head)[0]); else if (!pinned) setExpression(brain.face); const on = T0 - pet.last < .35 || (pet.down !== false && rub); for (let i = 0; i < 3; i++) pet.lean[i] += ((on ? pet.to[i] : 0) - pet.lean[i]) * (1 - Math.exp(-dt * CONFIG.expression.lean)); if (tool === 'brush' && T0 - pet.last > .6) prop.brush.visible = false; }
+
+/* =====================================================================
+   15. HUD: icons, meters, action bar, journal, settings drawer
+   ===================================================================== */
+const $ = i => document.getElementById(i), el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a[k]) : k === 'html' ? e.innerHTML = a[k] : k in e && typeof a[k] !== 'string' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...kids.filter(k => k != null)); return e; };
+const ICON = {
+  food: '<path fill="#f4a2b8" d="M3 12h18l-2 7H5z"/><path fill="#c98d55" d="M6 12c0-3 2-4 3-3 1-3 5-3 6 0 1-1 3 0 3 3z"/>', water: '<path fill="#7dd3fc" d="M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11z"/><path d="M9.500 14.500a2.500 2.500 0 0 0 2 2.500"/>',
+  play: '<circle cx="12" cy="12" r="8.500" fill="#fb7185"/><path fill="#fff" d="M4 9.500c5 2 11 2 16 0v4c-5 2-11 2-16 0z"/>', rope: '<path d="M7 17 17 7" stroke-width="5"/><path d="M7 17 17 7" stroke="#fde68a" stroke-width="2"/><circle cx="6.500" cy="17.500" r="3" fill="#f4a2b8"/><circle cx="17.500" cy="6.500" r="3" fill="#f4a2b8"/>',
+  brush: '<rect x="3" y="8" width="12" height="6" rx="2.500" fill="#f4a2b8"/><path d="M15 11h6M5 14v4M8 14v4M11 14v4M13.500 14v4"/>', call: '<path fill="#fde68a" d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.500 9.500a4 4 0 0 1 0 5M19 7a7.500 7.500 0 0 1 0 10"/>',
+  come: '<path d="M12 4v13M6.500 12 12 17.500 17.500 12"/><path d="M5 21h14"/>', sit: '<path fill="#f1efea" d="M7 20c-1-5 0-9 4-11l1-4 2 2 3 1-1 3c1 4 2 6 1 9z"/>', paw: '<ellipse cx="12" cy="16" rx="4.500" ry="3.800" fill="#f4a2b8"/><circle cx="5.500" cy="11.500" r="1.900"/><circle cx="9.500" cy="7.500" r="1.900"/><circle cx="14.500" cy="7.500" r="1.900"/><circle cx="18.500" cy="11.500" r="1.900"/>',
+  howl: '<path fill="#c7dcff" d="M5 20c0-6 2-9 6-11l5-6 1 5 3 1-5 3c1 3 1 5 0 8z"/>', sound: '<path fill="#7dd3fc" d="M4 9.500v5h3.500L13 19V5L7.500 9.500z"/><path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>', mute: '<path fill="#e2e8f0" d="M4 9.500v5h3.500L13 19V5L7.500 9.500z"/><path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>',
+  book: '<path fill="#f4a2b8" d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path fill="#fff" d="M5 18a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z"/><path d="M9 8.500h6"/>', gear: '<path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.800" fill="#fde68a"/><circle cx="10" cy="17" r="2.800" fill="#7dd3fc"/>',
+  energy: '<path fill="#fde68a" d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/>', social: '<path fill="#f472b6" d="M12 20C5 15 3 11 4.500 7.500 6 4.500 10.500 4.500 12 8c1.500-3.500 6-3.500 7.500-.5C21 11 19 15 12 20z"/>', bladder: '<path fill="#6cbb88" d="M12 3 5.500 12H9l-4 5.500h14L15 12h3.500z"/><path d="M12 17.500V21"/>', coat: '<rect x="3" y="8" width="12" height="6" rx="2.500" fill="#f4a2b8"/><path d="M15 11h6M5 14v4M8 14v4M11 14v4"/>',
+  clock: '<circle cx="12" cy="12" r="8.500" fill="#fff"/><path d="M12 7.500V12l3 2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+}; ICON.mind = ICON.play;
+const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const NEEDS = { food: ['Hunger', 'Kenyang'], water: ['Hydration', 'Minum'], energy: ['Energy', 'Tenaga'], social: ['Social bond', 'Kedekatan'], mind: ['Stimulation', 'Hiburan'], bladder: ['Toilet', 'Buang air'] };
+const STAGES = [[.8, 'Puppy', 'Puppy', '#fde68a'], [2, 'Adolescent', 'Remaja', '#86efac'], [8.5, 'Adult', 'Dewasa', '#7dd3fc'], [99, 'Senior', 'Senior', '#cbd5e1']], stageAt = a => STAGES.findIndex(s => a < s[0]);
+function ageText(a) { const w = a * 365.25 / 7; if (w < 16) return Math.floor(w + .01) + L(' wks', ' mgg'); const m = Math.floor(a * 12 + .001), y = m / 12 | 0, r = m % 12; return y < 1 ? m + L(' mo', ' bln') : y + L(y === 1 ? ' yr' : ' yrs', ' thn') + (r ? ' ' + r + L(' mo', ' bln') : ''); }
+const SCALES = { real: ['1x Real time', '1x Waktu nyata', 'True day and night. Grows at the pace of a real dog.', 'Siang dan malam sungguhan. Tumbuh secepat anjing asli.'], fast: ['Fast life', 'Hidup cepat', 'One day lasts 5 minutes. Fully grown in about an hour.', 'Satu hari 5 menit. Dewasa dalam sekitar satu jam.'], sandbox: ['Sandbox', 'Coba umur', 'Preview any age from 0 to 15. The real age is kept.', 'Lihat umur berapa pun, 0 sampai 15. Umur aslinya tetap aman.'] };
+
+/* ---- the thought bubble: one line, then it gets out of the way ---- */
+let bubbleT = 0; function hint(t) { const b = $('bubble'); b.textContent = t; b.classList.remove('off'); bubbleT = 6; } function bubble(e) { hint(phrase(e)); bubbleT = 5 + $('bubble').textContent.length * .035; }
+
+/* ---- action bar ---- */
+let subOpen = null; const SUB = { play: [['ball', 'play', 'Ball', 'Bola'], ['rope', 'rope', 'Tug rope', 'Tali tarik']], call: [['come', 'come', 'Come', 'Sini'], ['sit', 'sit', 'Sit', 'Duduk'], ['paw', 'paw', 'Paw', 'Salam'], ['howl', 'howl', 'Howl', 'Lolong']] };
+const BAR = [['food', 'food', 'Feed', 'Makan'], ['water', 'water', 'Water', 'Minum'], ['play', 'play', 'Play', 'Main'], ['brush', 'brush', 'Brush', 'Sikat'], ['call', 'call', 'Call', 'Panggil']];
+function setTool(t) { if (tool === t) return; const old = tool; tool = t; if (old === 'brush') prop.brush.visible = false; if (old === 'ball' && !HOLD.ball && brain.id !== 'fetch') prop.ball.visible = false; paintBar(); }
+function openSub(k) { subOpen = k; const s = $('sub'); s.hidden = !k; s.replaceChildren(...(k ? SUB[k].map(([id, ic, en, ind]) => el('button', { html: icon(ic) + `<span>${L(en, ind)}</span>`, 'data-k': id, on: () => doAct(id) })) : [])); paintBar(); }
+function paintBar() { for (const b of $('bar').children) { const k = b.dataset.k; if (k === 'play' || k === 'call') { b.setAttribute('aria-expanded', subOpen === k); b.setAttribute('aria-pressed', k === 'play' && tool === 'ball'); } else if (k === 'brush') b.setAttribute('aria-pressed', tool === 'brush'); } }
+function doAct(k) {
+  Sound.boot(); pinned = false; pet.last = -99; if (k === 'play' || k === 'call') { if (k === 'play' && tool === 'ball') { setTool(null); openSub(null); return; } return openSub(subOpen === k ? null : k); }
+  if (k === 'brush') { openSub(null); if (tool === 'brush') { setTool(null); return; } setTool('brush'); act('brushed', brushed, 4); hint(L(`Stroke ${S.name} with your finger to brush`, `Usap ${S.name} dengan jari untuk menyikat`)); return; }
+  if (k === 'food' || k === 'water') { openSub(null); setTool(null); act('serve', serve, 4, k); }
+  else if (k === 'ball') { openSub(null); setTool('ball'); throwBall(); hint(L('Tap the grass to throw the ball there', 'Ketuk rumput untuk melempar bola ke sana')); }
+  else if (k === 'rope') { openSub(null); setTool(null); act('tug', tug_, 4); } else { setTool(null); act('command', command, 4, k); }
+}
+
+/* ---- meters, once or twice a second ---- */
+const rings = {}; let hudT = 0;
+function buildHud() {
+  $('needs').replaceChildren(...Object.keys(NEEDS).map(k => { const s = el('span', { html: `<svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.915"/><circle cx="20" cy="20" r="15.915"/></svg>${icon(k)}` }); rings[k] = s.querySelectorAll('circle')[1]; return s; }));
+  $('bar').replaceChildren(...BAR.map(([k, ic, en, ind]) => el('button', { 'data-k': k, html: icon(ic) + `<span>${L(en, ind)}</span>`, on: () => doAct(k) })));
+  $('book').innerHTML = icon('book'); $('gear').innerHTML = icon('gear'); $('book').setAttribute('aria-label', L('Pet journal', 'Jurnal')); $('gear').setAttribute('aria-label', L('Settings', 'Pengaturan')); paintMute(); openSub(null); document.documentElement.lang = LANG;
+  $('scalepop').replaceChildren(...Object.keys(SCALES).map(k => el('button', { class: 'opt', 'data-k': k, on: () => { scalePop(false); setScale(k); }, html: `${L(SCALES[k][0], SCALES[k][1])}<small>${L(SCALES[k][2], SCALES[k][3])}</small>` }))); paintHud();
+}
+const paintMute = () => { const m = S.mute; $('mute').innerHTML = icon(m ? 'mute' : 'sound'); $('mute').setAttribute('aria-label', m ? L('Turn sound on', 'Nyalakan suara') : L('Mute', 'Matikan suara')); $('mute').setAttribute('aria-pressed', m); Sound.on = !m; };
+const hhmm = t => new Date(t).toLocaleTimeString(LANG === 'id' ? 'id-ID' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+function paintHud() {
+  const a = shownAge(), s = STAGES[stageAt(a)], n = S.needs; $('nm').textContent = S.name; $('age').textContent = ageText(a); $('stage').textContent = L(s[1], s[2]); $('stage').style.background = s[3];
+  for (const k in rings) { rings[k].style.strokeDashoffset = 100 - n[k]; rings[k].style.stroke = n[k] < 20 ? '#e11d48' : n[k] < 40 ? '#f59e0b' : '#38bdf8'; }
+  $('who').setAttribute('aria-label', S.name + ', ' + ageText(a) + '. ' + Object.keys(NEEDS).map(k => L(...NEEDS[k]) + ' ' + Math.round(n[k]) + '%').join(', '));
+  $('clock').innerHTML = icon('clock') + `<span>${hhmm(clockNow())} · ${S.scale === 'real' ? '1x' : L(SCALES[S.scale][0], SCALES[S.scale][1])}</span>`; for (const b of $('scalepop').children) b.setAttribute('aria-pressed', b.dataset.k === S.scale);
+}
+function scalePop(v) { $('scalepop').hidden = !v; $('clock').setAttribute('aria-expanded', v); }
+function setScale(k) { if (k === S.scale) { if (k === 'sandbox') openSheet('settings'); return; } sim = false; if (k === 'sandbox') S.sandAge = S.age; if (k === 'fast') S.simT = Date.now(); S.scale = k; stageWas = stageAt(shownAge()); save(); paintHud(); if (k === 'sandbox') openSheet('settings'); else if (sheet === 'settings') openSheet('settings'); }
+
+/* ---- sheets ---- */
+let sheet = null, sim = false;
+function openSheet(k) { const s = $('sheet'), same = sheet === k && !s.hidden, y = s.scrollTop; sheet = k; s.hidden = !k; document.body.classList.toggle('open', !!k); if (!k) { s.replaceChildren(); return; } openSub(null); scalePop(false); s.replaceChildren(...SHEETS[k]()); s.scrollTop = same ? y : 0; s.style.animation = same ? 'none' : ''; }
+const head = t => el('header', {}, el('h2', {}, t), el('button', { class: 'x', html: icon('x'), 'aria-label': L('Close', 'Tutup'), on: () => openSheet(null) }));
+const seg = (opts, cur, f) => el('div', { class: 'seg' }, ...opts.map(([k, t]) => el('button', { 'aria-pressed': String(k === cur), 'data-k': k, on: () => f(k) }, t)));
+const EYE_ID = { 'Ice blue': 'Biru es', 'Brown': 'Cokelat', 'Blue and brown': 'Biru dan cokelat', 'Amber': 'Kuning madu', 'Green': 'Hijau' };
+const eyesRow = (cur, f) => el('div', { class: 'eyes' }, ...Object.keys(EYES).map(n => { const [r, l] = EYES[n]; return el('button', { 'aria-label': L(n, EYE_ID[n]), 'aria-pressed': String(n === cur), on: () => f(n) }, el('i', { style: `background:linear-gradient(90deg,${IRIS[r][1]} 50%,${IRIS[l][1]} 50%)` })); }));
+const setEyes = n => { S.eyes = n; eyeSet = n; paintEyes(); save(); };
+const meter = (k, label, v) => el('div', { class: 'need', html: `${icon(k)}<span>${label}</span><i><b style="width:${v}%;background:${v < 20 ? '#e11d48' : v < 40 ? '#f59e0b' : ''}"></b></i>` });
+const trait = (label, v) => el('div', { class: 'tr', html: `<span>${label}</span><i><b style="width:${v}%"></b></i>` });
+const SCI = [
+  ['8-month-old dogs ignore their owner more often than at 5 months, then it passes', 'Anjing umur 8 bulan lebih sering mengabaikan pemiliknya dibanding umur 5 bulan, lalu fase itu lewat', 'Asher et al., Biology Letters 2020', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7280042'],
+  ['Breed explains only about 9% of behaviour, so every pup gets its own mix of traits. Husky lines do howl more', 'Ras hanya menjelaskan sekitar 9% perilaku, jadi tiap puppy punya watak sendiri. Garis keturunan Husky memang lebih sering melolong', 'Morrill et al., Science 2022', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9675396'],
+  ['Huskies lose interest in fetch fast and prefer to chase', 'Husky cepat bosan main ambil bola dan lebih suka kejar-kejaran', 'American Kennel Club', 'https://www.akc.org/expert-advice/training/how-to-train-a-siberian-husky/'],
+  ['They need a lot of exercise, dig, dislike being alone, and blow their coat twice a year', 'Butuh banyak gerak, suka menggali, tidak suka sendirian, dan rontok besar dua kali setahun', 'PDSA', 'https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/puppies-dogs/large-dogs/siberian-husky'],
+  ['Puppies sleep 18 to 20 hours a day', 'Puppy tidur 18 sampai 20 jam sehari', 'American Kennel Club', 'https://www.akc.org/expert-advice/health/puppy-health/how-much-do-puppies-sleep/'],
+];
+const SHEETS = {
+  journal() {
+    const t = S.traits, log = el('ul', { id: 'log' }); let day = ''; for (const e of S.log) { const d = new Date(e.t).toLocaleDateString(LANG === 'id' ? 'id-ID' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); if (d !== day) { day = d; log.append(el('li', { class: 'day' }, d)); } log.append(el('li', {}, el('time', {}, hhmm(e.t)), el('span', {}, phrase(e)))); }
+    return [head(L(S.name + '’s journal', 'Jurnal ' + S.name)), ...Object.keys(NEEDS).map(k => meter(k, L(...NEEDS[k]), S.needs[k])), meter('coat', L('Coat', 'Bulu'), S.needs.coat), el('h3', {}, L('Latest', 'Terbaru')), log, el('h3', {}, L('Who ' + S.name + ' is', 'Watak ' + S.name)), trait(L('Trust in you', 'Percaya padamu'), S.bond), trait(L('Talkative', 'Cerewet'), t.vocal * 100), trait(L('Energetic', 'Enerjik'), t.energy * 100), trait(L('Stubborn', 'Keras kepala'), t.stubborn * 100), trait(L('Prey drive', 'Naluri memburu'), t.prey * 100)];
+  },
+  settings() {
+    const box = S.scale === 'sandbox', faces = [['neutral', 'Neutral', 'Biasa'], ['happy', 'Happy', 'Senang'], ['curious', 'Curious', 'Penasaran'], ['sleepy', 'Sleepy', 'Mengantuk']], out = [head(L('Settings', 'Pengaturan'))];
+    out.push(el('h3', {}, L('Time', 'Waktu')), seg(Object.keys(SCALES).map(k => [k, L(SCALES[k][0], SCALES[k][1])]), S.scale, setScale), el('p', {}, L(SCALES[S.scale][2], SCALES[S.scale][3])));
+    if (box) { const lab = el('b', { id: 'sandl' }, ageText(S.sandAge)), r = el('input', { type: 'range', id: 'slider', min: '0', max: '15', step: '0.05', 'aria-label': L('Age in years', 'Umur dalam tahun') }); r.value = S.sandAge; r.addEventListener('input', () => { sim = false; S.sandAge = +r.value; lab.textContent = ageText(S.sandAge); $('sim').setAttribute('aria-pressed', 'false'); paintHud(); }); out.push(lab, r, el('button', { id: 'sim', class: 'wide', 'aria-pressed': String(sim), on: e => { if (!sim && S.sandAge >= 15) S.sandAge = 0; sim = !sim; e.currentTarget.setAttribute('aria-pressed', sim); } }, L('Simulate time', 'Jalankan waktu'))); }
+    out.push(el('h3', {}, L('Try an expression', 'Coba ekspresi')), seg(faces.map(([k, a, b]) => [k, L(a, b)]), pinned ? expression : '', k => { pinned = k !== 'neutral'; pet.last = -99; setExpression(k); openSheet('settings'); }));
+    out.push(el('h3', {}, L('Eye colour', 'Warna mata')), eyesRow(S.eyes, n => { setEyes(n); openSheet('settings'); }));
+    const nm = el('input', { type: 'text', id: 'setname', maxlength: '14', autocomplete: 'off' }); nm.value = S.name; nm.addEventListener('change', () => { S.name = nm.value.trim() || S.name; nm.value = S.name; save(); paintHud(); }); out.push(el('label', { for: 'setname' }, L('Name', 'Nama')), nm);
+    out.push(el('h3', {}, L('Language', 'Bahasa')), seg([['en', 'English'], ['id', 'Indonesia']], LANG, k => { LANG = S.lang = k; save(); buildHud(); openSheet('settings'); }));
+    const msg = el('p', { role: 'status' }), inp = el('input', { type: 'text', autocomplete: 'off', 'aria-label': L('Backup code', 'Kode cadangan'), placeholder: L('Paste a backup code', 'Tempel kode cadangan') });
+    out.push(el('h3', {}, L('Backup', 'Cadangan')), el('p', {}, L(S.name + ' lives in this browser only. Keep a code somewhere safe to move or restore.', S.name + ' hanya tersimpan di browser ini. Simpan kodenya di tempat aman untuk memindahkan atau memulihkan.')), el('button', { class: 'wide', on: async () => { save(); const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(c); msg.textContent = L('Code copied.', 'Kode tersalin.'); } catch (e) { inp.value = c; inp.select(); msg.textContent = L('Copy the code from the box.', 'Salin kode dari kotak.'); } } }, L('Copy backup code', 'Salin kode cadangan')), el('div', { style: 'height:8px' }), inp, el('div', { style: 'height:8px' }), el('button', { class: 'wide', id: 'restore', on: () => { try { const o = JSON.parse(decodeURIComponent(escape(atob(inp.value.trim())))); if (o.v !== 1 || !o.needs || !o.traits || !o.name) throw 0; S = tidy(o); store.set(SIM.save, S); location.reload(); } catch (e) { msg.textContent = L('That code does not work. Check that all of it was copied.', 'Kode itu tidak cocok. Pastikan semuanya tersalin.'); } } }, L('Restore from code', 'Pulihkan dari kode')), msg);
+    out.push(el('h3', {}, L('What the behaviour is based on', 'Dasar ilmiah perilakunya')), el('ul', { id: 'sci' }, ...SCI.map(s => el('li', {}, L(s[0], s[1]) + '. ', el('a', { href: s[3], target: '_blank', rel: 'noopener' }, s[2])))));
+    if (window.CLASSIC) out.push(el('p', {}, el('a', { href: window.CLASSIC }, L('Open the first VirtuPet version', 'Buka VirtuPet versi pertama'))));
+    let armed = false; out.push(el('h3', {}, L('Start over', 'Mulai dari awal')), el('button', { class: 'wide', id: 'reset', on: e => { if (!armed) { armed = true; e.currentTarget.textContent = L(`Really say goodbye to ${S.name}? Tap again`, `Yakin berpisah dengan ${S.name}? Ketuk sekali lagi`); e.currentTarget.style.background = '#fda4af'; return; } homed = false; store.del(SIM.save); location.reload(); } }, L('New puppy', 'Puppy baru'))); return out;
+  },
+  adopt() {
+    const old = oldPuppy(), o = { sex: 'm', eyes: 'Ice blue' }; const nm = el('input', { type: 'text', id: 'newname', maxlength: '14', autocomplete: 'off' }); nm.value = 'Koda'; const sx = el('div'), ey = el('div'), draw = () => { sx.replaceChildren(seg([['m', L('Boy', 'Jantan')], ['f', L('Girl', 'Betina')]], o.sex, k => { o.sex = k; draw(); })); ey.replaceChildren(eyesRow(o.eyes, n => { o.eyes = n; eyeSet = n; paintEyes(); draw(); })); }; draw();
+    const out = [el('h2', {}, L('Your Husky is here', 'Husky-mu sudah datang'))]; if (old) out.push(el('p', {}, L(`${old.name}, ${ageText(old.age)} old, still lives in the first VirtuPet on this device. ${old.name} can move here with the same age, bond and personality. The old home stays as it is.`, `${old.name}, umur ${ageText(old.age)}, masih tinggal di VirtuPet pertama di perangkat ini. ${old.name} bisa pindah ke sini dengan umur, kedekatan, dan watak yang sama. Rumah lamanya tetap ada.`)), el('button', { class: 'go', id: 'moveold', on: () => settle({ ...old }, true) }, L(`Bring ${old.name} here`, `Ajak ${old.name} ke sini`)), el('h3', {}, L('Or raise a new puppy', 'Atau besarkan puppy baru')));
+    else out.push(el('p', {}, L('Eight weeks old, and with a mind of its own. What will you call your puppy?', 'Umurnya delapan minggu dan sudah punya kemauan sendiri. Siapa namanya?')));
+    out.push(el('label', { for: 'newname' }, L('Name', 'Nama')), nm, el('label', {}, L('Sex', 'Kelamin')), sx, el('label', {}, L('Eye colour', 'Warna mata')), ey, el('button', { class: 'go', id: 'bring', on: () => settle({ name: nm.value.trim() || 'Koda', ...o }) }, L('Bring home', 'Bawa pulang')));
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; if (window.CLASSIC && ios && !app) out.push(el('p', {}, L('Tip: tap Share, then Add to Home Screen, and open it from there first. Safari keeps the two apart.', 'Saran: ketuk Bagikan, lalu Tambah ke Layar Utama, dan buka dari sana dulu. Safari menyimpan data keduanya terpisah.'))); return out;
+  },
+};
+function settle(o, moved) { Sound.boot(); S = newborn(o); homed = true; eyeSet = S.eyes; paintEyes(); openSheet(null); $('hud').hidden = false; buildHud(); stageWas = stageAt(S.age); wantAge(S.age); if (moved) journal('moved', {}, 'good'); act('first', firstMeet, 4); save(); }
+const tidy = o => { const n = newborn({}); return { ...n, ...o, needs: { ...n.needs, ...o.needs }, traits: { ...n.traits, ...o.traits }, name: String(o.name).slice(0, 14), age: clamp(+o.age || SIM.startAge, 0, 15), eyes: EYES[o.eyes] ? o.eyes : 'Ice blue', scale: SCALES[o.scale] ? o.scale : 'real', log: Array.isArray(o.log) ? o.log.slice(0, 90) : [] }; };
+$('who').onclick = $('book').onclick = $('bubble').onclick = () => openSheet(sheet === 'journal' ? null : 'journal'); $('gear').onclick = () => openSheet(sheet === 'settings' ? null : 'settings'); $('mute').onclick = () => { S.mute = !S.mute; paintMute(); Sound.boot(); save(); }; $('clock').onclick = () => scalePop($('scalepop').hidden);
+renderer.domElement.addEventListener('pointerdown', () => { if (homed) { if (sheet) openSheet(null); scalePop(false); if (subOpen) openSub(null); } });
+
+/* =====================================================================
+   16. MAIN: build the dog, follow it with the camera, run the clock
+   ===================================================================== */
+let homed = false, stageWas = 0, zoom = 1, fit = 1, saveT = 5, lift = 0, flyT = 8, lightT = 0, sweat = 0; const focusAt = V(0, .4, 0), tgt = V(0, 0, 0);
+function wantAge(a) { if (Math.abs(a - ageInYears) > 1e-6) updateAge(a); }
+function frame() { const w = innerWidth, h = innerHeight, land = h < 480; renderer.setPixelRatio(pixel); renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, 0, land ? 0 : h * lerp(.035, w < 700 ? .27 : .035, lift), w, h); cam.updateProjectionMatrix(); return Math.max(1, .70 / cam.aspect); }
+/* age, needs and calendar */
+function clockwork(dt) {
+  const fast = S.scale === 'fast', box = S.scale === 'sandbox', h = dt * (fast ? SIM.fast : 1) / 3600; live(h); S.age = Math.min(15, S.age + (fast ? h / 24 * SIM.fastYearsPerDay : dt * 1000 / YEAR)); if (fast) S.simT += dt * 1000 * SIM.fast; else S.simT = Date.now();
+  if (box && sim) { S.sandAge = Math.min(15, S.sandAge + dt * (S.sandAge < 2 ? CONFIG.simulate.young : CONFIG.simulate.grown)); const r = $('slider'); if (r) { r.value = S.sandAge; $('sandl').textContent = ageText(S.sandAge); } if (S.sandAge >= 15) { sim = false; if ($('sim')) $('sim').setAttribute('aria-pressed', 'false'); } }
+  const a = shownAge(); if (box) { if (Math.abs(a - ageInYears) > .002) wantAge(lerp(ageInYears, a, Math.min(1, dt * 10))); } else if (Math.abs(a - ageInYears) > .0016) wantAge(a);
+  if (!box) { const s = stageAt(a); if (s > stageWas) journal('stage' + s, {}, 'good'); stageWas = s; const y = Math.floor(a); if (y > (S.bday ?? Math.floor(a))) journal('bday', { y }, 'good'); S.bday = y; }
+}
+function follow(dt) {
+  const up = sheet ? 1 : 0; if (Math.abs(up - lift) > .002) { lift += (up - lift) * (1 - Math.exp(-dt * 7)); cam.view.offsetY = innerHeight < 480 ? 0 : innerHeight * lerp(.035, innerWidth < 700 ? .27 : .035, lift); cam.updateProjectionMatrix(); } // an open sheet lifts the dog into view
+  const g = clamp((P.size - .4) / .6, 0, 1), k = 1 - Math.exp(-dt * 3.2), f = view.follow, low = body.pose === 'curl' || body.pose === 'rest' ? .75 : 1; tgt.set(body.x * f + view.ox, lerp(.26, .62, g) * low + body.jump * .3, body.z * f + view.oz); if (view.head) tgt.lerp(joint.head.getWorldPosition(V()), view.head);
+  const z = lerp(.60, 1, g) * view.dolly * (1 + .12 * lift), nz = lerp(zoom, z, 1 - Math.exp(-dt * 2.6)); cam.position.sub(ctl.target).multiplyScalar(nz / zoom); zoom = nz; ctl.target.lerp(tgt, k); cam.position.add(ctl.target); ctl.update(); if (cam.position.y < .05) cam.position.y = .05;
+}
+/* 60 fps guard: on slow phones the resolution steps down, never the behaviour */
+const perf = { n: 0, t: 0, skip: 60 }; function guard(dt) { if (perf.skip-- > 0) return; perf.t += dt; if (++perf.n < 90) return; const ms = perf.t / perf.n * 1000; perf.n = perf.t = 0; if (ms > 21 && pixel > 1) { pixel = Math.max(1, pixel * .82); fit = frame(); perf.skip = 40; } }
+function tick(dt) {
+  T0 += dt; WIND.value += dt; if (homed) { clockwork(dt); think(dt); } else { body.v = 0; if (chance(dt * .3)) brain.face = pick(['curious', 'neutral', 'smile']); body.pose = 'sit'; }
+  chooseFace(dt); animate(dt); carry(); moveBall(dt); voiceRings(); moveFly(dt); moveBits(dt); follow(dt);
+  if (body.v > 1.7 * P.size && chance(dt * 9)) puff(onSnow() ? 'snow' : 'dirt', tmp2.set(body.x, .03, body.z), { k: .03, vy: .35, vx: rand(-.3, .3), vz: rand(-.3, .3), g: 2, life: .5, sway: 0 });
+  if (brain.face === 'pant' && (sweat -= dt) < 0) { sweat = .75; Sound.pant(); }
+  if ((flyT -= dt) < 0) { const night = isNight(); if (fly.on && (night || (brain.id !== 'stalk' && chance(.5)))) { fly.on = false; flyT = rand(12, 30); } else if (!night && !fly.on) { fly.on = true; fly.p.set(...pick([[-3.6, 1.4, 1], [3.6, 1.3, -.5], [.5, 1.5, -3.6]])); prop.wingM.color.set(pick(['#fbbf24', '#f4a2b8', '#93c5fd', '#ffffff'])); flyT = rand(18, 40); } else flyT = 10; }
+  if ((lightT -= dt) < 0) { lightT = .2; setHour(homed ? hourNow() : 10); } key.position.set(body.x + sunX, 4.2, body.z + 3.2); key.target.position.set(body.x, 0, body.z);
+  if (homed) { if ((hudT -= dt) < 0) { hudT = .5; paintHud(); } if ((saveT -= dt) < 0) { saveT = 5; save(); } if (bubbleT > 0 && (bubbleT -= dt) <= 0) $('bubble').classList.add('off'); }
+  renderer.render(scene, cam);
+}
+/* coming back after a while */
+function comeBack(ms) { if (ms < 1500) return; catchUp(ms); if (S.scale === 'fast') S.simT += ms; reset(); S.asleep = false; if (ms > SIM.greetAfter) act('reunion', reunion, 4, ms / HOUR); }
+function start() {
+  growFur(); const skin = skinned(sculpt(), toon({ coat: 1, sten: 1 }), INK), fur = skinned(FUR.geo(), toon({ coat: 1, fur: 1, sten: 3 }), null); const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = hookFur; fur.customDepthMaterial = dm;
+  const jawW = p => { const k = smoothstep(p.z, .625, .675); return [[BI.jaw, BI.head, 0, 0], [k, 1 - k, 0, 0]]; }; const jg = sculpt(jawPrim, jawW, .010, [-.09, 1.19, .55], [.18, .16, .31]), jr = jg.attributes.aReg; for (let i = 0; i < jr.count; i++) jr.setX(i, Math.max(jr.getX(i), 1 - smoothstep(jg.attributes.position.getZ(i), .68, .72))); // no ink where the jaw meets the throat
+  skinned(jg, toon({ coat: 1, jaw: 1, sten: 1 }), INK); skinned(loftTail(), toon({ coat: 1, sten: 2 }), INKT); skinned(plumeLocks(), toon({ coat: 1, fur: 1, sten: 2 }), null).castShadow = false; // locks carry no ink, only the core has an outline
+  makeEyes(); makeHeadParts(); makePetting(); makeStage(); scene.add(dog);
+  const saved = store.get(SIM.save); if (saved && saved.needs && saved.traits) { S = tidy(saved); homed = true; if (S.lang) LANG = S.lang; } else S = newborn({}); eyeSet = S.eyes; updateAge(shownAge()); paintEyes(); stageWas = stageAt(shownAge());
+  fit = frame(); addEventListener('resize', () => { const f = frame(); cam.position.sub(ctl.target).multiplyScalar(f / fit).add(ctl.target); fit = f; });
+  zoom = lerp(.60, 1, clamp((P.size - .4) / .6, 0, 1)); ctl.target.set(0, .4, 0); cam.position.copy(V(.62, .30, 1).normalize().multiplyScalar(5.0 * fit * zoom)).add(ctl.target); body.yaw = .35;
+  if (homed) { $('hud').hidden = false; buildHud(); comeBack(Math.max(0, Date.now() - (S.last || Date.now()))); save(); } else { openSheet('adopt'); lift = .99; }
+  let hid = 0; const leave = () => { if (homed) save(); hid = Date.now(); }, back = () => { if (hid && homed) comeBack(Date.now() - hid); hid = 0; Sound.boot(); }; document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pagehide', () => { if (homed) save(); }); // iOS closes pages without warning, so save early
+  window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, serve, throwBall, command, tug_, tug, reunion, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };
+  $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
+  if (!window.__test) { let last = performance.now(); renderer.setAnimationLoop(t => { const raw = Math.max(0, (t - last) / 1000); last = t; if (raw < .5) guard(raw); tick(Math.min(.1, raw)); }); }
+}
+requestAnimationFrame(() => setTimeout(start, 30));
+
+</script></body></html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Husky di rumah</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="icon" href="../icon-192.png">
+<style>
+@font-face{font-family:"Familjen Grotesk";src:url(font.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--ink:#f6f4f1;--dim:#b9b6b8;--coal:#1c1c21;--coal2:#2a2a31;--line:#3b3b44;--ice:#a6d5ec;--pink:#f2557f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--coal);color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+#app{position:relative;height:100%;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;overflow:hidden;background:#d8d2c9}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;left:0;right:0;top:0;padding:14px 16px 40px;display:flex;gap:12px;align-items:flex-start;pointer-events:none;color:var(--ink);background:linear-gradient(#1c1c21cc,#1c1c2166 55%,#1c1c2100)}
+#top>div{flex:1}#top h1{font-size:34px;line-height:1;font-weight:700;letter-spacing:-.02em}
+#age{font-size:15px;font-weight:500;margin-top:4px}
+#top button{pointer-events:auto;background:#1c1c21;color:var(--ink);border-radius:22px;padding:0 15px;font-size:14px;font-weight:600}
+#cap{position:absolute;left:16px;right:16px;bottom:14px;display:flex;justify-content:center;pointer-events:none}
+#cap p{background:#1c1c21ee;padding:10px 15px;border-radius:16px;max-width:470px;font-size:16px;line-height:1.35;text-wrap:pretty;transition:opacity .3s}
+#ask{position:absolute;left:0;right:0;bottom:0;background:var(--pink);color:#23050e;padding:14px 16px 16px}
+#ask p{font-weight:600;font-size:18px;line-height:1.25;max-width:640px;margin:0 auto 10px}
+#ask div{display:flex;gap:8px;max-width:640px;margin:auto;flex-wrap:wrap}
+#ask button{flex:1 1 30%;background:#23050e;color:#fff;border-radius:12px;padding:8px 10px;font-weight:600;font-size:15px;line-height:1.2}
+#needs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:11px 14px 9px;background:var(--coal);max-width:760px;width:100%;margin:auto}
+#needs div{font-size:13px;color:var(--dim);line-height:1.2}
+#needs i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:5px;overflow:hidden}#needs b{display:block;height:100%;background:var(--ice);border-radius:3px;transition:width .5s}
+#needs .low b{background:var(--pink)}#needs .low{color:#ffb3c5}
+#acts{background:var(--coal);max-width:760px;width:100%;margin:auto;padding:4px 14px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:124px;align-content:start}
+#acts button{background:var(--coal2);border-radius:13px;padding:7px 10px;text-align:left;font-weight:600;font-size:15px;line-height:1.15;min-height:54px}
+#acts button small{display:block;font-weight:400;font-size:13px;color:var(--dim);margin-top:3px;line-height:1.2}
+#acts button:active{background:var(--line)}#acts .hot{background:var(--ice);color:#10212b}#acts .hot small{color:#29495a}#acts button:disabled{opacity:.45}
+#acts .wide{grid-column:1/-1}#acts .big{min-height:66px;font-size:19px;text-align:center}
+#acts .meter{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim);align-items:center;min-height:24px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--coal);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{font-size:15px;font-weight:600;color:var(--dim);min-height:52px;border-top:3px solid transparent;margin-top:-1px;padding:0}nav button[aria-pressed=true]{color:var(--ink);border-color:var(--pink)}
+.sheet{position:absolute;inset:0;background:var(--coal);overflow-y:auto;overscroll-behavior:contain;z-index:5}
+.sheet>div{max-width:680px;margin:auto;padding:18px 18px 60px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.sheet h2{font-size:32px;line-height:1.05;letter-spacing:-.02em}.sheet h3{font-size:21px;margin:34px 0 8px;line-height:1.15}
+.sheet p{max-width:62ch;color:#dcd9d8}.sheet .dim,.sheet small{color:var(--dim);font-size:14px}
+.close{background:var(--coal2);border-radius:22px;padding:0 18px;font-weight:600;flex:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:11px 0;border-top:1px solid var(--line);align-items:center}.row small{grid-column:1/-1;display:block;line-height:1.35}
+.row button{background:var(--ice);color:#10212b;border-radius:11px;padding:0 14px;font-weight:600}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;grid-column:1/-1}.bar b{display:block;height:100%;background:var(--ice)}
+.log{padding:10px 0;border-top:1px solid var(--line)}.log time{display:block;font-size:13px;color:var(--dim)}.log.kacau{color:#ffb3c5}.log.penting{font-weight:600}
+.sheet a{color:var(--ice)}
+svg text{font:13px "Familjen Grotesk",sans-serif;fill:var(--dim)}
+#start{background:linear-gradient(#1c1c2100 0,#1c1c21 34%);display:flex;align-items:flex-end;inset:auto 0 0 0;max-height:78%}
+#start>div{width:100%;padding:90px 18px 22px}#start h2{font-size:40px;margin-bottom:6px}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:18px;background:var(--coal2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px}
+textarea{width:100%;height:110px;font:14px/1.4 monospace;font-size:16px;background:var(--coal2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px;overflow-wrap:anywhere}
+input[type=range]{width:100%;accent-color:var(--pink);height:44px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 auto;background:var(--coal2);border-radius:11px;padding:6px 12px;font-weight:600;font-size:15px;line-height:1.2}.seg button[aria-pressed=true]{background:var(--ice);color:#10212b}.seg small{display:block;font-weight:400;color:inherit;opacity:.8;font-size:13px}
+.go{width:100%;background:var(--pink);color:#23050e;border-radius:14px;font-weight:700;font-size:19px;min-height:56px;margin-top:18px}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#e4e0da;color:#1c1c21;font-size:20px;font-weight:600;z-index:4}
+#peek{position:absolute;left:0;right:0;bottom:0;background:var(--coal);padding:14px 18px 18px;z-index:3}#peek>div{max-width:680px;margin:auto}
+#acts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-height:620px){#acts{min-height:0}#top h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html,body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,textarea{user-select:text;-webkit-user-select:text}
+#top{padding-top:calc(14px + env(safe-area-inset-top,0px))}#sheet>div{padding-top:calc(18px + env(safe-area-inset-top,0px))}.sheet>div,#peek{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="load">Menyiapkan rumah untuk Husky kecil</div>
+    <div id="top"><div><h1 id="nm"></h1><p id="age"></p></div><button id="snd">Suara nyala</button></div>
+    <div id="cap" aria-live="polite"><p hidden></p></div>
+    <div id="ask" hidden role="dialog"><p></p><div></div></div>
+    <div id="peek" hidden></div>
+  </div>
+  <div id="panel"><div id="needs"></div><div id="acts"></div><nav id="nav"></nav></div>
+  <div id="sheet" class="sheet" hidden><div></div></div>
+  <div id="start" class="sheet" hidden><div></div></div>
+</div>
+<script src="three.min.js"></script>
+<script>window.installHint=()=>{}</script><script src="dog.js"></script><script src="data.js"></script><script src="life.js"></script><script src="sound.js"></script><script src="world.js"></script><script src="actor.js"></script><script src="game.js"></script>
+</body></html>

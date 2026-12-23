@@ -1,5 +1,5 @@
 global.window=global;const fs=require('fs'),vm=require('vm');const T=require('three');global.THREE=T;
-for(const f of ['dog','data','life'])vm.runInThisContext(fs.readFileSync(__dirname+'/../app/'+f+'.js','utf8'));
+for(const f of ['dog','data','life'])vm.runInThisContext(fs.readFileSync(__dirname+'/../classic/'+f+'.js','utf8'));
 vm.runInThisContext(`
 let now=new Date(2026,11,23,8).getTime();const real=Date.now;Date.now=()=>now;
 const s=Life.create({name:'Uji',sex:'betina',coat:'abu',eyeR:'biru',eyeL:'cokelat',pace:1},now);
