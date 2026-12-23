@@ -16,21 +16,27 @@ function follow(dt) {
   const g = clamp((P.size - .4) / .6, 0, 1), k = 1 - Math.exp(-dt * 3.2), f = view.follow, low = body.pose === 'curl' || body.pose === 'rest' ? .75 : 1; tgt.set(body.x * f + view.ox, lerp(.26, .62, g) * low + body.jump * .3, body.z * f + view.oz); if (view.head) tgt.lerp(joint.head.getWorldPosition(V()), view.head);
   const z = lerp(.60, 1, g) * view.dolly * (1 + .12 * lift), nz = lerp(zoom, z, 1 - Math.exp(-dt * 2.6)); cam.position.sub(ctl.target).multiplyScalar(nz / zoom); zoom = nz; ctl.target.lerp(tgt, k); cam.position.add(ctl.target); ctl.update(); if (cam.position.y < .05) cam.position.y = .05;
 }
-/* 60 fps guard: on slow phones the resolution steps down, never the behaviour */
-const perf = { n: 0, t: 0, skip: 60 }; function guard(dt) { if (perf.skip-- > 0) return; perf.t += dt; if (++perf.n < 90) return; const ms = perf.t / perf.n * 1000; perf.n = perf.t = 0; if (ms > 21 && pixel > 1) { pixel = Math.max(1, pixel * .82); fit = frame(); perf.skip = 40; } }
+/* the sun follows the dog in whole shadow-map texels. Sliding by fractions would make every shadow edge crawl */
+const sunZ = V(), sunR = V(), sunU = V(), sunP = V(); function aimSun() { const s = (key.shadow.camera.right - key.shadow.camera.left) / key.shadow.mapSize.x; sunZ.set(sunX, 4.2, 3.2).normalize(); sunR.set(0, 1, 0).cross(sunZ).normalize(); sunU.crossVectors(sunZ, sunR); sunP.set(body.x, 0, body.z); const a = sunP.dot(sunR), b = sunP.dot(sunU); sunP.addScaledVector(sunR, Math.round(a / s) * s - a).addScaledVector(sunU, Math.round(b / s) * s - b); key.target.position.copy(sunP); key.position.set(sunP.x + sunX, sunP.y + 4.2, sunP.z + 3.2); }
+/* 60 fps guard: on slow phones the resolution steps down, never the behaviour. If a step does not help (Low Power Mode caps Safari at 30 fps), it is undone and the guard rests */
+const perf = { n: 0, t: 0, skip: 60, was: 0, from: 0, off: false, calm: 0, retry: 1 }; function guard(dt) { if (perf.off || perf.skip-- > 0) return; perf.t += dt; if (++perf.n < 90) return; const ms = perf.t / perf.n * 1000; perf.n = perf.t = 0; if (perf.was && ms > perf.was * .9) { pixel = perf.from; perf.off = true; fit = frame(); return; } if (ms <= 21 || pixel <= 1) { perf.was = 0; if (ms <= 18 && pixel < sharp && ++perf.calm > 25 && perf.retry-- > 0) { pixel = sharp; perf.skip = 40; fit = frame(); } } else { perf.calm = 0; perf.was = ms; perf.from = pixel; pixel = Math.max(1, pixel * .82); fit = frame(); perf.skip = 40; } }
 function tick(dt) {
   T0 += dt; WIND.value += dt; if (homed) { clockwork(dt); think(dt); } else { body.v = 0; if (chance(dt * .3)) brain.face = pick(['curious', 'neutral', 'smile']); body.pose = 'sit'; }
   chooseFace(dt); animate(dt); carry(); moveBall(dt); voiceRings(); moveFly(dt); moveBits(dt); follow(dt);
   if (body.v > 1.7 * P.size && chance(dt * 9)) puff(onSnow() ? 'snow' : 'dirt', tmp2.set(body.x, .03, body.z), { k: .03, vy: .35, vx: rand(-.3, .3), vz: rand(-.3, .3), g: 2, life: .5, sway: 0 });
   if (brain.face === 'pant' && (sweat -= dt) < 0) { sweat = .75; Sound.pant(); }
   if ((flyT -= dt) < 0) { const night = isNight(); if (fly.on && (night || (brain.id !== 'stalk' && chance(.5)))) { fly.on = false; flyT = rand(12, 30); } else if (!night && !fly.on) { fly.on = true; fly.p.set(...pick([[-3.6, 1.4, 1], [3.6, 1.3, -.5], [.5, 1.5, -3.6]])); prop.wingM.color.set(pick(['#fbbf24', '#f4a2b8', '#93c5fd', '#ffffff'])); flyT = rand(18, 40); } else flyT = 10; }
-  if ((lightT -= dt) < 0) { lightT = .2; setHour(homed ? hourNow() : 10); } key.position.set(body.x + sunX, 4.2, body.z + 3.2); key.target.position.set(body.x, 0, body.z);
+  if ((lightT -= dt) < 0) { lightT = .2; setHour(homed ? hourNow() : 10); } aimSun();
   if (homed) { if ((hudT -= dt) < 0) { hudT = .5; paintHud(); } if ((saveT -= dt) < 0) { saveT = 5; save(); } if (bubbleT > 0 && (bubbleT -= dt) <= 0) $('bubble').classList.add('off'); }
   renderer.render(scene, cam);
 }
 /* coming back after a while */
-function comeBack(ms) { if (ms < 1500) return; catchUp(ms); if (S.scale === 'fast') S.simT += ms; reset(); S.asleep = false; if (ms > SIM.greetAfter) act('reunion', reunion, 4, ms / HOUR); }
-function start() {
+function comeBack(ms) { if (ms < 1500) return; catchUp(ms); if (S.scale === 'fast') S.simT += ms; reset(); S.asleep = false; if (ms > SIM.greetAfter) act('reunion', ms < 2 * HOUR ? greet : reunion, 4, ms / HOUR); }
+/* before the curtain lifts: compile every shader in parallel and draw each prop once, so the first bowl or ball never stutters */
+async function warmUp() { const hidden = []; scene.traverse(o => { if (!o.visible && o.parent === scene) { hidden.push(o); o.visible = true; } }); try { await Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 5000))]); renderer.render(scene, cam); } finally { for (const o of hidden) o.visible = false; } }
+/* phones may take the graphics memory back while the app is in the background. Three.js rebuilds it; if the phone never returns it, reload from the save */
+let lost = 0; renderer.domElement.addEventListener('webglcontextlost', () => { if (homed) save(); clearTimeout(lost); const wait = () => { lost = setTimeout(() => document.hidden ? wait() : location.reload(), 4000); }; wait(); }); renderer.domElement.addEventListener('webglcontextrestored', () => clearTimeout(lost));
+async function start() {
   growFur(); const skin = skinned(sculpt(), toon({ coat: 1, sten: 1 }), INK), fur = skinned(FUR.geo(), toon({ coat: 1, fur: 1, sten: 3 }), null); const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = hookFur; fur.customDepthMaterial = dm;
   const jawW = p => { const k = smoothstep(p.z, .625, .675); return [[BI.jaw, BI.head, 0, 0], [k, 1 - k, 0, 0]]; }; const jg = sculpt(jawPrim, jawW, .010, [-.09, 1.19, .55], [.18, .16, .31]), jr = jg.attributes.aReg; for (let i = 0; i < jr.count; i++) jr.setX(i, Math.max(jr.getX(i), 1 - smoothstep(jg.attributes.position.getZ(i), .68, .72))); // no ink where the jaw meets the throat
   skinned(jg, toon({ coat: 1, jaw: 1, sten: 1 }), INK); skinned(loftTail(), toon({ coat: 1, sten: 2 }), INKT); skinned(plumeLocks(), toon({ coat: 1, fur: 1, sten: 2 }), null).castShadow = false; // locks carry no ink, only the core has an outline
@@ -40,7 +46,8 @@ function start() {
   zoom = lerp(.60, 1, clamp((P.size - .4) / .6, 0, 1)); ctl.target.set(0, .4, 0); cam.position.copy(V(.62, .30, 1).normalize().multiplyScalar(5.0 * fit * zoom)).add(ctl.target); body.yaw = .35;
   if (homed) { $('hud').hidden = false; buildHud(); comeBack(Math.max(0, Date.now() - (S.last || Date.now()))); save(); } else { openSheet('adopt'); lift = .99; }
   let hid = 0; const leave = () => { if (homed) save(); hid = Date.now(); }, back = () => { if (hid && homed) comeBack(Date.now() - hid); hid = 0; Sound.boot(); }; document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pagehide', () => { if (homed) save(); }); // iOS closes pages without warning, so save early
-  window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, serve, throwBall, command, tug_, tug, reunion, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };
+  await warmUp();
+  window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, serve, throwBall, command, tug_, tug, reunion, greet, mind: mind_, guard, perf, aimSun, key, prim, sculpt, get pixel() { return pixel; }, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };
   $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
   if (!window.__test) { let last = performance.now(); renderer.setAnimationLoop(t => { const raw = Math.max(0, (t - last) / 1000); last = t; if (raw < .5) guard(raw); tick(Math.min(.1, raw)); }); }
 }

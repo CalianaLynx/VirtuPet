@@ -6,7 +6,7 @@ const SIM = { // <<< SIMULATION: tune pace here
   fastYearsPerDay: 1 / 6,  // Fast-Life growth: each 5-minute day ages the dog two months, so adulthood takes about an hour
   startAge: 0.1537,         // eight weeks, the usual age to come home
   save: 'koda-husky-v1', oldSave: 'husky-di-rumah-v1',
-  greetAfter: 20 * 60e3,   // away longer than this earns a reunion
+  greetAfter: 4 * 60e3,    // away longer than this earns a hello: calm under 30 minutes, warmer up to 2 hours, then the full reunion
 };
 const HOUR = 3600e3, DAY = 24 * HOUR, YEAR = 365.25 * DAY;
 let S = null; const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
@@ -15,15 +15,15 @@ const TRAITS = { vocal: .82, energy: .85, stubborn: .74, friendly: .78, prey: .8
 function newborn(o) {
   const now = Date.now(), bell = () => (Math.random() + Math.random() + Math.random()) / 3 - .5, tr = {}; for (const k in TRAITS) tr[k] = clamp(TRAITS[k] + bell() * .6, .1, 1);
   return { v: 1, name: 'Koda', sex: 'm', eyes: 'Ice blue', born: now - SIM.startAge * YEAR, age: SIM.startAge, bond: 8, traits: tr, scale: 'real', sandAge: 3, simT: now, last: now, seen: now, asleep: false, mute: false, lang: LANG, days: 1, seenDay: dayKey(now),
-    needs: { food: 62, water: 74, energy: 86, social: 55, mind: 60, bladder: 70, coat: 85 }, heat: 10, called: 0, log: [], ...o };
+    needs: { food: 62, water: 74, energy: 86, social: 55, mind: 60, bladder: 70, coat: 85 }, heat: 10, skill: { come: 0, sit: 0, paw: 0, howl: 0 }, train: { day: '', n: {} }, log: [], ...o };
 }
 const dayKey = t => new Date(t).toDateString(), clockNow = () => S && S.scale === 'fast' ? S.simT : Date.now(), hourNow = () => { const d = new Date(clockNow()); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }, isNight = (h = hourNow()) => h >= 21.5 || h < 5.8;
 const shownAge = () => S.scale === 'sandbox' ? S.sandAge : S.age, months = () => shownAge() * 12;
 const teen = () => { const m = months(); return smoothstep(m, 5, 8) * (1 - smoothstep(m, 9, 13)); };       // adolescence: 8-month-olds ignore their owner more often (Asher et al. 2020)
-const blowing = () => { const m = months(); return m > 9 && m % 6 < 1.1; };                                // the double coat "blows" twice a year
+const blowing = () => { const d = new Date(clockNow()), k = d.getMonth() * 30.4 + d.getDate(); return months() > 9 && ((k > 74 && k < 112) || (k > 258 && k < 296)); }; // the double coat "blows" in spring and autumn
 /* one step of biology. h: simulated hours. Fast-Life halves the hunger clock, so a five-minute day is not all meals */
 function live(h, away) {
-  const n = S.needs, m = months(), slp = S.asleep, fast = S.scale === 'fast', easy = fast && !away ? .5 : 1, dn = (k, v) => n[k] = clamp(n[k] - v * h * easy, 0, 100), meals = m < 6 ? 3 : 2, hold = Math.min(8, m + 1.5), awake = curveAt([[2, 1.6], [4, 2.6], [8, 4.5], [14, 7], [96, 7], [150, 4]], m), old = smoothstep(m, 100, 150);
+  const n = S.needs, m = months(), slp = S.asleep, fast = S.scale === 'fast', easy = fast && !away ? .5 : 1, dn = (k, v) => n[k] = clamp(n[k] - v * h * easy, 0, 100), meals = m < 6 ? 3 : 2, hold = Math.min(8, m + 1.5), awake = curveAt([[2, 1.6], [4, 3.5], [8, 4.5], [14, 7], [96, 7], [150, 4]], m), old = smoothstep(m, 100, 150);
   dn('food', 100 / (24 / meals * 1.45) * (slp ? .7 : 1)); dn('water', (6 + S.heat * .08) * (slp ? .6 : 1)); dn('bladder', 100 / hold / 1.6 * (slp ? .45 : 1));
   n.energy = clamp(n.energy + h * (slp ? (fast ? 12 : 30) : -100 / Math.max(fast ? 9 : 0, awake * 1.6)), 0, 100);
   dn('mind', (slp ? .4 : 1) * lerp(5.2, 3, old) * (.6 + S.traits.energy * .5)); dn('social', (away ? 5 : 2.2) * (slp ? .4 : 1)); dn('coat', blowing() ? 2.2 : .8); S.heat += ((fast ? 12 : 15) - S.heat) * Math.min(1, h * 6);
@@ -32,9 +32,11 @@ function live(h, away) {
 function catchUp(ms) {
   let h = ms / HOUR; if (h <= 0) return; const notes = [], total = h; let t = Date.now() - ms, helped = false; const step = Math.max(.25, h / 600);
   if (S.scale !== 'sandbox') S.age = Math.min(15, S.age + ms / YEAR);
-  while (h > 0) { const d = Math.min(step, h), hr = new Date(t).getHours(), night = hr >= 22 || hr < 6; S.asleep = night || (S.asleep ? S.needs.energy < 90 : S.needs.energy < 18); live(d, true); const n = S.needs; if (n.bladder < 12) n.bladder = 96; if (n.food < 14 || n.water < 12) { if (total > 8) helped = true; n.food = Math.max(n.food, total > 8 ? 58 : 14); n.water = Math.max(n.water, total > 8 ? 64 : 12); } if (n.mind < 18) { n.mind = 34; if (notes.length < 3 && chance(.4)) notes.push([t, pick(['aDig', 'aHowl', 'aStick', 'aHole', 'aNap'])]); } t += d * HOUR; h -= d; }
+  while (h > 0) { const d = Math.min(step, h), hr = new Date(t).getHours(), night = hr >= 22 || hr < 6; S.asleep = night || (S.asleep ? S.needs.energy < 90 : S.needs.energy < 18); live(d, true); const n = S.needs; if (n.bladder < 12) n.bladder = 96; if (n.food < 14 || n.water < 12) { if (total > 8) helped = true; n.food = Math.max(n.food, total > 8 ? 58 : 14); n.water = Math.max(n.water, total > 8 ? 64 : 12); } if (n.mind < 18) { n.mind = 34; if (notes.length < 3 && chance(.4)) notes.push([t, chance(.7) ? pick(['aNap', 'aNap2']) : pick(['aDig', 'aHowl', 'aStick', 'aHole'])]); } t += d * HOUR; h -= d; }
   if (helped) notes.push([t - total * .3 * HOUR, 'aNeighbour']); S.asleep = false; S.needs.energy = Math.max(S.needs.energy, 45); for (const [at, k] of notes.sort((a, b) => a[0] - b[0])) journal(k, {}, 'away', at);
 }
+/* learning a word: rewarded success builds it, and the first tries of a day count most (spaced training beats cramming). What is learned stays */
+function learn(k, reward = 1) { const d = dayKey(clockNow()); if (S.train.day !== d) S.train = { day: d, n: {} }; const n = S.train.n[k] = (S.train.n[k] || 0) + 1; S.skill[k] = clamp((S.skill[k] || 0) + .14 * reward * (1 - (S.skill[k] || 0)) / (1 + (n - 1) * .55), 0, 1); }
 function save() { if (!S) return; S.last = Date.now(); store.set(SIM.save, S); }
 function gainBond(x) { S.bond = clamp(S.bond + x * (1 - S.bond / 125), 0, 100); }
 const fill = (k, v) => { S.needs[k] = clamp(S.needs[k] + v, 0, 100); };

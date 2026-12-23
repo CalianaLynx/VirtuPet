@@ -3,15 +3,16 @@
       A pose only says how low the hips and shoulders are and where the paws go;
       two-bone IK finds the joint angles, so every pose works at every age.
    ===================================================================== */
-const POSE0 = { dr: 0, df: 0, nk: 0, hd: 0, hz: 0, hk: 0, fz: 0, wr: 0, bend: 0, tl: 0, sz: 0 };
+const POSE0 = { dr: 0, df: 0, nk: 0, hd: 0, hz: 0, hk: 0, fz: 0, wr: 0, bend: 0, tl: 0, sz: 0, rl: 0, up: 0 };
 /* dr, df: rear and front drop (0 standing .. 1 belly on the ground) | nk, hd: neck and head pitch, down is + | hz, fz: hind and front paws forward
-   hk, wr: 1 lays the hock / wrist flat on the ground | bend: sideways curl | tl: tail lowered | sz: body slides forward */
+   hk, wr: 1 lays the hock / wrist flat on the ground | bend: sideways curl | tl: tail lowered | sz: body slides forward | rl, up: rolls onto the side, and how high the ribs then lie */
 const POSES = {
   stand: {},
   sit:    { dr: .80, df: .03, hz: .17, hk: .95, nk: .10, tl: .35 },
   lie:    { dr: .97, df: .95, hz: .15, hk: 1, fz: .25, wr: 1, nk: -.12, tl: .5 },
   rest:   { dr: .97, df: 1.17, hz: .15, hk: 1, fz: .27, wr: 1, nk: 1.72, hd: -1.42, tl: .9 },          // chin on the paws
   curl:   { dr: 1, df: 1.17, hz: .22, hk: 1, fz: .08, wr: 1, nk: 1.72, hd: -1.12, bend: 1, tl: 1.1 },    // the "Siberian swirl"
+  flop:   { dr: .30, df: .30, fz: .10, hz: .06, nk: .30, hd: -.05, tl: .7, rl: 1.42, up: .15 },          // flat on the side, deep sleep
   bow:    { dr: 0, df: .74, fz: .24, wr: .95, nk: -.42, hd: -.10, tl: -.15 },
   eat:    { dr: .02, df: .66, fz: .20, wr: .35, nk: 1.22, hd: -.10 },
   sniff:  { dr: .04, df: .42, fz: .09, nk: 1.02, hd: -.25 },
@@ -45,7 +46,7 @@ function solveLeg(names, rest, S, th, paw, flat, bend) { // S: shoulder or hip [
 const LEGS = [['fL', 'arm', 'L', 1], ['fR', 'arm', 'R', 1], ['hL', 'leg', 'L', -1], ['hR', 'leg', 'R', -1]].map(([id, n, s, bend]) => { const N = [n + 'U' + s, n + 'L' + s, n + 'P' + s, 'paw' + id[0].toUpperCase() + s]; return { id, bend, N, rest: N.map(k => REST[k]), front: n === 'arm', s: s === 'L' ? 1 : -1 }; });
 
 function animate(dt) {
-  blendFace(dt); const sp = CONFIG.speed, c = body.cur, k = 1 - Math.exp(-dt * body.rate), T = POSES[body.pose]; for (const n in c) c[n] += ((T[n] || 0) * (n === 'bend' ? body.side || 1 : 1) - c[n]) * k;
+  blendFace(dt); const sp = CONFIG.speed, c = body.cur, k = 1 - Math.exp(-dt * body.rate), T = POSES[body.pose]; for (const n in c) c[n] += ((T[n] || 0) * (n === 'bend' || n === 'rl' ? body.side || 1 : 1) - c[n]) * k;
   A.breath += dt * P.breath * X.breath * sp.breath * 1.35; A.wag += dt * P.wag * X.wagS * sp.tail * (1 + body.heli * .8); A.bob += dt * 7.5;
   const vl = body.v / P.size, down = Math.max(c.dr, c.df); body.phase = (body.phase + dt * (vl > .02 ? gaitHz(vl) : Math.min(1.6, Math.abs(body.turn) * 1.1))) % 1; const swing = Math.min(1, Math.abs(body.turn) * .9), run = smoothstep(vl, 1.9, 2.5);
   // the voice: jaw follows the syllables
@@ -58,7 +59,7 @@ function animate(dt) {
   const hip = lerp(stand + jh.y, .165, c.dr) + by * (1 - c.dr), sho = lerp(stand + sy, .25 * P.chestH - .12, c.df) + by * (1 - c.df) + br * .1, dy = sy - jh.y, dz = sz - jh.z, R = Math.hypot(dy, dz), th = Math.acos(clamp((sho - hip) / R, -.9, .9)) - Math.atan2(dz, dy) + run * Math.sin(body.phase * 6.283 - .6) * .13;
   const ct = Math.cos(th), st = Math.sin(th), shoZ = REST.pelvis.z * P.trunk + sz + c.sz, py = hip - (jh.y * ct - jh.z * st), pz = shoZ - (sy * st + sz * ct); joint.pelvis.position.set(0, py, pz);
   const side = c.bend, turnBend = clamp(body.turn * .10, -.22, .22); joint.pelvis.rotation.set(th, -side * .30, 0); joint.spine.rotation.set(0, side * .62 + turnBend, 0); joint.chest.rotation.set(0, side * .75 + turnBend, 0);
-  body.shake = Math.max(0, body.shake - dt); const shk = body.shake > 0 ? Math.sin(body.shake * 34) * Math.min(1, body.shake * 3) : 0; root.rotation.z = shk * .13 + body.roll; joint.spine.rotation.z = -shk * .16;
+  body.shake = Math.max(0, body.shake - dt); const shk = body.shake > 0 ? Math.sin(body.shake * 34) * Math.min(1, body.shake * 3) : 0; root.rotation.z = shk * .13 + body.roll + c.rl; joint.spine.rotation.z = -shk * .16;
   // 3. head: idle glances, or a target to follow
   if ((A.lookT -= dt) < 0) { A.lookT = 1.8 + Math.random() * 3.2; A.lookTo = Math.random() < .4 ? [0, 0, 0] : [(Math.random() - .5) * .75, (Math.random() - .5) * .16, (Math.random() - .5) * .30]; }
   let to = A.lookTo.map((v, i) => v * P.idle * (i === 2 ? P.idle : 1)); if (body.gaze) { const dx = body.gaze.x - body.x, dz2 = body.gaze.z - body.z; let a = Math.atan2(dx, dz2) - body.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); const h = joint.head.getWorldPosition(tmp).y; to = [clamp(a, -1.15, 1.15), clamp(-(body.gaze.y - h) / Math.max(.4, Math.hypot(dx, dz2)) * .9, -.5, .6), 0]; }
@@ -82,6 +83,6 @@ function animate(dt) {
     if (body.reach && L.id === body.reach) { zz += .20; y += .22; }
     solveLeg(L.N, L.rest, L.front ? [py + sy * ct - sz * st, pz + sy * st + sz * ct] : [hip, pz + jh.y * st + jh.z * ct], th, [y + l + air * .10, L.rest[3].z * P.leg + (L.front ? 0 : 0) + restShift(L) + zz + f + air * (L.front ? .16 : -.16)], Math.max(fold * 1.40, 0) + (l > 0 ? l * 3.2 : 0) + air * .7, L.bend); }
   // 8. place the dog on the meadow
-  dog.position.set(body.x, body.jump, body.z); dog.rotation.y = body.yaw;
+  const slide = Math.sin(c.rl) * .55 * P.size; dog.position.set(body.x + Math.cos(body.yaw) * slide, body.jump + c.up * P.size, body.z - Math.sin(body.yaw) * slide); dog.rotation.y = body.yaw;
 }
 const tmp = V(0, 0, 0), restShift = L => { const j = joint[L.N[0]].position; return L.front ? (REST.pelvis.z * P.trunk + joint.spine.position.z + joint.chest.position.z + j.z) - L.rest[0].z * P.leg : (REST.pelvis.z * P.trunk + j.z) - L.rest[0].z * P.leg; }; // paws rest below their own shoulder or hip

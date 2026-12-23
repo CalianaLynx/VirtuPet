@@ -1,5 +1,5 @@
 /* Menyimpan app supaya bisa dimainkan tanpa internet. Nama versi berubah setiap kali isi berubah. */
-const V = 'husky-3d56638534', F = ["./","OrbitControls.js","apple-touch-icon.png","icon-192.png","icon-512.png","manifest.webmanifest","three.module.min.js"];
+const V = 'husky-735420f9ef', F = ["./","OrbitControls.js","apple-touch-icon.png","icon-192.png","icon-512.png","manifest.webmanifest","three.module.min.js"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('husky-') && x !== V).map(x => caches.delete(x))).then(() => self.clients.claim()).then(async () => { if (k.includes('husky-e962f3dd63')) for (const c of await self.clients.matchAll({ type: 'window' })) if (!c.url.includes('/classic/')) c.navigate(c.url).catch(() => {}); })))); // halaman versi pertama yang sedang terbuka dimuat ulang sekali
 self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; const home = e.request.mode === 'navigate' && !u.pathname.includes('/classic/'); // versi pertama disimpan saat dibuka
