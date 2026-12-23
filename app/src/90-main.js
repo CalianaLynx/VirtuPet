@@ -3,7 +3,8 @@
    ===================================================================== */
 let homed = false, stageWas = 0, zoom = 1, fit = 1, saveT = 5, lift = 0, slide = 0, flyT = 8, lightT = 0, sweat = 0; const focusAt = V(0, .4, 0), tgt = V(0, 0, 0);
 function wantAge(a) { if (Math.abs(a - ageInYears) > 1e-6) updateAge(a); }
-function frame() { const w = innerWidth, h = innerHeight, land = h < 480; renderer.setPixelRatio(pixel); renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, aside(w) * slide, land ? 0 : h * lerp(.035, w < 700 ? .27 : .035, lift), w, h); cam.updateProjectionMatrix(); return Math.max(1, .70 / cam.aspect); }
+const sideways = () => innerHeight < 480 && innerWidth >= 560; // a phone on its side, not one with its keyboard open
+function frame() { const w = innerWidth, h = innerHeight, land = sideways(); renderer.setPixelRatio(pixel); renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, aside(w) * slide, land ? 0 : h * lerp(.035, w < 700 ? .27 : .035, lift), w, h); cam.updateProjectionMatrix(); return Math.max(1, .70 / cam.aspect); }
 /* age, needs and calendar */
 function clockwork(dt) {
   const fast = S.scale === 'fast', box = S.scale === 'sandbox', h = dt * (fast ? SIM.fast : 1) / 3600; live(h); S.age = Math.min(15, S.age + (fast ? h / 24 * SIM.fastYearsPerDay : dt * 1000 / YEAR)); if (fast) S.simT += dt * 1000 * SIM.fast; else S.simT = Date.now();
@@ -14,9 +15,9 @@ function clockwork(dt) {
 /* polygonOffset pushes the lawn back by more world units the farther the camera is, until the soil below shows through. A near plane that grows with distance keeps that push the same */
 const nearFor = d => .05 * Math.max(1, (d / 5.5) ** 2);
 /* in landscape, sheets sit at the side and the dog moves over */
-const aside = w => innerHeight < 480 || w > 700 ? Math.min(.2 * w, 190) : 0;
+const aside = w => sideways() || w > 700 ? Math.min(.2 * w, 190) : 0;
 function follow(dt) {
-  const up = sheet === 'journal' ? 1.22 : sheet === 'adopt' && innerHeight < 720 ? .86 : sheet ? 1 : subOpen ? (innerHeight < 720 ? .85 : .42) : 0, side = sheet ? 1 : 0; if (Math.abs(side - slide) > .002) { slide += (side - slide) * (1 - Math.exp(-dt * 7)); cam.view.offsetX = aside(innerWidth) * slide; cam.updateProjectionMatrix(); } if (Math.abs(up - lift) > .002) { lift += (up - lift) * (1 - Math.exp(-dt * 7)); cam.view.offsetY = innerHeight < 480 ? 0 : innerHeight * lerp(.035, innerWidth < 700 ? .27 : .035, lift); cam.updateProjectionMatrix(); } // an open sheet lifts the dog into view
+  const up = sheet === 'journal' ? 1.22 : sheet === 'adopt' && innerHeight < 720 ? .86 : sheet ? 1 : subOpen ? (innerHeight < 720 ? .85 : .42) : 0, side = sheet ? 1 : 0; if (Math.abs(side - slide) > .002) { slide += (side - slide) * (1 - Math.exp(-dt * 7)); cam.view.offsetX = aside(innerWidth) * slide; cam.updateProjectionMatrix(); } if (Math.abs(up - lift) > .002) { lift += (up - lift) * (1 - Math.exp(-dt * 7)); cam.view.offsetY = sideways() ? 0 : innerHeight * lerp(.035, innerWidth < 700 ? .27 : .035, lift); cam.updateProjectionMatrix(); } // an open sheet lifts the dog into view
   const g = clamp((P.size - .4) / .6, 0, 1), k = 1 - Math.exp(-dt * 3.2), f = view.follow, low = body.pose === 'curl' || body.pose === 'rest' ? .75 : 1; tgt.set(body.x * f + view.ox, lerp(.26, .62, g) * low + body.jump * .3, body.z * f + view.oz); if (view.head) tgt.lerp(joint.head.getWorldPosition(V()), view.head);
   const z = lerp(.60, 1, g) * view.dolly * (1 + .12 * lift), nz = lerp(zoom, z, 1 - Math.exp(-dt * 2.6)); cam.position.sub(ctl.target).multiplyScalar(nz / zoom); zoom = nz; ctl.target.lerp(tgt, k); cam.position.add(ctl.target); ctl.update(); if (cam.position.y < .05) cam.position.y = .05; const nr = nearFor(cam.position.distanceTo(ctl.target)); if (Math.abs(nr / cam.near - 1) > .02) { cam.near = nr; cam.updateProjectionMatrix(); }
 }
