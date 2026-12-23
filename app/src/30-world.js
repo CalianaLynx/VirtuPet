@@ -8,19 +8,20 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .05, 9
 const hemi = new THREE.HemisphereLight('#cfe6ff', '#b4bce6', 2.25); scene.add(hemi); // sky fill, this is the shadow colour
 const key = new THREE.DirectionalLight('#fff1d8', 1.5); key.castShadow = true; key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); key.shadow.radius = 2.5; key.shadow.normalBias = .02; key.shadow.bias = -.0006; Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.8, bottom: -1.4, near: 1, far: 10 }); scene.add(key, key.target);
 const rimL = new THREE.DirectionalLight('#bfe6ff', .35); rimL.position.set(-3, 2.5, -3.5); scene.add(rimL);
-const SKY = { uDay: { value: 1 }, uDusk: { value: 0 } }, WIND = { value: 0 }; const prop = {}; let skyMesh;
+const SKY = { uDay: { value: 1 }, uDusk: { value: 0 }, uCloud: { value: 0 }, uFlash: { value: 0 } }, WIND = { value: 0 }; const prop = {}; let skyMesh;
 /* daylight for a given hour, 0..24 */
 function setHour(h) {
   const day = smoothstep(h, 5.2, 7.2) * (1 - smoothstep(h, 17.8, 19.8)), dusk = Math.max(0, 1 - Math.abs(h - 6.2) / 1.5, 1 - Math.abs(h - 18.4) / 1.6); SKY.uDay.value = day; SKY.uDusk.value = dusk;
   hemi.intensity = lerp(1.25, 2.25, day); hemi.color.set('#7f9be8').lerp(C('#cfe6ff'), day).lerp(C('#ffd9c9'), dusk * .35); hemi.groundColor.set('#5a62a8').lerp(C('#b4bce6'), day);
-  key.intensity = lerp(.75, 1.5, day); key.color.set('#a9c4ff').lerp(C('#fff1d8'), day).lerp(C('#ffb27a'), dusk * .7); sunX = lerp(2.4, -1.2, clamp((h - 6) / 13, 0, 1));
+  key.intensity = lerp(.75, 1.5, day); key.color.set('#a9c4ff').lerp(C('#fff1d8'), day).lerp(C('#ffb27a'), dusk * .7); sunX = lerp(2.4, -1.2, clamp((h - 6) / 13, 0, 1)); hemi.intensity *= 1 - .12 * SKY.uCloud.value; key.intensity *= 1 - .60 * SKY.uCloud.value;
 }
 let sunX = 2.2;
 function makeStage() {
-  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...SKY, uT: WIND }, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform float uDay,uDusk,uT; float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);} void main(){ vec3 n=normalize(d); float y=smoothstep(-.25,.55,n.y); vec3 c=mix(mix(vec3(.24,.30,.55),vec3(.06,.09,.26),y),mix(vec3(.93,.97,1.),vec3(.46,.76,.95),y),uDay); c=mix(c,mix(vec3(1.,.66,.48),vec3(.62,.55,.80),smoothstep(-.05,.45,n.y)),uDusk*.8); float a=atan(n.z,n.x);
+  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...SKY, uT: WIND }, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform float uDay,uDusk,uT,uCloud,uFlash; float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);} void main(){ vec3 n=normalize(d); float y=smoothstep(-.25,.55,n.y); vec3 c=mix(mix(vec3(.24,.30,.55),vec3(.06,.09,.26),y),mix(vec3(.93,.97,1.),vec3(.46,.76,.95),y),uDay); c=mix(c,mix(vec3(1.,.66,.48),vec3(.62,.55,.80),smoothstep(-.05,.45,n.y)),uDusk*.8); float a=atan(n.z,n.x);
     vec2 g=vec2(a*22.,n.y*26.), id=floor(g); float s0=h(id); vec2 o=fract(g)-.5-(vec2(h(id+3.),h(id+7.))-.5)*.6; c+=vec3(.95,.97,1.)*step(.86,s0)*(1.-smoothstep(.03,.09,length(o)))*(1.-uDay)*(.6+.4*sin(uT*2.+s0*90.))*smoothstep(.02,.2,n.y);
     float md=length(n-normalize(vec3(-.55,.42,-.72))); c=mix(c,vec3(1.,.98,.90),(1.-smoothstep(.055,.060,md))*(1.-uDay)); 
     a+=uT*.004; a=mod(a+3.1416,6.2832)-3.1416; for(int i=0;i<9;i++){ float f=float(i); float ca=-3.1+f*.70+h(vec2(f,1.))*.3, cy=.02+h(vec2(f,2.))*.26, s=.10+.10*h(vec2(f,3.)); vec2 p=vec2(a-ca,(n.y-cy)); float m=-1.; for(int k=0;k<5;k++){ float g2=float(k)-2.; m=max(m,1.-length((p-vec2(g2*s*.52,s*.10*(2.-abs(g2))))/(s*(.50-.09*abs(g2))))); } m*=smoothstep(-s*.16,-s*.02,p.y); vec3 cc=mix(mix(vec3(.17,.21,.42),vec3(.24,.29,.53),step(.22,m)),mix(vec3(.84,.92,.98),vec3(1.),step(.22,m)),uDay); cc=mix(cc,cc*vec3(1.,.84,.80),uDusk*.7); c=mix(c,cc,smoothstep(0.,.03,m)*.9); }
+    c=mix(c,mix(mix(vec3(.17,.20,.33),vec3(.11,.14,.25),y),mix(vec3(.82,.87,.91),vec3(.55,.64,.74),y),uDay)*(.93+.07*dot(c,vec3(.33))),uCloud*.82); c+=uFlash*vec3(.55,.60,.70);
     gl_FragColor=vec4(c,1.); }` })); scene.add(skyMesh);
   const cyl = (r, s, h, y, col) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, s, h, 96), toon({ color: col, rim: .2 })); m.position.y = y; m.receiveShadow = true; scene.add(m); m.add(new THREE.Mesh(m.geometry, INK)); return m; };
   // the lawn sits a hair deeper (polygonOffset), so it never bites into the ink around the paws
@@ -33,7 +34,7 @@ function makeStage() {
   const snow = rigid(scene, new THREE.SphereGeometry(1, 40, 14, 0, 6.2832, 0, 1.5708), toon({ color: '#f4f8ff', rim: .2 })); snow.scale.set(SNOW.r, .045, SNOW.r * .86); snow.position.set(SNOW.x, -.004, SNOW.z); snow.castShadow = false;
   for (const [x, z, r] of [[-1.15, -2.3, .20], [-2.75, -1.1, .24], [-2.62, -2.1, .3]]) { const s = rigid(scene, new THREE.SphereGeometry(1, 20, 12), toon({ color: '#f4f8ff', rim: .2 })); s.scale.set(r, r * .55, r); s.position.set(x, 0, z); }
   const trunk = rigid(scene, new THREE.CylinderGeometry(.07, .10, .5, 12), toon({ color: '#8a6a55' })); trunk.position.set(TREE.x, .22, TREE.z); [[.50, .66, .60, '#4f9b72'], [.40, .58, .93, '#5aab7c'], [.29, .48, 1.24, '#6cbb88']].forEach(([r, h, y, c]) => { const t = rigid(scene, new THREE.ConeGeometry(r, h, 14), toon({ color: c })); t.position.set(TREE.x, y, TREE.z); const cap = rigid(scene, new THREE.ConeGeometry(r * .52, h * .50, 14), toon({ color: '#f4f8ff' }), 0); cap.position.set(TREE.x, y + h * .262, TREE.z); });
-  makeProps();
+  makeProps(); makeRain();
 }
 /* ---- props the dog and the player share ---- */
 function makeProps() {

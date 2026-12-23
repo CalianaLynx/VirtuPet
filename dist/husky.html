@@ -53,7 +53,9 @@ h2{font-size:21px;font-weight:800;margin:0;line-height:1.2}h3{font-size:16px;fon
 .want{border:2.5px solid var(--ink);border-radius:18px;background:#fef3c7;padding:13px 14px 14px;margin:12px 0}.want h3{margin:0}.want ul .need{margin:9px 0 0}.want .go{min-height:48px;font-size:16px;margin-top:12px;box-shadow:none}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border:2.5px solid var(--ink);border-radius:17px;background:#fff;position:sticky;top:46px;z-index:1;box-shadow:0 0 0 12px var(--snow)}.tabs button{border:0;border-radius:12px;background:none}.tabs button[aria-pressed=true]{background:var(--rose)}
 .log li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;margin:0 0 14px;font-weight:500}.log .dot{width:42px;height:42px;border:2.5px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center}.log .dot svg{width:23px;height:23px}
-.log time{display:block;font-size:13px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums}.log img{display:block;width:100%;aspect-ratio:560/303;object-fit:cover;border:2.5px solid var(--ink);border-radius:15px;margin-top:6px;background:#a9dcf5}
+.log time{display:block;font-size:13px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums}.log img{display:block;width:100%;aspect-ratio:720/390;object-fit:cover;border:2.5px solid var(--ink);border-radius:15px;margin-top:6px;background:#a9dcf5}
+.log .send{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:0 14px 0 10px;border-radius:13px;background:#fff;font-size:14px}.log .send svg{width:21px;height:21px}
+.sheet.cardv{max-height:86vh}.sheet.cardv img{display:block;width:min(100%,calc(86vh - 260px));margin:6px auto 0;border-radius:14px;border:2px solid var(--soft);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}.sheet.cardv .wide{margin-top:12px}.sheet.cardv p{font-size:14px}
 .sheet .life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.life li{border:2.5px solid var(--ink);border-radius:13px;padding:7px 2px;text-align:center;background:#fff;font-size:13px;line-height:1.35}.life b{display:block;font-weight:800;font-size:14px}
 .sheet.journal{height:75vh;max-height:none;padding-left:22px;padding-right:22px}.sheet.journal header{z-index:2;margin:0 -22px;top:-14px;margin-top:-14px;padding:10px 14px 4px 22px}.sheet.journal .x{border:0;background:none}.sheet.journal h2{font-size:23px}
 .sheet.adopt{padding:22px 22px calc(28px + var(--b));max-height:64vh}.sheet.adopt h2{font-size:26px}.sheet.adopt h2 label{margin:0}.sheet.adopt p{font-size:16px}.sheet.adopt .seg{margin-top:14px}.sheet.adopt .seg button{min-height:52px;font-size:16px;background:#fff}.sheet.adopt button[aria-pressed=true]{background:var(--rose)}.sheet.adopt .ideas button{min-height:46px;font-size:15px}.sheet.adopt input{height:58px;font-size:22px;font-weight:800;border-radius:16px;margin-top:12px}.sheet.adopt .eyes{gap:9px;margin-top:12px}.sheet.adopt .eyes button{height:62px;background:#fff}.sheet.adopt .eyes i{width:36px;height:36px}.sheet.adopt .want h3{font-size:18px}.sheet.adopt .want+h2{font-size:21px;margin-top:18px}.sheet.adopt .tip{font-size:14px;margin-top:14px}
@@ -535,19 +537,20 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .05, 9
 const hemi = new THREE.HemisphereLight('#cfe6ff', '#b4bce6', 2.25); scene.add(hemi); // sky fill, this is the shadow colour
 const key = new THREE.DirectionalLight('#fff1d8', 1.5); key.castShadow = true; key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); key.shadow.radius = 2.5; key.shadow.normalBias = .02; key.shadow.bias = -.0006; Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.8, bottom: -1.4, near: 1, far: 10 }); scene.add(key, key.target);
 const rimL = new THREE.DirectionalLight('#bfe6ff', .35); rimL.position.set(-3, 2.5, -3.5); scene.add(rimL);
-const SKY = { uDay: { value: 1 }, uDusk: { value: 0 } }, WIND = { value: 0 }; const prop = {}; let skyMesh;
+const SKY = { uDay: { value: 1 }, uDusk: { value: 0 }, uCloud: { value: 0 }, uFlash: { value: 0 } }, WIND = { value: 0 }; const prop = {}; let skyMesh;
 /* daylight for a given hour, 0..24 */
 function setHour(h) {
   const day = smoothstep(h, 5.2, 7.2) * (1 - smoothstep(h, 17.8, 19.8)), dusk = Math.max(0, 1 - Math.abs(h - 6.2) / 1.5, 1 - Math.abs(h - 18.4) / 1.6); SKY.uDay.value = day; SKY.uDusk.value = dusk;
   hemi.intensity = lerp(1.25, 2.25, day); hemi.color.set('#7f9be8').lerp(C('#cfe6ff'), day).lerp(C('#ffd9c9'), dusk * .35); hemi.groundColor.set('#5a62a8').lerp(C('#b4bce6'), day);
-  key.intensity = lerp(.75, 1.5, day); key.color.set('#a9c4ff').lerp(C('#fff1d8'), day).lerp(C('#ffb27a'), dusk * .7); sunX = lerp(2.4, -1.2, clamp((h - 6) / 13, 0, 1));
+  key.intensity = lerp(.75, 1.5, day); key.color.set('#a9c4ff').lerp(C('#fff1d8'), day).lerp(C('#ffb27a'), dusk * .7); sunX = lerp(2.4, -1.2, clamp((h - 6) / 13, 0, 1)); hemi.intensity *= 1 - .12 * SKY.uCloud.value; key.intensity *= 1 - .60 * SKY.uCloud.value;
 }
 let sunX = 2.2;
 function makeStage() {
-  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...SKY, uT: WIND }, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform float uDay,uDusk,uT; float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);} void main(){ vec3 n=normalize(d); float y=smoothstep(-.25,.55,n.y); vec3 c=mix(mix(vec3(.24,.30,.55),vec3(.06,.09,.26),y),mix(vec3(.93,.97,1.),vec3(.46,.76,.95),y),uDay); c=mix(c,mix(vec3(1.,.66,.48),vec3(.62,.55,.80),smoothstep(-.05,.45,n.y)),uDusk*.8); float a=atan(n.z,n.x);
+  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...SKY, uT: WIND }, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform float uDay,uDusk,uT,uCloud,uFlash; float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);} void main(){ vec3 n=normalize(d); float y=smoothstep(-.25,.55,n.y); vec3 c=mix(mix(vec3(.24,.30,.55),vec3(.06,.09,.26),y),mix(vec3(.93,.97,1.),vec3(.46,.76,.95),y),uDay); c=mix(c,mix(vec3(1.,.66,.48),vec3(.62,.55,.80),smoothstep(-.05,.45,n.y)),uDusk*.8); float a=atan(n.z,n.x);
     vec2 g=vec2(a*22.,n.y*26.), id=floor(g); float s0=h(id); vec2 o=fract(g)-.5-(vec2(h(id+3.),h(id+7.))-.5)*.6; c+=vec3(.95,.97,1.)*step(.86,s0)*(1.-smoothstep(.03,.09,length(o)))*(1.-uDay)*(.6+.4*sin(uT*2.+s0*90.))*smoothstep(.02,.2,n.y);
     float md=length(n-normalize(vec3(-.55,.42,-.72))); c=mix(c,vec3(1.,.98,.90),(1.-smoothstep(.055,.060,md))*(1.-uDay)); 
     a+=uT*.004; a=mod(a+3.1416,6.2832)-3.1416; for(int i=0;i<9;i++){ float f=float(i); float ca=-3.1+f*.70+h(vec2(f,1.))*.3, cy=.02+h(vec2(f,2.))*.26, s=.10+.10*h(vec2(f,3.)); vec2 p=vec2(a-ca,(n.y-cy)); float m=-1.; for(int k=0;k<5;k++){ float g2=float(k)-2.; m=max(m,1.-length((p-vec2(g2*s*.52,s*.10*(2.-abs(g2))))/(s*(.50-.09*abs(g2))))); } m*=smoothstep(-s*.16,-s*.02,p.y); vec3 cc=mix(mix(vec3(.17,.21,.42),vec3(.24,.29,.53),step(.22,m)),mix(vec3(.84,.92,.98),vec3(1.),step(.22,m)),uDay); cc=mix(cc,cc*vec3(1.,.84,.80),uDusk*.7); c=mix(c,cc,smoothstep(0.,.03,m)*.9); }
+    c=mix(c,mix(mix(vec3(.17,.20,.33),vec3(.11,.14,.25),y),mix(vec3(.82,.87,.91),vec3(.55,.64,.74),y),uDay)*(.93+.07*dot(c,vec3(.33))),uCloud*.82); c+=uFlash*vec3(.55,.60,.70);
     gl_FragColor=vec4(c,1.); }` })); scene.add(skyMesh);
   const cyl = (r, s, h, y, col) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, s, h, 96), toon({ color: col, rim: .2 })); m.position.y = y; m.receiveShadow = true; scene.add(m); m.add(new THREE.Mesh(m.geometry, INK)); return m; };
   // the lawn sits a hair deeper (polygonOffset), so it never bites into the ink around the paws
@@ -560,7 +563,7 @@ function makeStage() {
   const snow = rigid(scene, new THREE.SphereGeometry(1, 40, 14, 0, 6.2832, 0, 1.5708), toon({ color: '#f4f8ff', rim: .2 })); snow.scale.set(SNOW.r, .045, SNOW.r * .86); snow.position.set(SNOW.x, -.004, SNOW.z); snow.castShadow = false;
   for (const [x, z, r] of [[-1.15, -2.3, .20], [-2.75, -1.1, .24], [-2.62, -2.1, .3]]) { const s = rigid(scene, new THREE.SphereGeometry(1, 20, 12), toon({ color: '#f4f8ff', rim: .2 })); s.scale.set(r, r * .55, r); s.position.set(x, 0, z); }
   const trunk = rigid(scene, new THREE.CylinderGeometry(.07, .10, .5, 12), toon({ color: '#8a6a55' })); trunk.position.set(TREE.x, .22, TREE.z); [[.50, .66, .60, '#4f9b72'], [.40, .58, .93, '#5aab7c'], [.29, .48, 1.24, '#6cbb88']].forEach(([r, h, y, c]) => { const t = rigid(scene, new THREE.ConeGeometry(r, h, 14), toon({ color: c })); t.position.set(TREE.x, y, TREE.z); const cap = rigid(scene, new THREE.ConeGeometry(r * .52, h * .50, 14), toon({ color: '#f4f8ff' }), 0); cap.position.set(TREE.x, y + h * .262, TREE.z); });
-  makeProps();
+  makeProps(); makeRain();
 }
 /* ---- props the dog and the player share ---- */
 function makeProps() {
@@ -615,7 +618,10 @@ const Sound = (() => {
   }
   function air(d, f, q, l, at = 0) { if (!ok()) return; const n = noise(d), b = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + at; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + d * .3); g.gain.linearRampToValueAtTime(0, t + d); n.connect(b); b.connect(g); g.connect(out); n.start(t); }
   function tone(f0, f1, d, l) { if (!ok()) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + .02); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02); }
-  return { boot, throat, get on() { return on; }, set on(v) { on = v; }, pant: () => { air(.16, 1500, .8, .05); air(.14, 2300, .8, .035, .2); }, munch: () => air(.07, r(1400, 2600), 1.5, .16), lap: () => air(.06, r(500, 900), 3, .16), dig: () => air(.13, r(700, 1300), .8, .12), snore: () => air(1.1, 260, 1.5, .035), brush: () => air(.18, 3200, .6, .05), pour: () => air(.8, 1800, .4, .08), sniff: () => { air(.07, 2600, .8, .06); air(.07, 2900, .8, .05, .13); }, shake: () => { for (let i = 0; i < 9; i++) air(.07, 1000, .7, .09, i * .085); }, boing: () => tone(240, 420, .12, .12), whistle: () => { tone(1500, 2300, .16, .10); setTimeout(() => tone(1900, 2700, .22, .10), 190); } };
+  /* rain is one endless loop whose loudness follows the shower; thunder is low noise that rolls away */
+  let rg = null; function rain(v) { if (!ac) return; v = on ? v : 0; if (!rg) { if (v < .02 || !ok()) return; const n = noise(3), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(); n.loop = true; hp.type = 'highpass'; hp.frequency.value = 700; lp.type = 'lowpass'; lp.frequency.value = 5200; rg = ac.createGain(); rg.gain.value = 0; n.connect(hp); hp.connect(lp); lp.connect(rg); rg.connect(out); n.start(); } rg.gain.setTargetAtTime(v * .075, ac.currentTime, .3); }
+  function thunder() { if (!ok()) return; const n = noise(4), lp = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; lp.type = 'lowpass'; lp.frequency.setValueAtTime(420, t); lp.frequency.exponentialRampToValueAtTime(70, t + 3.6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55, t + .12); g.gain.linearRampToValueAtTime(.22, t + .7); g.gain.linearRampToValueAtTime(.38, t + 1.1); g.gain.linearRampToValueAtTime(0, t + 3.9); n.connect(lp); lp.connect(g); g.connect(out); n.start(t); }
+  return { boot, throat, rain, thunder, get on() { return on; }, set on(v) { on = v; }, pant: () => { air(.16, 1500, .8, .05); air(.14, 2300, .8, .035, .2); }, munch: () => air(.07, r(1400, 2600), 1.5, .16), lap: () => air(.06, r(500, 900), 3, .16), dig: () => air(.13, r(700, 1300), .8, .12), snore: () => air(1.1, 260, 1.5, .035), brush: () => air(.18, 3200, .6, .05), pour: () => air(.8, 1800, .4, .08), sniff: () => { air(.07, 2600, .8, .06); air(.07, 2900, .8, .05, .13); }, shake: () => { for (let i = 0; i < 9; i++) air(.07, 1000, .7, .09, i * .085); }, boing: () => tone(240, 420, .12, .12), whistle: () => { tone(1500, 2300, .16, .10); setTimeout(() => tone(1900, 2700, .22, .10), 190); } };
 })();
 /* Huskies rarely bark. They howl, "woo-woo" and grumble. Every call returns its length and drives the jaw and the sound rings. */
 function speak(kind) {
@@ -654,22 +660,24 @@ function newborn(o) {
   return { v: 1, name: 'Koda', sex: 'm', eyes: 'Ice blue', born: now - SIM.startAge * YEAR, age: SIM.startAge, bond: 8, traits: tr, scale: 'real', sandAge: 3, simT: now, last: now, seen: now, asleep: false, mute: false, lang: LANG, days: 1, seenDay: dayKey(now),
     needs: { food: 62, water: 74, energy: 86, social: 55, mind: 60, bladder: 70, coat: 85 }, heat: 10, skill: { come: 0, sit: 0, paw: 0, howl: 0 }, train: { day: '', n: {} }, log: [], ...o };
 }
-const dayKey = t => new Date(t).toDateString(), clockNow = () => S && S.scale === 'fast' ? S.simT : Date.now(), hourNow = () => { const d = new Date(clockNow()); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }, isNight = (h = hourNow()) => h >= 21.5 || h < 5.8;
+const dayKey = t => new Date(t).toDateString(), clockNow = () => S && S.scale === 'fast' ? S.simT : Date.now(), hourNow = () => { const d = new Date(clockNow()); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }, isNight = (h = hourNow()) => h >= bedtime() || h < 5.8;
+/* people here are mostly free between six and midnight, so the dog keeps its owner's hours: play after dark, then an hour and a half of calm, then real sleep */
+const bedtime = () => S && shownAge() < .5 ? 22 : 23, windDown = (h = hourNow()) => h >= bedtime() - 1.5 && h < bedtime(), evening = (h = hourNow()) => smoothstep(h, 18.2, 19) * (1 - smoothstep(h, bedtime() - 1.8, bedtime() - 1.5));
 const shownAge = () => S.scale === 'sandbox' ? S.sandAge : S.age, months = () => shownAge() * 12;
 const teen = () => { const m = months(); return smoothstep(m, 5, 8) * (1 - smoothstep(m, 9, 13)); };       // adolescence: 8-month-olds ignore their owner more often (Asher et al. 2020)
 const blowing = () => { const d = new Date(clockNow()), k = d.getMonth() * 30.4 + d.getDate(); return months() > 9 && ((k > 74 && k < 112) || (k > 258 && k < 296)); }; // the double coat "blows" in spring and autumn
 /* one step of biology. h: simulated hours. Fast-Life halves the hunger clock, so a five-minute day is not all meals */
-function live(h, away) {
+function live(h, away, hour = hourNow()) {
   const n = S.needs, m = months(), slp = S.asleep, fast = S.scale === 'fast', easy = fast && !away ? .5 : 1, dn = (k, v) => n[k] = clamp(n[k] - v * h * easy, 0, 100), meals = m < 6 ? 3 : 2, hold = Math.min(8, m + 1.5), awake = curveAt([[2, 1.6], [4, 3.5], [8, 4.5], [14, 7], [96, 7], [150, 4]], m), old = smoothstep(m, 100, 150);
   dn('food', 100 / (24 / meals * 1.45) * (slp ? .7 : 1)); dn('water', (6 + S.heat * .08) * (slp ? .6 : 1)); dn('bladder', 100 / hold / 1.6 * (slp ? .45 : 1));
-  n.energy = clamp(n.energy + h * (slp ? (fast ? 12 : 30) : -100 / Math.max(fast ? 9 : 0, awake * 1.6)), 0, 100);
-  dn('mind', (slp ? .4 : 1) * lerp(5.2, 3, old) * (.6 + S.traits.energy * .5)); dn('social', (away ? 5 : 2.2) * (slp ? .4 : 1)); dn('coat', blowing() ? 2.2 : .8); S.heat += ((fast ? 12 : 15) - S.heat) * Math.min(1, h * 6);
+  n.energy = clamp(n.energy + h * (slp ? (fast ? 12 : 30) : -100 / Math.max(fast ? 9 : 0, awake * 1.6) * (away ? 1 : 1 - .45 * evening(hour))), 0, 100); // a second wind after dark
+  dn('mind', (slp ? .4 : 1) * lerp(5.2, 3, old) * (.6 + S.traits.energy * .5)); dn('social', (away ? 5 : 2.2) * (slp ? .4 : 1)); dn('coat', blowing() ? 2.2 : .8); if (away) S.heat = warmth(hour) * .8;
 }
 /* catch up on the hours the page was closed. Closed time always runs at real pace, and a neighbour never lets the dog starve */
 function catchUp(ms) {
   let h = ms / HOUR; if (h <= 0) return; const notes = [], total = h; let t = Date.now() - ms, helped = false; const step = Math.max(.25, h / 600);
   if (S.scale !== 'sandbox') S.age = Math.min(15, S.age + ms / YEAR);
-  while (h > 0) { const d = Math.min(step, h), hr = new Date(t).getHours(), night = hr >= 22 || hr < 6; S.asleep = night || (S.asleep ? S.needs.energy < 90 : S.needs.energy < 18); live(d, true); const n = S.needs; if (n.bladder < 12) n.bladder = 96; if (n.food < 14 || n.water < 12) { if (total > 8) helped = true; n.food = Math.max(n.food, total > 8 ? 58 : 14); n.water = Math.max(n.water, total > 8 ? 64 : 12); } if (n.mind < 18) { n.mind = 34; if (notes.length < 3 && chance(.4)) notes.push([t, chance(.7) ? pick(['aNap', 'aNap2']) : pick(['aDig', 'aHowl', 'aStick', 'aHole'])]); } t += d * HOUR; h -= d; }
+  while (h > 0) { const d = Math.min(step, h), hr = new Date(t).getHours(), night = hr >= 22 || hr < 6; S.asleep = night || (S.asleep ? S.needs.energy < 90 : S.needs.energy < 18); live(d, true, hr); const n = S.needs; if (n.bladder < 12) n.bladder = 96; if (n.food < 14 || n.water < 12) { if (total > 8) helped = true; n.food = Math.max(n.food, total > 8 ? 58 : 14); n.water = Math.max(n.water, total > 8 ? 64 : 12); } if (n.mind < 18) { n.mind = 34; if (notes.length < 3 && chance(.4)) notes.push([t, chance(.7) ? pick(['aNap', 'aNap2']) : pick(['aDig', 'aHowl', 'aStick', 'aHole'])]); } t += d * HOUR; h -= d; }
   if (helped) notes.push([t - total * .3 * HOUR, 'aNeighbour']); S.asleep = false; S.needs.energy = Math.max(S.needs.energy, 45); for (const [at, k] of notes.sort((a, b) => a[0] - b[0])) journal(k, {}, 'away', at);
 }
 /* learning a word: rewarded success builds it, and the first tries of a day count most (spaced training beats cramming). What is learned stays */
@@ -679,6 +687,50 @@ function gainBond(x) { S.bond = clamp(S.bond + x * (1 - S.bond / 125), 0, 100); 
 const fill = (k, v) => { S.needs[k] = clamp(S.needs[k] + v, 0, 100); };
 /* adopt the puppy from the first VirtuPet version, read-only: its own save is never touched */
 function oldPuppy() { const o = store.get(SIM.oldSave); if (!o || !o.name || !o.ageBase) return null; const days = o.ageBase + (Date.now() - o.ageAt) / DAY * (o.pace || 1), t = o.tr || {}; return { name: String(o.name).slice(0, 14), sex: o.sex === 'betina' ? 'f' : 'm', age: clamp(days / 365.25, SIM.startAge, 15), bond: clamp(+o.dekat || 8, 0, 100), eyes: o.eyeR !== o.eyeL ? 'Blue and brown' : /cok|brown/i.test(String(o.eyeR)) ? 'Brown' : 'Ice blue', traits: { vocal: t.vokal ?? .8, energy: t.energi ?? .8, stubborn: t.keras ?? .7, friendly: t.ramah ?? .8, prey: t.buru ?? .8 } }; }
+
+/* the tropical day, pure numbers. What it looks like is in 55-weather */
+const RAINY = [.70, .68, .60, .48, .32, .22, .16, .14, .20, .38, .58, .68]; // <<< WEATHER: chance of rain on a day, January to December (wet season about November to March)
+const seeded = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+/* at most one shower a day, mostly in the afternoon. The same day always gives the same weather, also after a reload */
+function shower(day, month) { if (seeded(day, 1) > RAINY[month]) return null; const w = seeded(day, 2), x = seeded(day, 3); return { at: w < .72 ? 13 + 4 * x : w < .90 ? 18.2 + 2.6 * x : 4 + 3 * x, len: .7 + 1.7 * seeded(day, 4), storm: seeded(day, 5) < .45 }; }
+function skyAt(t) {
+  const d = new Date(t), h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600, day = Math.floor((t - d.getTimezoneOffset() * 60e3) / DAY), out = { rain: 0, cloud: 0, storm: false };
+  for (const back of [0, 1]) { const s = shower(day - back, d.getMonth()); if (!s) continue; const x = h + back * 24 - s.at; out.cloud = Math.max(out.cloud, smoothstep(x, -.8, 0) * (1 - smoothstep(x, s.len, s.len + .8))); const r = smoothstep(x, 0, .15) * (1 - smoothstep(x, s.len - .25, s.len)); if (r > out.rain) { out.rain = r; out.storm = s.storm; } } return out;
+}
+/* how hot the dog feels standing still, 8..50. Dawn is coolest, two in the afternoon hottest, rain brings relief */
+const warmth = (h, cloud = 0) => Math.max(8, curveAt([[0, 13], [5.5, 9], [8, 20], [10.5, 38], [12.5, 48], [14.5, 50], [16.5, 36], [18.5, 24], [21, 17], [24, 13]], h) - 22 * cloud);
+
+/* =====================================================================
+   11b. WEATHER: a tropical day like Indonesia's. Simulated from the local
+        clock and month, so no location, no permission, no outside service
+   ===================================================================== */
+const sky = { rain: 0, cloud: 0, storm: false, flash: 0, bolt: 0, boom: -1, wasRain: false, force: null }; // force: { rain, cloud, storm } overrides, for tests
+/* the clock said rain: tell the dog, the lights and the ears */
+function weatherTick(dt) {
+  const w = sky.force || (S.scale === 'sandbox' ? skyAt(Date.now()) : skyAt(clockNow())), k = 1 - Math.exp(-dt * 1.2); sky.rain += (w.rain - sky.rain) * k; sky.cloud += (w.cloud - sky.cloud) * k; sky.storm = w.storm; Sound.rain(sky.rain);
+  const wet = sky.rain > .35; if (wet !== sky.wasRain) { sky.wasRain = wet; if (homed && !S.asleep) act(wet ? 'rainStart' : 'rainEnd', wet ? DO.rainStart : DO.rainEnd, 2); }
+  if (wet && sky.storm && (sky.bolt -= dt) < 0) { sky.bolt = rand(18, 45); sky.flash = 1; sky.boom = rand(1.2, 2.6); }
+  if (sky.boom > 0 && (sky.boom -= dt) <= 0) { Sound.thunder(); if (homed) thunderstruck(); }
+}
+/* some dogs mind thunder a lot and some not at all. Fixed for each dog from its birth moment */
+const nervous = () => seeded(S.born % 86413, 9);
+function thunderstruck() { const n = nervous(); if (S.asleep && n < .55) return; if (brain.pr < 3 && brain.id !== 'thunder') act('thunder', DO.thunder, 2, n); }
+
+/* ---- what rain looks like: slanted strokes that fall past the camera's view, and rings on the ground ---- */
+let rainM = null, ringM = null; const RAINU = { uT: WIND, uAmt: { value: 0 }, uC: { value: new THREE.Vector3() }, uL: { value: new THREE.Color() } };
+function makeRain() {
+  const quad = n => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = rng(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n; return g; };
+  const mat = (v, f) => new THREE.ShaderMaterial({ uniforms: RAINU, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec4 aS; uniform float uT,uAmt; uniform vec3 uC; varying vec2 vP; varying float vA;\n' + v, fragmentShader: 'uniform vec3 uL; varying vec2 vP; varying float vA;\n' + f });
+  rainM = new THREE.Mesh(quad(mobile ? 230 : 340), mat(`void main(){ float sp=5.5+aS.w*2.; vec3 c=vec3((aS.x-.5)*8.,0.,(aS.z-.5)*8.)+uC; float y=4.6*fract(aS.y-uT*sp/4.6); vec4 a=viewMatrix*vec4(c.x+(4.6-y)*.10,y,c.z,1.), b=viewMatrix*vec4(c.x+(4.6-y)*.10-.024,y+.24,c.z,1.); vec4 q=mix(a,b,position.y); q.x+=position.x*.0052; vP=vec2(position.x,position.y); vA=step(aS.w,uAmt)*.62*smoothstep(.6,1.4,-q.z); gl_Position=projectionMatrix*q; }`, 'void main(){ gl_FragColor=vec4(uL,vA*(1.-vP.y*.7)); if(gl_FragColor.a<.01) discard; }'));
+  ringM = new THREE.Mesh(quad(mobile ? 46 : 70), mat(`void main(){ float ph=fract(uT*1.5+aS.w), id=floor(uT*1.5+aS.w); vec2 r=fract(aS.xy+vec2(.37,.61)*id)*2.-1.; r*=${(MEADOW + .3).toFixed(2)}*.72; vec3 p=vec3(r.x+position.x*.06*ph,.012,r.y+(position.y*2.-1.)*.06*ph); vP=vec2(position.x,position.y*2.-1.); vA=step(aS.z,uAmt)*(1.-ph)*.8; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`, 'void main(){ float d=length(vP); gl_FragColor=vec4(uL,vA*smoothstep(.62,.74,d)*(1.-smoothstep(.92,1.,d))); if(gl_FragColor.a<.01) discard; }'));
+  for (const m of [rainM, ringM]) { m.frustumCulled = false; m.renderOrder = 8; m.visible = false; scene.add(m); }
+}
+const GRASS = C('#8fd07a').clone(), WET = C('#74b873').clone();
+function paintSky(dt) {
+  if (!rainM) return; const on = sky.rain > .02; rainM.visible = ringM.visible = on; RAINU.uAmt.value = sky.rain; RAINU.uC.value.set(ctl.target.x, 0, ctl.target.z); RAINU.uL.value.set('#8fa6d8').lerp(C('#eef7ff'), SKY.uDay.value * .8 + .2);
+  SKY.uCloud.value = sky.cloud; sky.flash = Math.max(0, sky.flash - dt * 1.6); SKY.uFlash.value = sky.flash * .5; // one soft flash, never a strobe
+  prop.ground.material.color.copy(GRASS).lerp(WET, Math.min(1, sky.rain * 1.4));
+}
 
 /* =====================================================================
    12. JOURNAL: what the dog is up to, in words. [English, Indonesian]
@@ -744,6 +796,15 @@ const LINES = {
   stage2: ['{n} is fully grown. The coat is thick, the eyes are calm.', '{n} sudah dewasa penuh. Mantelnya tebal, matanya tenang.'],
   stage3: ['{n} is a senior now. More naps, and more leaning on you.', '{n} sudah senior. Lebih banyak tidur, lebih sering bersandar padamu.'],
   bday: ['Happy birthday! {n} turned {t}.', 'Selamat ulang tahun! {n} berumur {t}.'],
+  rain: ['Rain. {n} looked up, and a drop landed on {his} nose.', 'Hujan turun. {n} mendongak, dan setetes air jatuh di hidungnya.'],
+  rainplay: ['{n} is snapping at raindrops. A husky coat keeps the skin dry anyway.', '{n} menangkap tetes hujan dengan mulut. Mantel Husky memang menjaga kulitnya tetap kering.'],
+  shelter: ['{n} is waiting out the rain under the pine, watching it fall.', '{n} berteduh di bawah pohon pinus sambil menonton hujan.'],
+  afterrain: ['The rain has stopped. {n} shook off and is reading the smell of wet earth.', 'Hujan reda. {n} mengibaskan badan, lalu mengendus bau tanah basah.'],
+  thunder: ['Thunder. {n} tilted {his} head, as if someone had called.', 'Ada petir. {n} memiringkan kepala, seolah ada yang memanggil.'],
+  scared: ['Thunder startled {n}, who came to lie close to you. A calm hand helps.', '{n} kaget mendengar petir dan merapat kepadamu. Usapan pelan akan menenangkannya.'],
+  soothed: ['{n} let out a long breath. With you here, the thunder is only noise.', '{n} menghela napas panjang. Selama ada kamu, petir cuma suara.'],
+  evening: ['The air has cooled, and {n} is wide awake. Time for an evening game?', 'Udara sudah sejuk dan {n} segar lagi. Main sebentar malam ini?'],
+  calm: ['{n} lay down next to you with a sigh. The day has been long enough.', '{n} merebah di dekatmu sambil menghela napas. Hari ini sudah cukup panjang.'],
   aDig: ['While you were away, {n} improved the meadow with a new hole.', 'Selama kamu pergi, {n} menghias padang dengan lubang baru.'],
   aHole: ['While you were away, {n} chased the same butterfly four times.', 'Selama kamu pergi, {n} mengejar kupu-kupu yang sama empat kali.'],
   aHowl: ['While you were away, {n} howled at a passing cloud.', 'Selama kamu pergi, {n} melolong pada awan yang lewat.'],
@@ -754,7 +815,7 @@ const LINES = {
 const said = {};
 function phrase(e) { const f = S.sex === 'f', v = { n: S.name, he: f ? 'she' : 'he', He: f ? 'She' : 'He', his: f ? 'her' : 'his', him: f ? 'her' : 'him', ...(e.v || {}) }; if (v.h != null) v.t = span(v.h); if (v.y != null) v.t = v.y + L(v.y === 1 ? ' year old' : ' years old', ' tahun'); return LINES[e.k] ? LINES[e.k][LANG === 'id' ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '') : ''; }
 const span = h => h < 1 ? L(Math.round(h * 60) + ' minutes', Math.round(h * 60) + ' menit') : h < 36 ? L(Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours'), Math.round(h) + ' jam') : L(Math.round(h / 24) + ' days', Math.round(h / 24) + ' hari');
-function journal(k, v = {}, kind = '', at, cool = 0) { const now = performance.now() / 1000; if (cool && said[k] && T0 - said[k] < cool) return; said[k] = T0; const e = { t: at || clockNow(), a: +shownAge().toFixed(2), k, v, c: kind }; S.log.unshift(e); if (S.log.length > 90) { let i = S.log.length - 1; while (i > 45 && KEEP.test(S.log[i].k)) i--; S.log.splice(i, 1); } if (kind !== 'away') askPhoto(e); if (kind !== 'away') bubble(e); }
+function journal(k, v = {}, kind = '', at, cool = 0) { const now = performance.now() / 1000; if (cool && said[k] && T0 - said[k] < cool) return; said[k] = T0; const e = { t: at || clockNow(), a: +shownAge().toFixed(4), k, v, c: kind }; S.log.unshift(e); if (S.log.length > 90) { let i = S.log.length - 1; while (i > 45 && KEEP.test(S.log[i].k)) i--; S.log.splice(i, 1); } if (kind !== 'away') askPhoto(e); if (kind !== 'away') bubble(e); }
 let T0 = 1; // seconds this visit
 
 /* =====================================================================
@@ -769,7 +830,7 @@ function act(id, fn, pr = 1, ...a) { if (brain.gen && pr < brain.pr) return fals
 function think(dt) {
   steered = false; if (brain.gen) { const r = brain.gen.next(dt); if (r.done) { reset(); brain.gen = null; brain.id = ''; brain.pr = 0; brain.next = rand(.8, 3.2) * lerp(1.5, .8, S.traits.energy); } } else if ((brain.next -= dt) < 0) choose();
   if (!steered) { body.v *= Math.exp(-dt * 7); if (body.v < .02) body.v = 0; body.turn *= Math.exp(-dt * 9); if (Math.abs(body.turn) < .02) body.turn = 0; advance(dt); }
-  if (body.v > 1.5 * P.size) S.heat = Math.min(100, S.heat + dt * 5.5); else S.heat = Math.max(8, S.heat - dt * .55); if (brain.fetchT < T0 - 90) brain.fetches = 0;
+  if (body.v > 1.5 * P.size) S.heat = Math.min(100, S.heat + dt * 5.5); else { const w = warmth(hourNow(), sky.cloud), f = S.scale === 'fast' ? 5 : 1; S.heat += clamp(w - S.heat, -dt * .55 * f, dt * .10 * f); } if (brain.fetchT < T0 - 90) brain.fetches = 0;
 }
 function advance(dt) { body.yaw += body.turn * dt; body.x += Math.sin(body.yaw) * body.v * dt; body.z += Math.cos(body.yaw) * body.v * dt; const r = Math.hypot(body.x, body.z), m = MEADOW - .1 - P.size * .35; if (r > m) { body.x *= m / r; body.z *= m / r; } }
 const pace = k => ({ walk: .52, trot: 1.15, run: 2.55 })[k] * Math.pow(P.size, .75) * lerp(1, .62, smoothstep(shownAge(), 8.5, 14));
@@ -807,6 +868,18 @@ const DO = {
   *toilet() { const m = months(), late = S.needs.bladder < 6 && m < 6; if (!late) { const a = Math.atan2(body.x, body.z) + rand(-.6, .6); yield* go(Math.sin(a) * MEADOW, Math.cos(a) * MEADOW, 'trot', .3, 5); body.pose = 'sniff'; Sound.sniff(); yield* wait(.7); yield* spin(1.2, 3.6, .3); } body.pose = 'squat'; body.gaze = null; body.gz = [.12, 0]; let t = 2.6; while (t > 0) { const dt = yield; t -= dt; S.needs.bladder = clamp(S.needs.bladder + dt * 42, 0, 100); } S.needs.bladder = 100; journal(late ? 'accident' : 'pee', {}, '', 0, 60); body.pose = 'stand'; body.shake = .5; yield* wait(.6); if (!late && chance(.5)) yield* leap(.9, .7); },
   *gift() { const w = pick(['stick', 'stick', 'leaf']), [x, z] = randomSpot(1.9); prop[w].position.set(x, .02, z); prop[w].visible = true; prop[w].scale.setScalar(lerp(.6, 1.05, P.size)); brain.end = () => drop(w); yield* go(x, z, 'trot', .62 * P.size); body.pose = 'sniff'; yield* wait(.8); HOLD[w] = 1; body.pose = 'stand'; const c = toCam(); yield* go(...spot(1.0), 'trot', .2, 6); yield* facePlayer(); yield* wait(.3); body.pose = 'sniff'; yield* wait(.6); drop(w); body.pose = 'sit'; brain.face = 'smile'; camGaze(); yield* say('woo1'); journal(w, {}, '', 0, 60); fill('social', 4); gainBond(.4); yield* wait(3.2); },
   *lens() { view.follow = .25; yield* go(...spot(1.25 * adultish() + .55), 'trot', .15, 4); yield* facePlayer(); view.dolly = .40; view.head = 1; body.pose = 'lens'; brain.face = 'curious'; yield* wait(1.2); for (let i = 0; i < 3; i++) { Sound.sniff(); body.chew = .025; yield* wait(.12); body.chew = 0; yield* wait(.36); } journal('lens', {}, '', 0, 120); if (chance(.6)) { brain.face = 'happy'; yield* wait(.9); } fill('social', 4); yield* wait(.6); },
+  /* rain. Husky coats shed water, so it is mood and energy that decide: play in it, or watch from under the pine */
+  *rainStart() { brain.face = 'curious'; body.pose = 'stand'; body.gaze = null; A.lookTo = [0, -.5, 0]; A.lookT = 2.6; yield* wait(1.4); flick(null, 10); journal('rain', {}, '', 0, 300); yield* wait(1.4); if (S.traits.energy * S.needs.energy / 100 > .5) yield* DO.rainplay(); else yield* DO.shelter(); },
+  *rainplay() { brain.face = 'smile'; yield* pose('bow', .6, 9); yield* leap(.6, 1.5); for (let i = 0; i < 3; i++) { yield* go(...randomSpot(1.8), 'run', .3, 3); body.pose = 'stand'; body.gaze = null; A.lookTo = [0, -.45, 0]; A.lookT = 1.4; yield* wait(.4); yield* leap(.1, 1.2); body.chew = .1; Sound.munch(); yield* wait(.15); body.chew = 0; } journal('rainplay', {}, '', 0, 200); fill('mind', 14); fill('energy', -5); S.needs.coat = Math.max(0, S.needs.coat - 3); if (chance(.5)) yield* spin(1.5, 6.5); body.pose = 'stand'; brain.face = 'pant'; yield* wait(1.5); },
+  *shelter() { const s = [TREE.x + .62, TREE.z + .66]; yield* go(...s, 'trot', .2, 7); body.shake = 1; Sound.shake(); yield* wait(1.2); yield* facePlayer(); body.pose = chance(.5) ? 'sit' : 'lie'; brain.face = 'neutral'; journal('shelter', {}, '', 0, 240); let t = rand(10, 18); while (t > 0 && sky.rain > .2) t -= yield; },
+  *rainEnd() { body.pose = 'stand'; body.shake = 1.4; Sound.shake(); const c = V(body.x, .5 * P.size, body.z); for (let i = 0; i < 9; i++) puff('drop', jitter(c, .2), { k: .035, vx: rand(-.9, .9), vz: rand(-.9, .9), vy: rand(.4, 1), g: 3.4, life: .7, sway: 0 }); yield* wait(1.5); body.pose = 'sniff'; for (let i = 0; i < 4; i++) { Sound.sniff(); yield* wait(.5); } journal('afterrain', {}, '', 0, 300); fill('mind', 8); },
+  *thunder(n) {
+    brain.face = 'alert'; body.gaze = null; flick(null, 12); if (n < .55) { yield* wait(.8); brain.face = 'curious'; yield* wait(1.2); if (chance(S.traits.vocal * .6)) { body.pose = 'howlUp'; yield* wait(.4); brain.face = 'howl'; yield* say('howl'); body.pose = 'stand'; } journal('thunder', {}, '', 0, 240); return; }
+    body.pose = 'crouch'; body.rate = 11; yield* wait(1); yield* go(...spot(1.0 * adultish() + .45), 'trot', .2, 4); yield* facePlayer(); body.pose = 'lie'; brain.face = 'sass'; body.gz = [.1, 0]; journal('scared', {}, 'need', 0, 120); speak('whine'); view.dolly = .85; const was = pet.last; let t = 14; while (t > 0 && pet.last === was) t -= yield;
+  },
+  /* after dark: first a game, later just company */
+  *evening() { brain.face = 'smile'; yield* go(...spot(1.0 * adultish() + .5), 'run', .2, 4); yield* facePlayer(); yield* pose('bow', .7, 9); yield* say('woo'); journal('evening', {}, '', 0, 1500); yield* leap(.2, 1.1); yield* pose('bow', .7, 10); if (chance(.5)) yield* spin(1, 6.5); fill('social', 4); body.pose = 'stand'; yield* wait(1.5); },
+  *company() { yield* go(...spot(.9 * adultish() + .45), 'walk', .2, 6); yield* spin(1.1, 2.6, .3); yield* facePlayer(); body.pose = chance(.6) ? 'rest' : 'lie'; body.rate = 2.4; view.dolly = .86; brain.face = 'neutral'; yield* wait(2.5); speak('huff'); journal('calm', {}, '', 0, 900); brain.face = 'sleepy'; let t = rand(18, 32), s = 6; while (t > 0) { const dt = yield; t -= dt; fill('social', dt * .25); if ((s -= dt) < 0) { s = rand(6, 11); brain.face = brain.face === 'sleepy' ? 'neutral' : 'sleepy'; flick(); } } gainBond(.3); },
   *sleep() {
     if (S.needs.energy > 60 && !isNight()) return; body.pose = 'stand'; brain.face = 'sleepy'; if (chance(.6)) { yield* digging(1.2); prop.hole.visible = false; } yield* spin(1.6, 2.6, .35); const how = P.size < .55 && chance(.5) ? 'rest' : pick(['curl', 'curl', 'rest', ...(S.heat > 30 ? ['flop', 'flop'] : ['flop'])]); body.side = chance(.5) ? 1 : -1; { const c = toCam(), a = Math.atan2(c.x, c.z) - body.side * 1.2; yield* face(body.x + Math.sin(a), body.z + Math.cos(a), .2); } body.pose = how; body.rate = 2.4; yield* wait(1.6); S.asleep = true; brain.face = 'asleep'; body.gaze = null; A.lookTo = [0, 0, 0]; journal(how === 'curl' ? 'curl' : 'sleep', {}, '', 0, 60); let z = 1.5, d = rand(9, 20); const nose = V();
     while (S.asleep) { const dt = yield; A.lookT = 9; if ((z -= dt) < 0) { z = 2.4; Sound.snore(); joint.head.getWorldPosition(nose); nose.y += .16 * P.size; puff('zzz', nose, { k: .11 * lerp(.7, 1.1, P.size), life: 2.3, vy: .16, vx: .05, grow: .6, sway: .04 }); } if ((d -= dt) < 0) { if (body.dream) { body.dream = 0; d = rand(14, 40); } else { body.dream = .01; d = rand(4, 7); flick(); if (chance(.4)) speak('whine'); journal('dream', {}, '', 0, 300); } } if (body.dream) { body.dream += dt; if (chance(dt * 2)) flick(null, 5); } if (S.needs.energy > 96 && !isNight()) S.asleep = false; if (S.needs.bladder < 8 || S.needs.food < 6) S.asleep = false; }
@@ -816,11 +889,14 @@ const DO = {
 function* stretch() { brain.face = 'sleepy'; body.pose = 'bow'; body.rate = 2.6; yield* wait(1.7); body.pose = 'stand'; body.rate = 4; brain.face = 'neutral'; body.shake = .9; Sound.shake(); journal('wake', {}, '', 0, 200); yield* wait(1.1); }
 /* the weights. Everything here is relative */
 function weights_() {
-  const n = S.needs, t = S.traits, m = months(), h = hourNow(), night = isNight(h), young = 1 - smoothstep(m, 8, 30), old = smoothstep(m, 96, 150), up = T0 < brain.wakeUntil, pep = n.energy / 100, dawn = Math.max(0, 1 - Math.abs(h - 7) / 2, 1 - Math.abs(h - 18.5) / 2.5); // Huskies peak at dawn and dusk
+  const n = S.needs, t = S.traits, m = months(), h = hourNow(), night = isNight(h), young = 1 - smoothstep(m, 8, 30), old = smoothstep(m, 96, 150), up = T0 < brain.wakeUntil, pep = n.energy / 100, eve = evening(h), calm = windDown(h), wet = sky.rain > .35, dawn = Math.max(0, 1 - Math.abs(h - 7) / 2, 1 - Math.abs(h - 18.5) / 2.5, .9 * eve); // Huskies peak at dawn and dusk
   const w = {
     sleep: up ? 0 : (night ? 6 : 0) + (n.energy < 22 ? 9 : n.energy < 35 ? 1.5 : 0) + old * .4, idle: 1.8, wander: 1.5 * pep, sniff: 1.0 + (100 - n.mind) / 90, shakeoff: .22, askPlay: n.mind < 60 ? 1.6 * pep : .35 * pep, talk: t.vocal * (.55 + (60 - n.social) / 60 * .8), howl: t.vocal * (night ? .55 : .2) * (m > 60 ? 1.4 : 1),
     zoomies: pep > .4 && S.heat < 45 ? t.energy * (.25 + dawn * .7 + (n.mind < 45 ? .9 : 0) + young * .4) * (1 - old * .9) * pep : 0, tailchase: m < 7 ? .22 * pep : 0, stalk: night ? 0 : t.prey * .75 * pep * (1 - old * .6), rustle: t.prey * .5 * pep, digpit: .30 + (S.heat > 40 ? .5 : 0), gift: .25 + S.bond / 160, lens: .30 + S.bond / 220,
     cool: S.heat > 55 ? 4 : S.heat > 35 ? 1 : .08, toilet: n.bladder < 12 ? 30 : n.bladder < 28 ? 4 : 0 };
+  if (eve > .5) { w.evening = 1.5 * eve * pep; w.askPlay += .8 * pep; w.sleep *= .4; }
+  if (calm) { w.company = 7; w.zoomies = 0; w.stalk = 0; w.askPlay *= .15; w.digpit *= .3; w.rustle *= .3; w.wander *= .4; }
+  if (wet) { w.rainplay = calm ? 0 : 2.4 * t.energy * pep; w.shelter = 3 * (1.1 - t.energy * pep); w.stalk = 0; w.cool = 0; w.digpit *= .5; w.sniff *= .4; }
   if (n.food < 28) w.hungry = 4 + (28 - n.food) / 6; if (n.water < 26) w.thirsty = 4 + (26 - n.water) / 6; for (const k of brain.recent || []) if (w[k] && k !== 'idle' && k !== 'sleep' && k !== 'toilet') w[k] *= .22; return w;
 }
 function choose() { const w = weights_(); let s = 0; for (const k in w) s += Math.max(0, w[k]); let r = Math.random() * s, id = 'idle'; for (const k in w) { r -= Math.max(0, w[k]); if (r <= 0) { id = k; break; } } brain.recent = [id, ...(brain.recent || [])].slice(0, 4); if (id === 'hungry' || id === 'thirsty') act(id, DO.beg, 1, id); else act(id, DO[id], id === 'toilet' ? 2 : 1); }
@@ -896,12 +972,13 @@ function makePetting() {
 }
 function stroke(h, d) {
   const on = tool === 'brush'; pet.last = T0; pinned = false; if (S.asleep) { fill('social', d * .004); if ((pet.sl = (pet.sl || 0) + d) > 900) { pet.sl = 0; S.asleep = false; } else return; }
+  if (brain.id === 'thunder' && nervous() >= .55) pet.soothe = true;
   if (!on && brain.pr < 3) { brain.petPose = ['sit', 'lie', 'stand'].includes(body.pose) ? body.pose : 'stand'; act('petted', petted, 3); } else if (on && brain.id !== 'brushed') act('brushed', brushed, 3);
   const z = pet.zone, l = joint.head.getWorldPosition(V()).sub(h.point).divideScalar(P.size), c = Math.cos(body.yaw), s = Math.sin(body.yaw), lx = l.x * c - l.z * s; pet.to = z === 'chin' ? [0, -.30, clamp(lx, -.2, .2)] : z === 'ear' ? [clamp(-lx * 1.2, -.3, .3), .06, clamp(lx * 2.2, -.34, .34)] : z === 'back' ? [clamp(-lx * .6, -.3, .3), -.04, 0] : [clamp(-lx * 1.5, -.34, .34), -.10, clamp(lx * 1.1, -.24, .24)];
   if (!on && z === 'head' && S.bond < 22 && T0 > (pet.shyT || 0) + 6 && chance(d * .004)) { pet.shyT = T0; A.lookTo = [lx > 0 ? -.8 : .8, .05, 0]; A.lookT = 1.4; Sound.lap(); body.chew = .05; setTimeout(() => body.chew = 0, 160); journal('shy', {}, '', 0, 40); } // lip lick and look away: a polite "not so fast"
   fill('social', d * (on ? .012 : .010)); gainBond(d * .0011);
   if (on) { const b = prop.brush; b.visible = true; b.position.copy(h.point).addScaledVector(ray.ray.direction, -.06); b.lookAt(h.point.clone().add(h.face.normal.clone().transformDirection(h.object.matrixWorld))); b.rotateX(1.57); b.scale.setScalar(lerp(.7, 1.05, P.size)); fill('coat', d * .035); if (pet.moved - pet.spawn > 20) { pet.spawn = pet.moved; Sound.brush(); for (let i = 0; i < (blowing() ? 3 : 1); i++) puff('fluff', jitter(h.point, .07), { k: rand(.05, .10) * lerp(.6, 1.2, P.size), life: rand(2, 3.4), vx: rand(.05, .3), vz: rand(-.15, .15), vy: rand(.05, .25), g: .05, sway: .06, spin: rand(-2, 2) }); } journal(blowing() ? 'blow' : 'brush', {}, '', 0, 60); }
-  else if (pet.moved - pet.spawn > 26) { pet.spawn = pet.moved; spawnSpark(h.point); if (pet.moved > 160) journal(RUB[z][1], {}, 'good', 0, 45); }
+  else if (pet.moved - pet.spawn > 26) { pet.spawn = pet.moved; spawnSpark(h.point); if (pet.moved > 160 && pet.soothe) { pet.soothe = false; gainBond(1.2); fill('social', 6); journal('soothed', {}, 'good', 0, 30); } else if (pet.moved > 160) journal(RUB[z][1], {}, 'good', 0, 45); }
 }
 function notice() { if (brain.pr < 2) act('notice', function* () { camGaze(); brain.face = 'curious'; yield* wait(CONFIG.expression.curiousHold); }, 1); }
 function poke() { if (S.asleep) { S.asleep = false; return; } pinned = false; notice(); if (chance(.3)) speak('woo1'); }
@@ -913,8 +990,8 @@ function chooseFace(dt) { const rub = T0 - pet.last < CONFIG.expression.petRelea
         file under their own key, so the save written every few seconds stays small
    ===================================================================== */
 const PHOTO = { // <<< PHOTOS: which moments are worth a picture, and seconds to wait after the line is written
-  key: 'koda-husky-photos', max: 24, w: 560, h: 303, rest: 60, // rest: seconds between two ordinary photos
-  delay: { home: .3, moved: .8, hello: 1.2, hellolong: 1.2, ate: 0, fetch: .6, stick: .7, leaf: .7, snow: 2.5, curl: 2, sleep: 3, howl: .6, tail: .8, zoom: 1.2, bow: .4, dig: .6, lens: 1.4, tugwin: .4, stage1: 1, stage2: 1, stage3: 1, bday: 1 },
+  key: 'koda-husky-photos', max: 24, w: 720, h: 390, rest: 60, // rest: seconds between two ordinary photos
+  delay: { home: .3, moved: .8, hello: 1.2, hellolong: 1.2, ate: 0, fetch: .6, stick: .7, leaf: .7, snow: 2.5, curl: 2, sleep: 3, howl: .6, tail: .8, zoom: 1.2, bow: .4, dig: .6, lens: 1.4, tugwin: .4, rainplay: .1, shelter: 2, calm: 2, evening: .3, stage1: 1, stage2: 1, stage3: 1, bday: 1 },
 };
 const KEEP = /^(home|moved|stage\d|bday|learned)$/; // milestones: never pushed out by everyday lines
 let album = store.get(PHOTO.key) || {}, shot = null, held = null, lastShot = -999; const shotC = document.createElement('canvas');
@@ -940,6 +1017,29 @@ function tidyAlbum(max) { const all = S.log.filter(e => e.p && album[e.p]), best
 function clearAlbum() { album = {}; shot = held = null; store.del(PHOTO.key); }
 
 /* =====================================================================
+   14c. MOMENT CARD: a journal photo and its line as one picture, ready for a family chat
+   ===================================================================== */
+const CARD = { w: 1080, link: 'https://calianalynx.github.io/VirtuPet/' }; let card = null; // { e, file, url, text }
+const loadPic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const wrapText = (g, text, w) => { const out = ['']; for (const word of text.split(' ')) { const t = out[out.length - 1] ? out[out.length - 1] + ' ' + word : word; if (g.measureText(t).width > w && out[out.length - 1]) out.push(word); else out[out.length - 1] = t; } return out; };
+async function drawCard(e) {
+  const pic = await loadPic(album[e.p]), W = CARD.w, pad = 54, F = getComputedStyle(document.body).fontFamily, c = document.createElement('canvas'), g = c.getContext('2d'), pw = W - pad * 2, ph = Math.round(pw * pic.height / pic.width), line = 62, font = s => `${s} ${F}`;
+  g.font = font('700 46px'); const rows = wrapText(g, phrase(e), pw - 16), H = pad + ph + 54 + rows.length * line + 40 + 92 + 36; c.width = W; c.height = H;
+  const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = '#f8fafc'; g.fillRect(0, 0, W, H); g.save(); round(pad, pad, pw, ph, 34); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(pic, pad, pad, pw, ph); g.restore(); round(pad, pad, pw, ph, 34); g.lineWidth = 7; g.strokeStyle = '#1e293b'; g.stroke();
+  g.fillStyle = '#1e293b'; g.font = font('700 46px'); g.textBaseline = 'alphabetic'; let y = pad + ph + 54 + 36; for (const r of rows) { g.fillText(r, pad + 8, y); y += line; }
+  y += 26; g.fillStyle = '#fde68a'; const who = `${S.name}, ${ageLong(e.a + .004)}`; g.font = font('800 36px'); const ww = Math.min(pw - 260, g.measureText(who).width + 56); round(pad + 3, y - 30, ww, 72, 36); g.fill(); g.lineWidth = 5; g.stroke(); g.fillStyle = '#1e293b'; g.fillText(who, pad + 31, y + 19, ww - 56); g.textAlign = 'right'; g.fillStyle = '#475569'; g.font = font('700 32px'); g.fillText('VirtuPet', W - pad - 8, y + 18);
+  const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92)); return new File([blob], `virtupet-${S.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'husky'}.jpg`, { type: 'image/jpeg' });
+}
+/* the picture is made first and shared on a second tap: iPhones only open the share sheet straight from a tap */
+async function openCard(e) { try { const file = await drawCard(e); if (card) URL.revokeObjectURL(card.url); card = { e, file, url: URL.createObjectURL(file) }; openSheet('card'); } catch (err) { const n = $('sheet').querySelector('header h2'); if (n) n.textContent = L('That photo could not be opened', 'Foto itu tidak bisa dibuka'); } }
+function saveCard() { const a = el('a', { href: card.url, download: card.file.name }); document.body.append(a); a.click(); a.remove(); }
+function cardSheet() {
+  const data = { files: [card.file], text: L(`${S.name}, my Husky in VirtuPet: ${CARD.link}`, `${S.name}, Husky-ku di VirtuPet: ${CARD.link}`) }, can = !!(navigator.canShare && navigator.canShare({ files: [card.file] })), msg = el('p', { role: 'status' }, can ? '' : L('This browser cannot share pictures directly. Save it, then send it from your gallery.', 'Browser ini belum bisa membagikan gambar langsung. Simpan dulu, lalu kirim dari galeri.'));
+  return [head(L('A moment to share', 'Momen untuk dibagikan')), el('img', { src: card.url, alt: phrase(card.e) }), ...(can ? [el('button', { class: 'go', id: 'sendcard', on: async () => { try { await navigator.share(data); } catch (e) { if (e.name !== 'AbortError') msg.textContent = L('Sharing did not work. Save the picture and send it from your gallery.', 'Belum berhasil dibagikan. Simpan gambarnya, lalu kirim dari galeri.'); } } }, L('Send to WhatsApp or another app', 'Kirim ke WhatsApp atau app lain'))] : []), el('button', { class: 'wide', id: 'savecard', on: saveCard }, L('Save picture', 'Simpan gambar')), msg, el('button', { class: 'wide', on: () => openJournal('story') }, L('Back to the journal', 'Kembali ke jurnal'))];
+}
+
+/* =====================================================================
    15. HUD: icons, meters, action bar, journal, settings drawer
    ===================================================================== */
 const $ = i => document.getElementById(i), el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a[k]) : k === 'html' ? e.innerHTML = a[k] : k in e && typeof a[k] !== 'string' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...kids.filter(k => k != null)); return e; };
@@ -952,6 +1052,7 @@ const ICON = {
   book: '<path fill="#f4a2b8" d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path fill="#fff" d="M5 18a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z"/><path d="M9 8.500h6"/>', gear: '<path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.800" fill="#fde68a"/><circle cx="10" cy="17" r="2.800" fill="#7dd3fc"/>',
   energy: '<path fill="#fde68a" d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/>', social: '<path fill="#f472b6" d="M12 20C5 15 3 11 4.500 7.500 6 4.500 10.500 4.500 12 8c1.500-3.500 6-3.500 7.500-.5C21 11 19 15 12 20z"/>', bladder: '<path fill="#6cbb88" d="M12 3 5.500 12H9l-4 5.500h14L15 12h3.500z"/><path d="M12 17.500V21"/>', coat: '<rect x="3" y="8" width="12" height="6" rx="2.500" fill="#f4a2b8"/><path d="M15 11h6M5 14v4M8 14v4M11 14v4"/>',
   chev: '<path d="m9 6 6 6-6 6"/>', back: '<path d="m15 6-6 6 6 6"/>', moon: '<path fill="#c7dcff" d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>', stick: '<path d="M5 19 19 5M11 13l-1-5M14 10l4 2" stroke-width="2.600"/>', home: '<path fill="#fde68a" d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>', spin: '<path d="M18 8a7 7 0 1 0 1.500 6"/><path d="M18.500 3.500V8.500H13.500"/>', star: '<path fill="#fde68a" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>',
+  share: '<path d="M12 15V4M8 7.500 12 3.500l4 4"/><path fill="#fde68a" d="M6 11H5v9h14v-9h-1"/>', sun: '<circle cx="12" cy="12" r="4.500" fill="#fde68a"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M18.700 5.300l-1.500 1.500M6.800 17.200l-1.500 1.500"/>', cloudy: '<path fill="#e2e8f0" d="M7 18a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.600 1A3.500 3.500 0 0 1 17 18z"/>', rainy: '<path fill="#cbd5e1" d="M7 14.500a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.600 1 3.500 3.500 0 0 1-.100 7z"/><path d="m8.500 17.500-1 3M12.500 17.500l-1 3M16.500 17.500l-1 3"/>',
   clock: '<circle cx="12" cy="12" r="8.500" fill="#fff"/><path d="M12 7.500V12l3 2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
 }; ICON.mind = ICON.play;
 const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -998,14 +1099,14 @@ function paintHud() {
   const a = shownAge(), s = STAGES[stageAt(a)], n = S.needs, full = L(s[1], s[2]) + ', ' + ageLong(a); $('nm').textContent = S.name; $('age').textContent = full;
   for (const k in rings) { const [c, b, t] = rings[k], v = Math.round(n[k]); c.style.strokeDashoffset = 100 - n[k]; c.style.stroke = v < 20 ? '#e11d48' : v < 40 ? '#f59e0b' : '#0ea5e9'; b.classList.toggle('low', v < 40); b.setAttribute('aria-label', `${t}, ${L(...(NEEDS[k] || COATNAME))} ${v}%`); }
   $('who').setAttribute('aria-label', `${S.name}, ${full}. ` + L('Open condition', 'Buka kondisi'));
-  $('clock').innerHTML = icon('clock') + `<span>${hhmm(clockNow())}${S.scale === 'real' ? ' · 1x' : '<br>' + L(SCALES[S.scale][0], SCALES[S.scale][1])}</span>`; for (const b of $('scalepop').children) b.setAttribute('aria-pressed', b.dataset.k === S.scale);
+  const now = sky.rain > .3 ? ['rainy', 'Rain', 'Hujan'] : isNight() || evening() > .5 || windDown() ? ['moon', 'Night', 'Malam'] : sky.cloud > .4 ? ['cloudy', 'Cloudy', 'Mendung'] : ['sun', 'Clear', 'Cerah']; $('clock').setAttribute('aria-label', `${hhmm(clockNow())}, ${L(now[1], now[2])}. ` + L('Change the pace of time', 'Ubah kecepatan waktu')); $('clock').innerHTML = icon(now[0]) + `<span>${hhmm(clockNow())}${S.scale === 'real' ? ' · 1x' : '<br>' + L(SCALES[S.scale][0], SCALES[S.scale][1])}</span>`; for (const b of $('scalepop').children) b.setAttribute('aria-pressed', b.dataset.k === S.scale);
 }
 function scalePop(v) { $('scalepop').hidden = !v; $('clock').setAttribute('aria-expanded', v); }
 function setScale(k) { if (k === S.scale) { if (k === 'sandbox') openSheet('settings'); return; } sim = false; if (k === 'sandbox') S.sandAge = S.age; if (k === 'fast') S.simT = Date.now(); S.scale = k; stageWas = stageAt(shownAge()); save(); paintHud(); if (k === 'sandbox') openSheet('settings'); else if (sheet === 'settings') openSheet('settings'); }
 
 /* ---- sheets ---- */
 let sheet = null, sim = false;
-function openSheet(k) { const s = $('sheet'), same = sheet === k && !s.hidden, y = s.scrollTop; sheet = k; s.hidden = !k; s.className = 'sheet card ' + (k || ''); $('steps').hidden = k !== 'adopt'; document.body.classList.toggle('open', !!k); if (!k) { s.replaceChildren(); return; } openSub(null); scalePop(false); s.replaceChildren(...SHEETS[k]()); s.scrollTop = same ? y : 0; s.style.animation = same ? 'none' : ''; }
+function openSheet(k) { const s = $('sheet'), same = sheet === k && !s.hidden, y = s.scrollTop; sheet = k; s.hidden = !k; s.className = 'sheet card ' + (k === 'card' ? 'cardv' : k || ''); $('steps').hidden = k !== 'adopt'; document.body.classList.toggle('open', !!k); if (!k) { s.replaceChildren(); return; } openSub(null); scalePop(false); s.replaceChildren(...SHEETS[k]()); s.scrollTop = same ? y : 0; s.style.animation = same ? 'none' : ''; }
 const head = t => el('header', {}, el('h2', {}, t), el('button', { class: 'x', html: icon('x'), 'aria-label': L('Close', 'Tutup'), on: () => openSheet(null) }));
 const seg = (opts, cur, f) => el('div', { class: 'seg' }, ...opts.map(([k, t]) => el('button', { 'aria-pressed': String(k === cur), 'data-k': k, on: () => f(k) }, t)));
 const EYE_ID = { 'Ice blue': 'Biru es', 'Brown': 'Cokelat', 'Blue and brown': 'Biru dan cokelat', 'Amber': 'Kuning madu', 'Green': 'Hijau' };
@@ -1019,7 +1120,7 @@ const SCI = [
 ];
 /* the journal's three pages */
 let tab = 'story'; const openJournal = t => { tab = t; openSheet('journal'); };
-const PIC = { home: ['home', 'moved'], howl: ['woo', 'talk', 'howl', 'aHowl', 'come', 'ignore', 'sass'], food: ['ate', 'full', 'hungry'], water: ['drank', 'nodrink', 'thirsty'], spin: ['tail', 'zoom', 'shake'], stick: ['stick', 'leaf', 'aStick'], moon: ['sleep', 'curl', 'dream', 'wake', 'aNap', 'aNap2'], play: ['fetch', 'bored', 'keep', 'bow'], rope: ['tug', 'tugwin', 'tuglose'], brush: ['brush', 'blow'], social: ['chin', 'ears', 'belly', 'chest', 'hello', 'hellolong', 'hellosoft'], bladder: ['pee', 'accident'], star: ['learned', 'stage1', 'stage2', 'stage3', 'bday'] }, picOf = {}; for (const i in PIC) for (const k of PIC[i]) picOf[k] = i;
+const PIC = { home: ['home', 'moved'], rainy: ['rain', 'rainplay', 'shelter', 'afterrain', 'thunder', 'scared'], howl: ['evening', 'woo', 'talk', 'howl', 'aHowl', 'come', 'ignore', 'sass'], food: ['ate', 'full', 'hungry'], water: ['drank', 'nodrink', 'thirsty'], spin: ['tail', 'zoom', 'shake'], stick: ['stick', 'leaf', 'aStick'], moon: ['calm', 'sleep', 'curl', 'dream', 'wake', 'aNap', 'aNap2'], play: ['fetch', 'bored', 'keep', 'bow'], rope: ['tug', 'tugwin', 'tuglose'], brush: ['brush', 'blow'], social: ['soothed', 'chin', 'ears', 'belly', 'chest', 'hello', 'hellolong', 'hellosoft'], bladder: ['pee', 'accident'], star: ['learned', 'stage1', 'stage2', 'stage3', 'bday'] }, picOf = {}; for (const i in PIC) for (const k of PIC[i]) picOf[k] = i;
 const WORD = { // one short word for how a need feels, from low to high
   food: ['Very hungry', 'Hungry', 'Fine', 'Full', 'Sangat lapar', 'Lapar', 'Cukup', 'Kenyang'], water: ['Very thirsty', 'Thirsty', 'Fine', 'Fresh', 'Sangat haus', 'Haus', 'Cukup', 'Segar'], energy: ['Worn out', 'Sleepy', 'Fine', 'Lively', 'Kelelahan', 'Mengantuk', 'Cukup', 'Segar'], social: ['Lonely', 'Misses you', 'Feels close', 'Very close', 'Kesepian', 'Rindu', 'Senang ditemani', 'Sangat dekat'],
   mind: ['Very bored', 'Getting bored', 'Content', 'Delighted', 'Sangat bosan', 'Mulai bosan', 'Cukup', 'Senang'], bladder: ['Cannot wait', 'Soon', 'Not yet', 'No need', 'Tidak tahan', 'Sebentar lagi', 'Belum perlu', 'Tidak perlu'], coat: ['Shedding a lot', 'Tangled', 'Tidy', 'Shiny', 'Rontok banyak', 'Kusut', 'Rapi', 'Berkilau'] };
@@ -1033,7 +1134,7 @@ const TABS = {
   story() {
     const out = [], today = clockNow(); let day = '', ul; for (const e of S.log) {
       const d = dayKey(e.t); if (d !== day) { day = d; ul = el('ul', { class: 'log' }); out.push(el('h3', {}, d === dayKey(today) ? L('Today', 'Hari ini') : d === dayKey(today - DAY) ? L('Yesterday', 'Kemarin') : new Date(e.t).toLocaleDateString(LANG === 'id' ? 'id-ID' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })), ul); }
-      const text = phrase(e), box = el('div', {}, el('time', {}, hhmm(e.t)), el('span', {}, text)); if (e.p && album[e.p]) box.append(el('img', { src: album[e.p], alt: L('Photo of ' + S.name, 'Foto ' + S.name), loading: 'lazy' })); ul.append(el('li', {}, el('span', { class: 'dot', html: icon(picOf[e.k] || 'paw') }), box));
+      const text = phrase(e), box = el('div', {}, el('time', {}, hhmm(e.t)), el('span', {}, text)); if (e.p && album[e.p]) box.append(el('img', { src: album[e.p], alt: L('Photo of ' + S.name, 'Foto ' + S.name), loading: 'lazy' }), el('button', { class: 'send', html: icon('share') + `<span>${L('Share', 'Bagikan')}</span>`, on: () => openCard(e) })); ul.append(el('li', {}, el('span', { class: 'dot', html: icon(picOf[e.k] || 'paw') }), box));
     } return out;
   },
   state() {
@@ -1055,6 +1156,7 @@ const TABS = {
 };
 const fresh = { step: 1, sex: 'm', eyes: 'Ice blue', name: 'Koda' }; // the puppy being chosen
 const SHEETS = {
+  card: () => cardSheet(),
   journal() {
     const tabs = [['story', 'Story', 'Cerita'], ['state', 'Condition', 'Kondisi'], ['self', 'Character', 'Watak']];
     return [head(L(S.name + '’s journal', 'Jurnal ' + S.name)), el('nav', { class: 'tabs', 'aria-label': L('Journal sections', 'Bagian jurnal') }, ...tabs.map(([k, a, b]) => el('button', { 'aria-pressed': String(k === tab), 'data-k': k, on: () => { tab = k; openSheet('journal'); $('sheet').scrollTop = 0; } }, L(a, b)))), ...TABS[tab]()];
@@ -1128,8 +1230,8 @@ function tick(dt) {
   chooseFace(dt); animate(dt); carry(); moveBall(dt); voiceRings(); moveFly(dt); moveBits(dt); follow(dt);
   if (body.v > 1.7 * P.size && chance(dt * 9)) puff(onSnow() ? 'snow' : 'dirt', tmp2.set(body.x, .03, body.z), { k: .03, vy: .35, vx: rand(-.3, .3), vz: rand(-.3, .3), g: 2, life: .5, sway: 0 });
   if (brain.face === 'pant' && (sweat -= dt) < 0) { sweat = .75; Sound.pant(); }
-  if ((flyT -= dt) < 0) { const night = isNight(); if (fly.on && (night || (brain.id !== 'stalk' && chance(.5)))) { fly.on = false; flyT = rand(12, 30); } else if (!night && !fly.on) { fly.on = true; fly.p.set(...pick([[-3.6, 1.4, 1], [3.6, 1.3, -.5], [.5, 1.5, -3.6]])); prop.wingM.color.set(pick(['#fbbf24', '#f4a2b8', '#93c5fd', '#ffffff'])); flyT = rand(18, 40); } else flyT = 10; }
-  if ((lightT -= dt) < 0) { lightT = .2; setHour(homed ? hourNow() : 10); } aimSun();
+  if ((flyT -= dt) < 0) { const night = isNight() || sky.cloud > .5; if (fly.on && (night || (brain.id !== 'stalk' && chance(.5)))) { fly.on = false; flyT = rand(12, 30); } else if (!night && !fly.on) { fly.on = true; fly.p.set(...pick([[-3.6, 1.4, 1], [3.6, 1.3, -.5], [.5, 1.5, -3.6]])); prop.wingM.color.set(pick(['#fbbf24', '#f4a2b8', '#93c5fd', '#ffffff'])); flyT = rand(18, 40); } else flyT = 10; }
+  if ((lightT -= dt) < 0) { lightT = .2; if (homed) weatherTick(.2); setHour(homed ? hourNow() : 10); } paintSky(dt); aimSun();
   if (homed) { if ((hudT -= dt) < 0) { hudT = .5; paintHud(); } if ((saveT -= dt) < 0) { saveT = 5; save(); } if (bubbleT > 0 && (bubbleT -= dt) <= 0) lastLine(); photoTick(dt); }
   renderer.render(scene, cam);
 }
@@ -1148,9 +1250,9 @@ async function start() {
   fit = frame(); addEventListener('resize', () => { const f = frame(); cam.position.sub(ctl.target).multiplyScalar(f / fit).add(ctl.target); fit = f; });
   zoom = lerp(.60, 1, clamp((P.size - .4) / .6, 0, 1)); ctl.target.set(0, .4, 0); cam.position.copy(V(.62, .30, 1).normalize().multiplyScalar(5.0 * fit * zoom)).add(ctl.target); body.yaw = .35;
   if (homed) { $('hud').hidden = false; buildHud(); comeBack(Math.max(0, Date.now() - (S.last || Date.now()))); save(); } else { openSheet('adopt'); lift = .99; slide = 1; fit = frame(); }
-  let hid = 0; const leave = () => { if (homed) save(); hid = Date.now(); }, back = () => { if (hid && homed) comeBack(Date.now() - hid); hid = 0; Sound.boot(); }; document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pagehide', () => { if (homed) save(); }); // iOS closes pages without warning, so save early
+  let hid = 0; const leave = () => { if (homed) save(); Sound.rain(0); hid = Date.now(); }, back = () => { if (hid && homed) comeBack(Date.now() - hid); hid = 0; Sound.boot(); }; document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pagehide', () => { if (homed) save(); }); // iOS closes pages without warning, so save early
   await warmUp();
-  window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, serve, throwBall, command, tug_, tug, reunion, greet, mind: mind_, guard, perf, aimSun, key, prim, sculpt, get pixel() { return pixel; }, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };
+  window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, sky, skyAt, warmth, evening, windDown, openCard, speak, serve, throwBall, command, tug_, tug, reunion, greet, mind: mind_, guard, perf, aimSun, key, prim, sculpt, get pixel() { return pixel; }, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };
   $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
   if (!window.__test) { let last = performance.now(); renderer.setAnimationLoop(t => { const raw = Math.max(0, (t - last) / 1000); last = t; if (raw < .5) guard(raw); tick(Math.min(.1, raw)); }); }
 }

@@ -11,6 +11,7 @@ const ICON = {
   book: '<path fill="#f4a2b8" d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path fill="#fff" d="M5 18a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z"/><path d="M9 8.500h6"/>', gear: '<path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.800" fill="#fde68a"/><circle cx="10" cy="17" r="2.800" fill="#7dd3fc"/>',
   energy: '<path fill="#fde68a" d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/>', social: '<path fill="#f472b6" d="M12 20C5 15 3 11 4.500 7.500 6 4.500 10.500 4.500 12 8c1.500-3.500 6-3.500 7.500-.5C21 11 19 15 12 20z"/>', bladder: '<path fill="#6cbb88" d="M12 3 5.500 12H9l-4 5.500h14L15 12h3.500z"/><path d="M12 17.500V21"/>', coat: '<rect x="3" y="8" width="12" height="6" rx="2.500" fill="#f4a2b8"/><path d="M15 11h6M5 14v4M8 14v4M11 14v4"/>',
   chev: '<path d="m9 6 6 6-6 6"/>', back: '<path d="m15 6-6 6 6 6"/>', moon: '<path fill="#c7dcff" d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>', stick: '<path d="M5 19 19 5M11 13l-1-5M14 10l4 2" stroke-width="2.600"/>', home: '<path fill="#fde68a" d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>', spin: '<path d="M18 8a7 7 0 1 0 1.500 6"/><path d="M18.500 3.500V8.500H13.500"/>', star: '<path fill="#fde68a" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>',
+  share: '<path d="M12 15V4M8 7.500 12 3.500l4 4"/><path fill="#fde68a" d="M6 11H5v9h14v-9h-1"/>', sun: '<circle cx="12" cy="12" r="4.500" fill="#fde68a"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M18.700 5.300l-1.500 1.500M6.800 17.200l-1.500 1.500"/>', cloudy: '<path fill="#e2e8f0" d="M7 18a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.600 1A3.500 3.500 0 0 1 17 18z"/>', rainy: '<path fill="#cbd5e1" d="M7 14.500a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.600 1 3.500 3.500 0 0 1-.100 7z"/><path d="m8.500 17.500-1 3M12.500 17.500l-1 3M16.500 17.500l-1 3"/>',
   clock: '<circle cx="12" cy="12" r="8.500" fill="#fff"/><path d="M12 7.500V12l3 2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
 }; ICON.mind = ICON.play;
 const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -57,14 +58,14 @@ function paintHud() {
   const a = shownAge(), s = STAGES[stageAt(a)], n = S.needs, full = L(s[1], s[2]) + ', ' + ageLong(a); $('nm').textContent = S.name; $('age').textContent = full;
   for (const k in rings) { const [c, b, t] = rings[k], v = Math.round(n[k]); c.style.strokeDashoffset = 100 - n[k]; c.style.stroke = v < 20 ? '#e11d48' : v < 40 ? '#f59e0b' : '#0ea5e9'; b.classList.toggle('low', v < 40); b.setAttribute('aria-label', `${t}, ${L(...(NEEDS[k] || COATNAME))} ${v}%`); }
   $('who').setAttribute('aria-label', `${S.name}, ${full}. ` + L('Open condition', 'Buka kondisi'));
-  $('clock').innerHTML = icon('clock') + `<span>${hhmm(clockNow())}${S.scale === 'real' ? ' · 1x' : '<br>' + L(SCALES[S.scale][0], SCALES[S.scale][1])}</span>`; for (const b of $('scalepop').children) b.setAttribute('aria-pressed', b.dataset.k === S.scale);
+  const now = sky.rain > .3 ? ['rainy', 'Rain', 'Hujan'] : isNight() || evening() > .5 || windDown() ? ['moon', 'Night', 'Malam'] : sky.cloud > .4 ? ['cloudy', 'Cloudy', 'Mendung'] : ['sun', 'Clear', 'Cerah']; $('clock').setAttribute('aria-label', `${hhmm(clockNow())}, ${L(now[1], now[2])}. ` + L('Change the pace of time', 'Ubah kecepatan waktu')); $('clock').innerHTML = icon(now[0]) + `<span>${hhmm(clockNow())}${S.scale === 'real' ? ' · 1x' : '<br>' + L(SCALES[S.scale][0], SCALES[S.scale][1])}</span>`; for (const b of $('scalepop').children) b.setAttribute('aria-pressed', b.dataset.k === S.scale);
 }
 function scalePop(v) { $('scalepop').hidden = !v; $('clock').setAttribute('aria-expanded', v); }
 function setScale(k) { if (k === S.scale) { if (k === 'sandbox') openSheet('settings'); return; } sim = false; if (k === 'sandbox') S.sandAge = S.age; if (k === 'fast') S.simT = Date.now(); S.scale = k; stageWas = stageAt(shownAge()); save(); paintHud(); if (k === 'sandbox') openSheet('settings'); else if (sheet === 'settings') openSheet('settings'); }
 
 /* ---- sheets ---- */
 let sheet = null, sim = false;
-function openSheet(k) { const s = $('sheet'), same = sheet === k && !s.hidden, y = s.scrollTop; sheet = k; s.hidden = !k; s.className = 'sheet card ' + (k || ''); $('steps').hidden = k !== 'adopt'; document.body.classList.toggle('open', !!k); if (!k) { s.replaceChildren(); return; } openSub(null); scalePop(false); s.replaceChildren(...SHEETS[k]()); s.scrollTop = same ? y : 0; s.style.animation = same ? 'none' : ''; }
+function openSheet(k) { const s = $('sheet'), same = sheet === k && !s.hidden, y = s.scrollTop; sheet = k; s.hidden = !k; s.className = 'sheet card ' + (k === 'card' ? 'cardv' : k || ''); $('steps').hidden = k !== 'adopt'; document.body.classList.toggle('open', !!k); if (!k) { s.replaceChildren(); return; } openSub(null); scalePop(false); s.replaceChildren(...SHEETS[k]()); s.scrollTop = same ? y : 0; s.style.animation = same ? 'none' : ''; }
 const head = t => el('header', {}, el('h2', {}, t), el('button', { class: 'x', html: icon('x'), 'aria-label': L('Close', 'Tutup'), on: () => openSheet(null) }));
 const seg = (opts, cur, f) => el('div', { class: 'seg' }, ...opts.map(([k, t]) => el('button', { 'aria-pressed': String(k === cur), 'data-k': k, on: () => f(k) }, t)));
 const EYE_ID = { 'Ice blue': 'Biru es', 'Brown': 'Cokelat', 'Blue and brown': 'Biru dan cokelat', 'Amber': 'Kuning madu', 'Green': 'Hijau' };
@@ -78,7 +79,7 @@ const SCI = [
 ];
 /* the journal's three pages */
 let tab = 'story'; const openJournal = t => { tab = t; openSheet('journal'); };
-const PIC = { home: ['home', 'moved'], howl: ['woo', 'talk', 'howl', 'aHowl', 'come', 'ignore', 'sass'], food: ['ate', 'full', 'hungry'], water: ['drank', 'nodrink', 'thirsty'], spin: ['tail', 'zoom', 'shake'], stick: ['stick', 'leaf', 'aStick'], moon: ['sleep', 'curl', 'dream', 'wake', 'aNap', 'aNap2'], play: ['fetch', 'bored', 'keep', 'bow'], rope: ['tug', 'tugwin', 'tuglose'], brush: ['brush', 'blow'], social: ['chin', 'ears', 'belly', 'chest', 'hello', 'hellolong', 'hellosoft'], bladder: ['pee', 'accident'], star: ['learned', 'stage1', 'stage2', 'stage3', 'bday'] }, picOf = {}; for (const i in PIC) for (const k of PIC[i]) picOf[k] = i;
+const PIC = { home: ['home', 'moved'], rainy: ['rain', 'rainplay', 'shelter', 'afterrain', 'thunder', 'scared'], howl: ['evening', 'woo', 'talk', 'howl', 'aHowl', 'come', 'ignore', 'sass'], food: ['ate', 'full', 'hungry'], water: ['drank', 'nodrink', 'thirsty'], spin: ['tail', 'zoom', 'shake'], stick: ['stick', 'leaf', 'aStick'], moon: ['calm', 'sleep', 'curl', 'dream', 'wake', 'aNap', 'aNap2'], play: ['fetch', 'bored', 'keep', 'bow'], rope: ['tug', 'tugwin', 'tuglose'], brush: ['brush', 'blow'], social: ['soothed', 'chin', 'ears', 'belly', 'chest', 'hello', 'hellolong', 'hellosoft'], bladder: ['pee', 'accident'], star: ['learned', 'stage1', 'stage2', 'stage3', 'bday'] }, picOf = {}; for (const i in PIC) for (const k of PIC[i]) picOf[k] = i;
 const WORD = { // one short word for how a need feels, from low to high
   food: ['Very hungry', 'Hungry', 'Fine', 'Full', 'Sangat lapar', 'Lapar', 'Cukup', 'Kenyang'], water: ['Very thirsty', 'Thirsty', 'Fine', 'Fresh', 'Sangat haus', 'Haus', 'Cukup', 'Segar'], energy: ['Worn out', 'Sleepy', 'Fine', 'Lively', 'Kelelahan', 'Mengantuk', 'Cukup', 'Segar'], social: ['Lonely', 'Misses you', 'Feels close', 'Very close', 'Kesepian', 'Rindu', 'Senang ditemani', 'Sangat dekat'],
   mind: ['Very bored', 'Getting bored', 'Content', 'Delighted', 'Sangat bosan', 'Mulai bosan', 'Cukup', 'Senang'], bladder: ['Cannot wait', 'Soon', 'Not yet', 'No need', 'Tidak tahan', 'Sebentar lagi', 'Belum perlu', 'Tidak perlu'], coat: ['Shedding a lot', 'Tangled', 'Tidy', 'Shiny', 'Rontok banyak', 'Kusut', 'Rapi', 'Berkilau'] };
@@ -92,7 +93,7 @@ const TABS = {
   story() {
     const out = [], today = clockNow(); let day = '', ul; for (const e of S.log) {
       const d = dayKey(e.t); if (d !== day) { day = d; ul = el('ul', { class: 'log' }); out.push(el('h3', {}, d === dayKey(today) ? L('Today', 'Hari ini') : d === dayKey(today - DAY) ? L('Yesterday', 'Kemarin') : new Date(e.t).toLocaleDateString(LANG === 'id' ? 'id-ID' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })), ul); }
-      const text = phrase(e), box = el('div', {}, el('time', {}, hhmm(e.t)), el('span', {}, text)); if (e.p && album[e.p]) box.append(el('img', { src: album[e.p], alt: L('Photo of ' + S.name, 'Foto ' + S.name), loading: 'lazy' })); ul.append(el('li', {}, el('span', { class: 'dot', html: icon(picOf[e.k] || 'paw') }), box));
+      const text = phrase(e), box = el('div', {}, el('time', {}, hhmm(e.t)), el('span', {}, text)); if (e.p && album[e.p]) box.append(el('img', { src: album[e.p], alt: L('Photo of ' + S.name, 'Foto ' + S.name), loading: 'lazy' }), el('button', { class: 'send', html: icon('share') + `<span>${L('Share', 'Bagikan')}</span>`, on: () => openCard(e) })); ul.append(el('li', {}, el('span', { class: 'dot', html: icon(picOf[e.k] || 'paw') }), box));
     } return out;
   },
   state() {
@@ -114,6 +115,7 @@ const TABS = {
 };
 const fresh = { step: 1, sex: 'm', eyes: 'Ice blue', name: 'Koda' }; // the puppy being chosen
 const SHEETS = {
+  card: () => cardSheet(),
   journal() {
     const tabs = [['story', 'Story', 'Cerita'], ['state', 'Condition', 'Kondisi'], ['self', 'Character', 'Watak']];
     return [head(L(S.name + '’s journal', 'Jurnal ' + S.name)), el('nav', { class: 'tabs', 'aria-label': L('Journal sections', 'Bagian jurnal') }, ...tabs.map(([k, a, b]) => el('button', { 'aria-pressed': String(k === tab), 'data-k': k, on: () => { tab = k; openSheet('journal'); $('sheet').scrollTop = 0; } }, L(a, b)))), ...TABS[tab]()];

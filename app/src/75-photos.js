@@ -3,8 +3,8 @@
         file under their own key, so the save written every few seconds stays small
    ===================================================================== */
 const PHOTO = { // <<< PHOTOS: which moments are worth a picture, and seconds to wait after the line is written
-  key: 'koda-husky-photos', max: 24, w: 560, h: 303, rest: 60, // rest: seconds between two ordinary photos
-  delay: { home: .3, moved: .8, hello: 1.2, hellolong: 1.2, ate: 0, fetch: .6, stick: .7, leaf: .7, snow: 2.5, curl: 2, sleep: 3, howl: .6, tail: .8, zoom: 1.2, bow: .4, dig: .6, lens: 1.4, tugwin: .4, stage1: 1, stage2: 1, stage3: 1, bday: 1 },
+  key: 'koda-husky-photos', max: 24, w: 720, h: 390, rest: 60, // rest: seconds between two ordinary photos
+  delay: { home: .3, moved: .8, hello: 1.2, hellolong: 1.2, ate: 0, fetch: .6, stick: .7, leaf: .7, snow: 2.5, curl: 2, sleep: 3, howl: .6, tail: .8, zoom: 1.2, bow: .4, dig: .6, lens: 1.4, tugwin: .4, rainplay: .1, shelter: 2, calm: 2, evening: .3, stage1: 1, stage2: 1, stage3: 1, bday: 1 },
 };
 const KEEP = /^(home|moved|stage\d|bday|learned)$/; // milestones: never pushed out by everyday lines
 let album = store.get(PHOTO.key) || {}, shot = null, held = null, lastShot = -999; const shotC = document.createElement('canvas');

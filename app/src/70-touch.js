@@ -20,12 +20,13 @@ function makePetting() {
 }
 function stroke(h, d) {
   const on = tool === 'brush'; pet.last = T0; pinned = false; if (S.asleep) { fill('social', d * .004); if ((pet.sl = (pet.sl || 0) + d) > 900) { pet.sl = 0; S.asleep = false; } else return; }
+  if (brain.id === 'thunder' && nervous() >= .55) pet.soothe = true;
   if (!on && brain.pr < 3) { brain.petPose = ['sit', 'lie', 'stand'].includes(body.pose) ? body.pose : 'stand'; act('petted', petted, 3); } else if (on && brain.id !== 'brushed') act('brushed', brushed, 3);
   const z = pet.zone, l = joint.head.getWorldPosition(V()).sub(h.point).divideScalar(P.size), c = Math.cos(body.yaw), s = Math.sin(body.yaw), lx = l.x * c - l.z * s; pet.to = z === 'chin' ? [0, -.30, clamp(lx, -.2, .2)] : z === 'ear' ? [clamp(-lx * 1.2, -.3, .3), .06, clamp(lx * 2.2, -.34, .34)] : z === 'back' ? [clamp(-lx * .6, -.3, .3), -.04, 0] : [clamp(-lx * 1.5, -.34, .34), -.10, clamp(lx * 1.1, -.24, .24)];
   if (!on && z === 'head' && S.bond < 22 && T0 > (pet.shyT || 0) + 6 && chance(d * .004)) { pet.shyT = T0; A.lookTo = [lx > 0 ? -.8 : .8, .05, 0]; A.lookT = 1.4; Sound.lap(); body.chew = .05; setTimeout(() => body.chew = 0, 160); journal('shy', {}, '', 0, 40); } // lip lick and look away: a polite "not so fast"
   fill('social', d * (on ? .012 : .010)); gainBond(d * .0011);
   if (on) { const b = prop.brush; b.visible = true; b.position.copy(h.point).addScaledVector(ray.ray.direction, -.06); b.lookAt(h.point.clone().add(h.face.normal.clone().transformDirection(h.object.matrixWorld))); b.rotateX(1.57); b.scale.setScalar(lerp(.7, 1.05, P.size)); fill('coat', d * .035); if (pet.moved - pet.spawn > 20) { pet.spawn = pet.moved; Sound.brush(); for (let i = 0; i < (blowing() ? 3 : 1); i++) puff('fluff', jitter(h.point, .07), { k: rand(.05, .10) * lerp(.6, 1.2, P.size), life: rand(2, 3.4), vx: rand(.05, .3), vz: rand(-.15, .15), vy: rand(.05, .25), g: .05, sway: .06, spin: rand(-2, 2) }); } journal(blowing() ? 'blow' : 'brush', {}, '', 0, 60); }
-  else if (pet.moved - pet.spawn > 26) { pet.spawn = pet.moved; spawnSpark(h.point); if (pet.moved > 160) journal(RUB[z][1], {}, 'good', 0, 45); }
+  else if (pet.moved - pet.spawn > 26) { pet.spawn = pet.moved; spawnSpark(h.point); if (pet.moved > 160 && pet.soothe) { pet.soothe = false; gainBond(1.2); fill('social', 6); journal('soothed', {}, 'good', 0, 30); } else if (pet.moved > 160) journal(RUB[z][1], {}, 'good', 0, 45); }
 }
 function notice() { if (brain.pr < 2) act('notice', function* () { camGaze(); brain.face = 'curious'; yield* wait(CONFIG.expression.curiousHold); }, 1); }
 function poke() { if (S.asleep) { S.asleep = false; return; } pinned = false; notice(); if (chance(.3)) speak('woo1'); }
