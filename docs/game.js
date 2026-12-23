@@ -9,7 +9,8 @@ const stage = $('#stage'), R = new THREE.WebGLRenderer({ antialias: true, powerP
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
 let dpr = Math.min(2, devicePixelRatio || 1); const sc = new THREE.Scene(); sc.background = new THREE.Color('#d8d2c9'); sc.fog = new THREE.Fog('#d8d2c9', 7, 15);
 const cam = new THREE.PerspectiveCamera(34, 1, .05, 40), hemi = new THREE.HemisphereLight(0xffffff, 0xa89c90, 1.6), sun = new THREE.DirectionalLight(0xfff0dc, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -1.8, right: 1.8, top: 1.8, bottom: -1.8, near: .5, far: 9 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sc.add(hemi, sun, sun.target);
-const W = World.build(sc), dog = new HuskyDog.Dog({ shells: 20 }), A = new Actor(dog, W); sc.add(dog.group);
+HuskyDog.makeEnv(R); // pantulan mata dan hidung, harus ada sebelum anjing dibuat
+const W = World.build(sc), dog = new HuskyDog.Dog(), A = new Actor(dog, W); sc.add(dog.group);
 const view = { yaw: -.25, pitch: .13, zoom: 1, x: 0, z: 0, d: 2 };
 function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; R.setPixelRatio(dpr); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); R.render(sc, cam); }
 const ro = new ResizeObserver(size); ro.observe(stage);
@@ -303,11 +304,12 @@ function step(dt) {
   }
   if (ballFx) ballFx(dt); A.update(dt, cam); W.stepHair(dt);
   // kamera
-  const H = dog.h || .3, port = cam.aspect < .8, hh = H * (draft ? .85 : .62), want = (lerp(.95, 1.25, ss(.2, .6, H)) + H * 2.1) * (port ? 1.12 : .92) * view.zoom * (draft ? .9 : preview ? 1.32 : 1); view.d = lerp(view.d, want, Math.min(1, dt * 2)); view.x = lerp(view.x, K ? .1 : A.x * .85, Math.min(1, dt * 2.2)); view.z = lerp(view.z, K ? 0 : A.z * .8, Math.min(1, dt * 2.2));
-  tgt.set(view.x, hh + (draft ? -H * (port ? 1.0 : 1.05) : preview ? -.02 : port ? .10 + H * .05 : .02), view.z); const cy = Math.cos(view.pitch); cp.set(tgt.x + Math.sin(view.yaw) * cy * view.d, tgt.y + Math.sin(view.pitch) * view.d + .06, tgt.z + Math.cos(view.yaw) * cy * view.d); cp.y = Math.max(.12, cp.y); if (scene !== 'jalan') cp.x = clamp(cp.x, -2.7, 2.7); cam.position.copy(cp); cam.lookAt(tgt);
+  const H = dog.h || .3, port = cam.aspect < .8, hh = H * (draft ? .85 : .62), want = (lerp(.95, 1.25, ss(.2, .6, H)) + H * 2.1) * (port ? 1.12 : .92) * view.zoom * (draft ? .9 : preview ? 1.32 : S && S.tidur ? .78 : 1); view.d = lerp(view.d, want, Math.min(1, dt * 2)); view.x = lerp(view.x, K ? .1 : A.x * .85, Math.min(1, dt * 2.2)); view.z = lerp(view.z, K ? 0 : A.z * .8, Math.min(1, dt * 2.2));
+  tgt.set(view.x, hh + (draft ? -H * (port ? 1.0 : 1.05) : preview ? -.02 : port ? .10 + H * .05 : .02), view.z); view.naik = lerp(view.naik || 0, S && S.tidur && !preview && !draft ? .66 : 0, Math.min(1, dt * 1.5)); const pt = Math.min(1.1, view.pitch + view.naik), cy = Math.cos(pt); // naik sedikit saat ia tidur di dalam ranjangnya
+  cp.set(tgt.x + Math.sin(view.yaw) * cy * view.d, tgt.y + Math.sin(pt) * view.d + .06, tgt.z + Math.cos(view.yaw) * cy * view.d); cp.y = Math.max(.12, cp.y); if (scene !== 'jalan') cp.x = clamp(cp.x, -2.7, 2.7); cam.position.copy(cp); cam.lookAt(tgt);
   sun.position.set(view.x + (scene === 'rumah' ? 1.5 : -1.7), 3, view.z + 1.9); sun.target.position.set(view.x, 0, view.z);
 }
-function frame(t) { const dt = Math.min(.05, (t - last) / 1000); ft += t - last; last = t; step(dt); R.render(sc, cam); if (++frames === 50) { const avg = ft / 50; if (avg > 34 && dpr > 1) { dpr = Math.max(1, dpr - .35); size(); } else if (avg > 40 && dog.opt.shells > 12) { dog.opt.shells = 12; rebuild(builtM, true); } frames = 0; ft = 0; } if (!window.__stop) requestAnimationFrame(frame); }
+function frame(t) { const dt = Math.min(.05, (t - last) / 1000); ft += t - last; last = t; step(dt); R.render(sc, cam); if (++frames === 50) { const avg = ft / 50; if (avg > 34 && dpr > 1) { dpr = Math.max(1, dpr - .35); size(); } else if (avg > 40 && dog.opt.shells > 12) { dog.opt.shells = 12; dog.opt.tufts = 12000; rebuild(builtM, true); } frames = 0; ft = 0; } if (!window.__stop) requestAnimationFrame(frame); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); cloud(); } else if (S) { last = performance.now(); if (nowMs() - S.last > 15 * 60e3 && !K && !T) begin(); } });
 addEventListener('pagehide', () => { save(); cloud(); });
 window.__husky = { get S() { return S; }, set S(v) { S = v; }, A, Life, step, R, sc, cam, draw, goScene, chaos, idle, view, dog, W, begin, save, closeAsk, get T() { return T; }, get K() { return K; }, set wild(v) { wildIn = v; } };
