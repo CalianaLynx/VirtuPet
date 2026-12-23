@@ -53,7 +53,7 @@ async function start() {
   let hid = 0; const leave = () => { if (homed) save(); Sound.rain(0); Voice.pant(0, 1); hid = Date.now(); }, back = () => { if (hid && homed) comeBack(Date.now() - hid); hid = 0; Sound.boot(); }; document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pagehide', () => { if (homed) save(); }); // iOS closes pages without warning, so save early
   await warmUp();
   window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, sky, skyAt, warmth, evening, windDown, openCard, speak, Voice, Sound, serve, throwBall, command, tug_, tug, reunion, greet, mind: mind_, guard, perf, aimSun, key, prim, sculpt, get pixel() { return pixel; }, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };
-  $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
+  paintUpdate(); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
   if (!window.__test) { let last = performance.now(); renderer.setAnimationLoop(t => { const raw = Math.max(0, (t - last) / 1000); last = t; if (raw < .5) guard(raw); tick(Math.min(.1, raw)); }); }
 }
 requestAnimationFrame(() => setTimeout(start, 30));

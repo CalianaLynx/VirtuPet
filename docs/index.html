@@ -4,7 +4,7 @@
 <meta name="description" content="Raise a Siberian Husky from eight weeks to old age.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" id="touch" href="apple-touch-icon.png?v=2"><link rel="icon" href="icon-192.png?v=2" media="(prefers-color-scheme: light)"><link rel="icon" href="icon-192-dark.png?v=2" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#a9dcf5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Husky"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>/* iOS keeps the icon it finds when the app is added, so offer the one that fits the current theme */{const m=matchMedia('(prefers-color-scheme: dark)'),f=()=>document.getElementById('touch').href='apple-touch-icon'+(m.matches?'-dark':'')+'.png?v=2';f();m.addEventListener('change',f)}window.CLASSIC='classic/index.html';if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));if(matchMedia('(display-mode: standalone)').matches&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});</script>
+<script>/* iOS keeps the icon it finds when the app is added, so offer the one that fits the current theme */{const m=matchMedia('(prefers-color-scheme: dark)'),f=()=>document.getElementById('touch').href='apple-touch-icon'+(m.matches?'-dark':'')+'.png?v=2';f();m.addEventListener('change',f)}window.CLASSIC='classic/index.html';if('serviceWorker' in navigator)window.SWREG=new Promise(r=>addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r,()=>r(null))));if(matchMedia('(display-mode: standalone)').matches&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <style>
 :root{--ink:#1e293b;--sky:#7dd3fc;--rose:#f4a2b8;--sun:#fde68a;--snow:#f8fafc;--soft:#e2e8f0;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
@@ -43,6 +43,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.1;stroke
 #bar .low{background:#fef3c7}#bar button[aria-pressed=true],#bar button[aria-expanded=true]{background:var(--rose)}#bar button:active{transform:none;background:var(--soft)}
 #bar .pic{position:relative;width:46px;height:46px;display:grid;place-items:center}#bar .pic svg.i{width:24px;height:24px}#bar .pic svg.i:first-child{width:28px;height:28px}
 .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:4}.ring circle:first-child{stroke:var(--soft)}.ring circle:last-child{stroke-dasharray:100;transition:stroke-dashoffset .6s;stroke-linecap:round}
+#newver{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:calc(74px + var(--t));width:max-content;max-width:calc(100vw - 24px);padding:9px 16px;border-radius:17px;background:var(--sun);box-shadow:0 4px 0 var(--ink);font-size:15px;font-weight:600;line-height:1.3;animation:drop .3s}#newver:active{transform:translate(-50%,2px)}@keyframes drop{from{opacity:0}}
 /* sheets */
 .sheet{position:fixed;inset:auto 0 0;margin:auto;width:min(480px,100%);max-height:min(60vh,600px);overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;border-bottom:0;padding:14px 18px calc(22px + var(--b));z-index:5;box-shadow:none;animation:up .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -1089,6 +1090,28 @@ function cardSheet() {
 }
 
 /* =====================================================================
+   15b. NEW VERSIONS: the installed app fetches them by itself
+   A page from the Home Screen can stay open for days, so it asks for a new version on opening, on every return and once an hour.
+   The service worker stores the new files in full first. Then a small notice offers the switch, or it happens on returning
+   from a longer break. The dog is saved before every switch, and a save is never touched by an update.
+   ===================================================================== */
+const VERSION = '0.3.0 (e6393)', upd = { ready: false, asked: 0, away: 0, going: false };
+const swReady = () => window.SWREG ? window.SWREG : Promise.resolve(null);
+function switchNow() { if (upd.going) return; upd.going = true; if (homed) save(); location.reload(); }
+function paintUpdate() { const n = $('newver'); if (n) n.remove(); if (!upd.ready || !homed) return; document.body.append(el('button', { id: 'newver', role: 'status', on: switchNow }, L('New version ready. ', 'Versi baru siap. '), el('b', {}, L('Tap to update', 'Ketuk untuk memperbarui')))); }
+/* 'new', 'same' or 'offline' */
+async function askUpdate(force) {
+  if (upd.ready) return 'new'; if (!force && Date.now() - upd.asked < 6e4) return 'same'; const reg = await swReady(); if (!reg) return 'offline'; upd.asked = Date.now();
+  try { await reg.update(); } catch (e) { upd.asked = 0; return 'offline'; }
+  for (let i = 0; i < 60 && !upd.ready && (reg.installing || reg.waiting); i++) await new Promise(r => setTimeout(r, 500)); await new Promise(r => setTimeout(r, 300)); return upd.ready ? 'new' : 'same';
+}
+if ('serviceWorker' in navigator && window.SWREG) {
+  let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } upd.ready = true; paintUpdate(); }); // the very first install is not an update
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { upd.away = Date.now(); return; } if (upd.ready && homed && !sheet && Date.now() - upd.away > 6e4) switchNow(); else askUpdate(); }); // an open sheet may hold a pasted backup code, so leave it alone
+  addEventListener('online', () => askUpdate()); setInterval(() => { if (!document.hidden) askUpdate(); }, 36e5); swReady().then(r => { if (r) askUpdate(); });
+}
+
+/* =====================================================================
    15. HUD: icons, meters, action bar, journal, settings drawer
    ===================================================================== */
 const $ = i => document.getElementById(i), el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a[k]) : k === 'html' ? e.innerHTML = a[k] : k in e && typeof a[k] !== 'string' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...kids.filter(k => k != null)); return e; };
@@ -1220,6 +1243,8 @@ const SHEETS = {
     out.push(el('h3', {}, L('Language', 'Bahasa')), seg([['en', 'English'], ['id', 'Indonesia']], LANG, k => { LANG = S.lang = k; save(); buildHud(); openSheet('settings'); }));
     const msg = el('p', { role: 'status' }), inp = el('input', { type: 'text', autocomplete: 'off', 'aria-label': L('Backup code', 'Kode cadangan'), placeholder: L('Paste a backup code', 'Tempel kode cadangan') });
     out.push(el('h3', {}, L('Backup', 'Cadangan')), el('p', {}, L(S.name + ' lives in this browser only. Keep a code somewhere safe to move or restore. Journal photos are not part of the code.', S.name + ' hanya tersimpan di browser ini. Simpan kodenya di tempat aman untuk memindahkan atau memulihkan. Foto jurnal tidak ikut di dalam kode.')), el('button', { class: 'wide', on: async () => { save(); const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(c); msg.textContent = L('Code copied.', 'Kode tersalin.'); } catch (e) { inp.value = c; inp.select(); msg.textContent = L('Copy the code from the box.', 'Salin kode dari kotak.'); } } }, L('Copy backup code', 'Salin kode cadangan')), el('div', { style: 'height:8px' }), inp, el('div', { style: 'height:8px' }), el('button', { class: 'wide', id: 'restore', on: () => { try { const o = JSON.parse(decodeURIComponent(escape(atob(inp.value.trim())))); if (o.v !== 1 || !o.needs || !o.traits || !o.name) throw 0; S = tidy(o); store.set(SIM.save, S); location.reload(); } catch (e) { msg.textContent = L('That code does not work. Check that all of it was copied.', 'Kode itu tidak cocok. Pastikan semuanya tersalin.'); } } }, L('Restore from code', 'Pulihkan dari kode')), msg);
+    const vs = el('p', { role: 'status', id: 'verline' }), said = { new: ['A new version is ready.', 'Versi baru siap.'], same: ['You have the latest version.', 'Ini sudah versi terbaru.'], offline: ['Could not check. Try again when you are online.', 'Belum bisa memeriksa. Coba lagi saat ada internet.'] }; out.push(el('h3', {}, L('App version', 'Versi app')), el('p', { id: 'ver' }, VERSION));
+    if (window.SWREG) out.push(el('button', { class: 'wide', id: 'checkver', on: async e => { const b = e.currentTarget; if (upd.ready) return switchNow(); b.disabled = true; vs.textContent = L('Checking...', 'Memeriksa...'); const r = await askUpdate(true); vs.textContent = L(...said[r]); b.disabled = false; if (r === 'new') b.textContent = L('Update now', 'Perbarui sekarang'); } }, upd.ready ? L('Update now', 'Perbarui sekarang') : L('Check for a new version', 'Periksa versi baru')), vs, el('p', {}, L('Updates never remove ' + S.name + '. There is no need to delete the icon from the Home Screen.', 'Pembaruan tidak menghapus ' + S.name + '. Ikon di Home Screen tidak perlu dihapus.')));
     out.push(el('h3', {}, L('What the behaviour is based on', 'Dasar ilmiah perilakunya')), el('ul', { id: 'sci' }, ...SCI.map(s => el('li', {}, L(s[0], s[1]) + '. ', el('a', { href: s[3], target: '_blank', rel: 'noopener' }, s[2])))));
     if (window.CLASSIC) out.push(el('p', {}, el('a', { href: window.CLASSIC }, L('Open the first VirtuPet version', 'Buka VirtuPet versi pertama'))));
     let armed = false; out.push(el('h3', {}, L('Start over', 'Mulai dari awal')), el('button', { class: 'wide', id: 'reset', on: e => { if (!armed) { armed = true; e.currentTarget.textContent = L(`Really say goodbye to ${S.name}? Tap again`, `Yakin berpisah dengan ${S.name}? Ketuk sekali lagi`); e.currentTarget.style.background = '#fda4af'; return; } homed = false; clearAlbum(); store.del(SIM.save); location.reload(); } }, L('New puppy', 'Puppy baru'))); return out;
@@ -1302,7 +1327,7 @@ async function start() {
   let hid = 0; const leave = () => { if (homed) save(); Sound.rain(0); Voice.pant(0, 1); hid = Date.now(); }, back = () => { if (hid && homed) comeBack(Date.now() - hid); hid = 0; Sound.boot(); }; document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pagehide', () => { if (homed) save(); }); // iOS closes pages without warning, so save early
   await warmUp();
   window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, sky, skyAt, warmth, evening, windDown, openCard, speak, Voice, Sound, serve, throwBall, command, tug_, tug, reunion, greet, mind: mind_, guard, perf, aimSun, key, prim, sculpt, get pixel() { return pixel; }, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };
-  $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
+  paintUpdate(); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 500);
   if (!window.__test) { let last = performance.now(); renderer.setAnimationLoop(t => { const raw = Math.max(0, (t - last) / 1000); last = t; if (raw < .5) guard(raw); tick(Math.min(.1, raw)); }); }
 }
 requestAnimationFrame(() => setTimeout(start, 30));
