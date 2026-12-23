@@ -50,7 +50,7 @@ function animate(dt) {
   A.breath += dt * P.breath * X.breath * sp.breath * 1.35; A.wag += dt * P.wag * X.wagS * sp.tail * (1 + body.heli * .8); A.bob += dt * 7.5;
   const vl = body.v / P.size, down = Math.max(c.dr, c.df); body.phase = (body.phase + dt * (vl > .02 ? gaitHz(vl) : Math.min(1.6, Math.abs(body.turn) * 1.1))) % 1; const swing = Math.min(1, Math.abs(body.turn) * .9), run = smoothstep(vl, 1.9, 2.5);
   // the voice: jaw follows the syllables
-  voice.t += dt; let env = 0; for (const [a, b, g] of voice.syl) if (voice.t > a && voice.t < b) env = Math.max(env, g * Math.sin(Math.PI * Math.pow((voice.t - a) / (b - a), .7))); voice.jaw += (env * .26 - voice.jaw) * (1 - Math.exp(-dt * 26));
+  voice.t += dt; let env = 0; for (const [a, b, g] of voice.syl) if (voice.t > a && voice.t < b) env = Math.max(env, g * Math.sin(Math.PI * Math.pow((voice.t - a) / (b - a), .7))); if (voice.env) { if (voice.t < voice.end) env = voice.env(voice.t); else voice.env = null; } voice.jaw += (env * .26 - voice.jaw) * (1 - Math.exp(-dt * 26));
   // 1. breathing: the ribcage swells, the head counters softly
   const calm = 1 - smoothstep(X.lid, .1, .6), b = Math.sin(A.breath), br = b * P.breathAmp * (down > .8 ? 1.5 : 1); shape.chest.scale.set(P.chestW * (1 + br * 1.4), P.chestH * (1 + br), 1 + br * .4);
   const bounce = Math.pow(Math.abs(Math.sin(A.bob * .5)), 1.6) * P.bob * .020 * calm * (1 - down) * (vl < .05 ? 1 : 0) + br * .16 + (vl > .05 ? Math.sin(body.phase * 12.566) * .010 * Math.min(1, vl) + run * Math.sin(body.phase * 6.283 + 1) * .05 : 0), by = bounce - .010 - P.bob * .016;
