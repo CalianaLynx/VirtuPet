@@ -1,9 +1,9 @@
 /* =====================================================================
    16. MAIN: build the dog, follow it with the camera, run the clock
    ===================================================================== */
-let homed = false, stageWas = 0, zoom = 1, fit = 1, saveT = 5, lift = 0, flyT = 8, lightT = 0, sweat = 0; const focusAt = V(0, .4, 0), tgt = V(0, 0, 0);
+let homed = false, stageWas = 0, zoom = 1, fit = 1, saveT = 5, lift = 0, slide = 0, flyT = 8, lightT = 0, sweat = 0; const focusAt = V(0, .4, 0), tgt = V(0, 0, 0);
 function wantAge(a) { if (Math.abs(a - ageInYears) > 1e-6) updateAge(a); }
-function frame() { const w = innerWidth, h = innerHeight, land = h < 480; renderer.setPixelRatio(pixel); renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, 0, land ? 0 : h * lerp(.035, w < 700 ? .27 : .035, lift), w, h); cam.updateProjectionMatrix(); return Math.max(1, .70 / cam.aspect); }
+function frame() { const w = innerWidth, h = innerHeight, land = h < 480; renderer.setPixelRatio(pixel); renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, aside(w) * slide, land ? 0 : h * lerp(.035, w < 700 ? .27 : .035, lift), w, h); cam.updateProjectionMatrix(); return Math.max(1, .70 / cam.aspect); }
 /* age, needs and calendar */
 function clockwork(dt) {
   const fast = S.scale === 'fast', box = S.scale === 'sandbox', h = dt * (fast ? SIM.fast : 1) / 3600; live(h); S.age = Math.min(15, S.age + (fast ? h / 24 * SIM.fastYearsPerDay : dt * 1000 / YEAR)); if (fast) S.simT += dt * 1000 * SIM.fast; else S.simT = Date.now();
@@ -11,10 +11,14 @@ function clockwork(dt) {
   const a = shownAge(); if (box) { if (Math.abs(a - ageInYears) > .002) wantAge(lerp(ageInYears, a, Math.min(1, dt * 10))); } else if (Math.abs(a - ageInYears) > .0016) wantAge(a);
   if (!box) { const s = stageAt(a); if (s > stageWas) journal('stage' + s, {}, 'good'); stageWas = s; const y = Math.floor(a); if (y > (S.bday ?? Math.floor(a))) journal('bday', { y }, 'good'); S.bday = y; }
 }
+/* polygonOffset pushes the lawn back by more world units the farther the camera is, until the soil below shows through. A near plane that grows with distance keeps that push the same */
+const nearFor = d => .05 * Math.max(1, (d / 5.5) ** 2);
+/* in landscape, sheets sit at the side and the dog moves over */
+const aside = w => innerHeight < 480 || w > 700 ? Math.min(.2 * w, 190) : 0;
 function follow(dt) {
-  const up = sheet ? 1 : 0; if (Math.abs(up - lift) > .002) { lift += (up - lift) * (1 - Math.exp(-dt * 7)); cam.view.offsetY = innerHeight < 480 ? 0 : innerHeight * lerp(.035, innerWidth < 700 ? .27 : .035, lift); cam.updateProjectionMatrix(); } // an open sheet lifts the dog into view
+  const up = sheet === 'journal' ? 1.22 : sheet ? 1 : subOpen ? (innerHeight < 720 ? .85 : .42) : 0, side = sheet ? 1 : 0; if (Math.abs(side - slide) > .002) { slide += (side - slide) * (1 - Math.exp(-dt * 7)); cam.view.offsetX = aside(innerWidth) * slide; cam.updateProjectionMatrix(); } if (Math.abs(up - lift) > .002) { lift += (up - lift) * (1 - Math.exp(-dt * 7)); cam.view.offsetY = innerHeight < 480 ? 0 : innerHeight * lerp(.035, innerWidth < 700 ? .27 : .035, lift); cam.updateProjectionMatrix(); } // an open sheet lifts the dog into view
   const g = clamp((P.size - .4) / .6, 0, 1), k = 1 - Math.exp(-dt * 3.2), f = view.follow, low = body.pose === 'curl' || body.pose === 'rest' ? .75 : 1; tgt.set(body.x * f + view.ox, lerp(.26, .62, g) * low + body.jump * .3, body.z * f + view.oz); if (view.head) tgt.lerp(joint.head.getWorldPosition(V()), view.head);
-  const z = lerp(.60, 1, g) * view.dolly * (1 + .12 * lift), nz = lerp(zoom, z, 1 - Math.exp(-dt * 2.6)); cam.position.sub(ctl.target).multiplyScalar(nz / zoom); zoom = nz; ctl.target.lerp(tgt, k); cam.position.add(ctl.target); ctl.update(); if (cam.position.y < .05) cam.position.y = .05;
+  const z = lerp(.60, 1, g) * view.dolly * (1 + .12 * lift), nz = lerp(zoom, z, 1 - Math.exp(-dt * 2.6)); cam.position.sub(ctl.target).multiplyScalar(nz / zoom); zoom = nz; ctl.target.lerp(tgt, k); cam.position.add(ctl.target); ctl.update(); if (cam.position.y < .05) cam.position.y = .05; const nr = nearFor(cam.position.distanceTo(ctl.target)); if (Math.abs(nr / cam.near - 1) > .02) { cam.near = nr; cam.updateProjectionMatrix(); }
 }
 /* the sun follows the dog in whole shadow-map texels. Sliding by fractions would make every shadow edge crawl */
 const sunZ = V(), sunR = V(), sunU = V(), sunP = V(); function aimSun() { const s = (key.shadow.camera.right - key.shadow.camera.left) / key.shadow.mapSize.x; sunZ.set(sunX, 4.2, 3.2).normalize(); sunR.set(0, 1, 0).cross(sunZ).normalize(); sunU.crossVectors(sunZ, sunR); sunP.set(body.x, 0, body.z); const a = sunP.dot(sunR), b = sunP.dot(sunU); sunP.addScaledVector(sunR, Math.round(a / s) * s - a).addScaledVector(sunU, Math.round(b / s) * s - b); key.target.position.copy(sunP); key.position.set(sunP.x + sunX, sunP.y + 4.2, sunP.z + 3.2); }
@@ -27,7 +31,7 @@ function tick(dt) {
   if (brain.face === 'pant' && (sweat -= dt) < 0) { sweat = .75; Sound.pant(); }
   if ((flyT -= dt) < 0) { const night = isNight(); if (fly.on && (night || (brain.id !== 'stalk' && chance(.5)))) { fly.on = false; flyT = rand(12, 30); } else if (!night && !fly.on) { fly.on = true; fly.p.set(...pick([[-3.6, 1.4, 1], [3.6, 1.3, -.5], [.5, 1.5, -3.6]])); prop.wingM.color.set(pick(['#fbbf24', '#f4a2b8', '#93c5fd', '#ffffff'])); flyT = rand(18, 40); } else flyT = 10; }
   if ((lightT -= dt) < 0) { lightT = .2; setHour(homed ? hourNow() : 10); } aimSun();
-  if (homed) { if ((hudT -= dt) < 0) { hudT = .5; paintHud(); } if ((saveT -= dt) < 0) { saveT = 5; save(); } if (bubbleT > 0 && (bubbleT -= dt) <= 0) $('bubble').classList.add('off'); }
+  if (homed) { if ((hudT -= dt) < 0) { hudT = .5; paintHud(); } if ((saveT -= dt) < 0) { saveT = 5; save(); } if (bubbleT > 0 && (bubbleT -= dt) <= 0) lastLine(); photoTick(dt); }
   renderer.render(scene, cam);
 }
 /* coming back after a while */
@@ -44,7 +48,7 @@ async function start() {
   const saved = store.get(SIM.save); if (saved && saved.needs && saved.traits) { S = tidy(saved); homed = true; if (S.lang) LANG = S.lang; } else S = newborn({}); eyeSet = S.eyes; updateAge(shownAge()); paintEyes(); stageWas = stageAt(shownAge());
   fit = frame(); addEventListener('resize', () => { const f = frame(); cam.position.sub(ctl.target).multiplyScalar(f / fit).add(ctl.target); fit = f; });
   zoom = lerp(.60, 1, clamp((P.size - .4) / .6, 0, 1)); ctl.target.set(0, .4, 0); cam.position.copy(V(.62, .30, 1).normalize().multiplyScalar(5.0 * fit * zoom)).add(ctl.target); body.yaw = .35;
-  if (homed) { $('hud').hidden = false; buildHud(); comeBack(Math.max(0, Date.now() - (S.last || Date.now()))); save(); } else { openSheet('adopt'); lift = .99; }
+  if (homed) { $('hud').hidden = false; buildHud(); comeBack(Math.max(0, Date.now() - (S.last || Date.now()))); save(); } else { openSheet('adopt'); lift = .99; slide = 1; fit = frame(); }
   let hid = 0; const leave = () => { if (homed) save(); hid = Date.now(); }, back = () => { if (hid && homed) comeBack(Date.now() - hid); hid = 0; Sound.boot(); }; document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pagehide', () => { if (homed) save(); }); // iOS closes pages without warning, so save early
   await warmUp();
   window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, serve, throwBall, command, tug_, tug, reunion, greet, mind: mind_, guard, perf, aimSun, key, prim, sculpt, get pixel() { return pixel; }, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };

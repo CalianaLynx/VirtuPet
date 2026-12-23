@@ -17,32 +17,29 @@ button[aria-pressed=true],button[aria-checked=true]{background:var(--rose)}
 svg.i{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;display:block}
 .card{background:var(--snow);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
 /* top: who and how */
-#who{position:fixed;left:calc(10px + var(--l));top:calc(10px + var(--t));width:min(306px,calc(100vw - 78px));padding:8px 10px 9px;text-align:left;border-radius:18px;font-weight:600;display:block;min-height:0}
-#who .row{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-#nm{font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis}#age{font-variant-numeric:tabular-nums;font-size:14px}
-#stage{margin-left:auto;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--sun)}
-#needs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
-#needs span{position:relative;display:grid;place-items:center}
-#needs .ring{width:38px;height:38px;transform:rotate(-90deg);fill:none;stroke-width:4.5}
-#needs .ring circle:first-child{stroke:var(--soft)}#needs .ring circle:last-child{stroke-dasharray:100;transition:stroke-dashoffset .6s;stroke-linecap:round}
-#needs svg.i{position:absolute;width:19px;height:19px}
-#side{position:fixed;right:calc(10px + var(--r));top:calc(10px + var(--t));display:grid;gap:8px}
-#side button{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:15px}
-#clock{position:fixed;left:calc(10px + var(--l));top:calc(108px + var(--t));padding:0 12px;min-height:44px;font-size:14px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px;border-radius:99px}
-#clock svg{width:19px;height:19px}
+#who{position:fixed;left:calc(12px + var(--l));top:calc(12px + var(--t));max-width:calc(100vw - 228px);min-height:52px;padding:5px 14px 6px;border-radius:17px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-weight:700}
+#nm{font-size:19px;line-height:1.15;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#age{font-size:13px;line-height:1.3;color:#475569}
+#side{position:fixed;right:calc(12px + var(--r));top:calc(12px + var(--t));display:flex;gap:8px}
+#clock,#gear{height:48px;border-radius:15px}#gear{width:48px;padding:0;display:grid;place-items:center}
+#clock{padding:0 12px;display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.15;text-align:left;font-variant-numeric:tabular-nums}
+#clock svg{width:19px;height:19px;flex:none}
 .pop{position:fixed;display:grid;gap:7px;padding:9px;z-index:3}
-#scalepop{left:calc(10px + var(--l));top:calc(158px + var(--t));width:min(290px,calc(100vw - 20px))}
+#scalepop{right:calc(12px + var(--r));top:calc(70px + var(--t));width:min(290px,calc(100vw - 20px))}
 .pop button.opt{text-align:left;padding:7px 11px;line-height:1.25}.pop .opt small{display:block;font-weight:600;font-size:13px}
 /* bottom: what you can do */
 #dock{grid-template-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:calc(10px + var(--b));display:grid;justify-items:center;gap:9px;pointer-events:none;padding:0 calc(10px + var(--l))}
 #dock>*{pointer-events:auto}
-#bubble{max-width:min(440px,100%);padding:9px 14px;font-size:15px;line-height:1.35;text-align:left;font-weight:600;min-height:0;border-radius:16px;transition:opacity .35s,transform .35s;box-shadow:none}
-#bubble.off{opacity:0;transform:translateY(6px);pointer-events:none}
-#sub{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:100%}#sub button{display:flex;align-items:center;gap:5px;box-shadow:0 3px 0 var(--ink);padding:0 10px}@media(max-width:420px){#sub{gap:5px}#sub button{font-size:14px;gap:4px;padding:0 5px}#sub svg.i{width:21px;height:21px}}
-#bar{display:grid;grid-template-columns:repeat(5,1fr);width:min(440px,100%);overflow:hidden;padding:0;border-radius:20px}
-#bar button{border:0;border-radius:0;height:62px;padding:5px 0 4px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:13px;line-height:1.2;background:none}
-#bar button+button{border-left:2px solid var(--soft)}#bar button[aria-pressed=true],#bar button[aria-expanded=true]{background:var(--rose)}#bar button:active{transform:none;background:var(--soft)}
-#bar button:focus-visible{outline-offset:-4px}
+#bubble{width:min(440px,100%);min-height:52px;padding:8px 10px 8px 13px;font-size:15px;line-height:1.35;text-align:left;border-radius:17px;box-shadow:none;display:flex;align-items:center;gap:11px;transition:opacity .3s}
+#bubble svg.i{flex:none}#bubble svg.i:last-child{width:20px;height:20px}#btext{flex:1}#bubble.off{opacity:0;pointer-events:none}
+#sub{width:min(440px,100%);background:var(--snow);border:2.5px solid var(--ink);border-radius:22px;padding:8px 12px 12px}
+#sub header{display:flex;align-items:center;justify-content:space-between;padding-left:4px}#sub h2{font-size:19px}#sub .x{border:0;background:none}
+#sub .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}#sub .grid button{min-height:56px;display:flex;align-items:center;gap:11px;padding:0 14px;border-radius:15px;background:#fff;font-size:16px}#sub .grid button:active{background:var(--rose)}
+#sub p{margin:9px 4px 0;font-size:14px;font-weight:500}#sub p:empty{display:none}
+#bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:min(440px,100%);padding:5px;border-radius:22px}
+#bar button{border:0;border-radius:15px;min-width:0;height:78px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:1.2;background:none}
+#bar .low{background:#fef3c7}#bar button[aria-pressed=true],#bar button[aria-expanded=true]{background:var(--rose)}#bar button:active{transform:none;background:var(--soft)}
+#bar .pic{position:relative;width:46px;height:46px;display:grid;place-items:center}#bar .pic svg.i{width:24px;height:24px}#bar .pic svg.i:first-child{width:28px;height:28px}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:4}.ring circle:first-child{stroke:var(--soft)}.ring circle:last-child{stroke-dasharray:100;transition:stroke-dashoffset .6s;stroke-linecap:round}
 /* sheets */
 .sheet{position:fixed;inset:auto 0 0;margin:auto;width:min(480px,100%);max-height:min(60vh,600px);overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;border-bottom:0;padding:14px 18px calc(22px + var(--b));z-index:5;box-shadow:none;animation:up .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -50,10 +47,18 @@ svg.i{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.1;stroke
 h2{font-size:21px;font-weight:800;margin:0;line-height:1.2}h3{font-size:16px;font-weight:800;margin:20px 0 7px}
 .sheet p{margin:6px 0;font-weight:500}.x{width:44px;padding:0;display:grid;place-items:center;flex:none}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}.seg button{padding:4px 6px;line-height:1.2}
-.need{display:grid;grid-template-columns:26px 104px 1fr;align-items:center;gap:9px;margin:7px 0}.need i,.tr i{height:12px;border:2px solid var(--ink);border-radius:9px;background:var(--soft);overflow:hidden;display:block}.need b,.tr b{display:block;height:100%;background:var(--sky)}
-.need svg.i{width:23px;height:23px}.tr{display:grid;grid-template-columns:139px 1fr;align-items:center;gap:9px;margin:7px 0}.tr b{background:var(--rose)}
-#log{list-style:none;margin:0;padding:0}#log li{padding:9px 0;border-top:2px solid var(--soft);display:grid;grid-template-columns:64px 1fr;gap:10px;font-weight:500}#log time{font-size:13px;font-variant-numeric:tabular-nums;padding-top:1px}
-#log li.day{display:block;font-weight:800;border:0;padding:14px 0 6px}#log li.day+li{border-top:0;padding-top:2px}
+.sheet ul,.sheet ol{list-style:none;margin:0;padding:0}.sheet small{font-size:14px;font-weight:500}
+.need{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:5px 12px;margin:12px 0;font-weight:700}.sheet .need small{font-weight:700;color:#475569}.need i{grid-column:2/4}
+.need i,.tr i{height:12px;border:2px solid var(--ink);border-radius:9px;background:var(--soft);overflow:hidden;display:block}.need b,.tr b{display:block;height:100%;background:#38bdf8}.tr{display:grid;gap:4px;margin:12px 0;font-weight:700}.tr b{background:var(--rose)}
+.want{border:2.5px solid var(--ink);border-radius:18px;background:#fef3c7;padding:13px 14px 14px;margin:12px 0}.want h3{margin:0}.want ul .need{margin:9px 0 0}.want .go{min-height:48px;font-size:16px;margin-top:12px;box-shadow:none}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border:2.5px solid var(--ink);border-radius:17px;background:#fff;position:sticky;top:46px;z-index:1}.tabs button{border:0;border-radius:12px;background:none}.tabs button[aria-pressed=true]{background:var(--rose)}
+.log li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;margin:0 0 14px;font-weight:500}.log .dot{width:42px;height:42px;border:2.5px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center}.log .dot svg{width:23px;height:23px}
+.log time{display:block;font-size:13px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums}.log img{display:block;width:100%;aspect-ratio:560/303;object-fit:cover;border:2.5px solid var(--ink);border-radius:15px;margin-top:6px;background:#a9dcf5}
+.sheet .life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.life li{border:2.5px solid var(--ink);border-radius:13px;padding:7px 2px;text-align:center;background:#fff;font-size:13px;line-height:1.35}.life b{display:block;font-weight:800;font-size:14px}
+.sheet.journal{height:75vh;max-height:none;padding-left:22px;padding-right:22px}.sheet.journal header{margin:0 -22px;top:-14px;margin-top:-14px;padding:10px 14px 4px 22px}.sheet.journal .x{border:0;background:none}.sheet.journal h2{font-size:23px}
+.sheet.adopt{padding:22px 22px calc(28px + var(--b));max-height:64vh}.sheet.adopt h2{font-size:26px}.sheet.adopt h2 label{margin:0}.sheet.adopt p{font-size:16px}.sheet.adopt .seg{margin-top:14px}.sheet.adopt .seg button{min-height:52px;font-size:16px;background:#fff}.sheet.adopt button[aria-pressed=true]{background:var(--rose)}.sheet.adopt .ideas button{min-height:46px;font-size:15px}.sheet.adopt input{height:58px;font-size:22px;font-weight:800;border-radius:16px;margin-top:12px}.sheet.adopt .eyes{gap:9px;margin-top:12px}.sheet.adopt .eyes button{height:62px;background:#fff}.sheet.adopt .eyes i{width:36px;height:36px}.sheet.adopt .want h3{font-size:18px}.sheet.adopt .want+h2{font-size:21px;margin-top:18px}.sheet.adopt .tip{font-size:14px;margin-top:14px}
+#steps{position:fixed;left:calc(20px + var(--l));right:calc(20px + var(--r));top:calc(18px + var(--t));max-width:440px;min-height:46px;margin:auto;display:flex;align-items:center;gap:14px;z-index:4}#steps button{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:15px;box-shadow:none;flex:none}#steps div{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#steps i{height:8px;border-radius:9px;border:2px solid var(--ink);background:var(--snow)}#steps i.on{background:var(--sun)}
+.eyes i{position:relative}.eyes i:after{content:"";position:absolute;inset:32%;border-radius:50%;background:var(--ink)}
 input[type=text]{width:100%;height:48px;border:2.5px solid var(--ink);border-radius:13px;background:#fff;padding:0 13px;font-size:17px;user-select:text;-webkit-user-select:text}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;display:block;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;border:2.5px solid var(--ink);background:linear-gradient(90deg,#fde68a 0 3.3%,#86efac 3.3% 13.3%,#7dd3fc 13.3% 56.7%,#cbd5e1 56.7%)}
@@ -65,9 +70,9 @@ input[type=range]::-moz-range-thumb{width:23px;height:23px;border-radius:50%;bac
 label{display:block;font-weight:800;margin:14px 0 6px}
 a{color:#0369a1}#sci li{margin:8px 0;font-weight:500}#sci{padding-left:18px;margin:0}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;background:#a9dcf5;transition:opacity .5s;text-align:center;padding:24px;z-index:9}
-@media(max-width:700px) and (min-height:481px){.open #who,.open #clock,.open #side,.open #dock{visibility:hidden}}
-@media(min-width:701px) and (min-height:481px){.sheet{inset:auto calc(20px + var(--r)) 20px auto;width:400px;max-height:calc(100vh - 40px);border-bottom:2.5px solid var(--ink);border-radius:24px;padding-bottom:22px}}
-@media(max-height:480px){#clock{left:calc(326px + var(--l));top:calc(10px + var(--t))}#scalepop{left:calc(326px + var(--l));top:calc(60px + var(--t))}#bar button{height:50px}#side{grid-auto-flow:column}.sheet{max-height:92vh}#bubble{max-width:360px}}
+@media(max-width:700px) and (min-height:481px){.open #who,.open #side,.open #dock{visibility:hidden}}
+@media(min-width:701px) and (min-height:481px){.sheet{inset:auto calc(20px + var(--r)) 20px auto;width:400px;max-height:calc(100vh - 40px);border-bottom:2.5px solid var(--ink);border-radius:24px;padding-bottom:22px}.sheet.journal{height:calc(100vh - 40px)}.sheet.adopt{max-height:calc(100vh - 40px)}}
+@media(max-height:480px){#bar button{height:52px}#bar .pic{width:32px;height:32px}#bar .pic svg.i,#bar .pic svg.i:first-child{width:18px;height:18px}#sub .grid{grid-template-columns:repeat(4,1fr)}#sub .grid button{min-height:46px;gap:6px;padding:0 8px}#bubble{min-height:44px;padding:4px 10px}.sheet,.sheet.journal,.sheet.adopt{inset:0 0 0 auto;width:min(400px,52%);height:100vh;max-height:none;border-radius:24px 0 0 24px;border:0;border-left:2.5px solid var(--ink)}#sub header{display:none}#sub .grid{margin-top:3px}.open #dock,.open #side{visibility:hidden}#steps{right:auto;width:200px;margin:0}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}#bubble{transition:none}}
 </style>
 <!-- Three.js as ES modules from a CDN -->
@@ -75,12 +80,12 @@ a{color:#0369a1}#sci li{margin:8px 0;font-weight:500}#sci{padding-left:18px;marg
 </head><body>
 <div id="load">Waking the Husky…</div>
 <div id="hud" hidden>
-  <button id="who" class="card"><span class="row"><span id="nm"></span><span id="age"></span><span id="stage"></span></span><span id="needs"></span></button>
-  <button id="clock" aria-haspopup="true" aria-expanded="false"></button>
+  <button id="who" class="card"><span id="nm"></span><span id="age"></span></button>
+  <div id="side"><button id="clock" class="card" aria-haspopup="true" aria-expanded="false"></button><button id="gear" class="card"></button></div>
   <div id="scalepop" class="pop card" hidden></div>
-  <div id="side"><button id="mute"></button><button id="book"></button><button id="gear"></button></div>
-  <div id="dock"><button id="bubble" class="card off" aria-live="polite"></button><div id="sub" hidden></div><nav id="bar" class="card"></nav></div>
+  <div id="dock"><button id="bubble" class="card off" aria-live="polite"><span id="btext"></span></button><section id="sub" hidden></section><nav id="bar" class="card"></nav></div>
 </div>
+<div id="steps" hidden></div>
 <section id="sheet" class="sheet card" hidden role="dialog" aria-modal="false"></section>
 <script>setTimeout(()=>{const l=document.getElementById('load');if(l&&!window.__h)l.textContent='Three.js could not load or WebGL is off. Check the connection and reload.'},20000)</script>
 <script type="module">
@@ -747,7 +752,7 @@ const LINES = {
 const said = {};
 function phrase(e) { const f = S.sex === 'f', v = { n: S.name, he: f ? 'she' : 'he', He: f ? 'She' : 'He', his: f ? 'her' : 'his', him: f ? 'her' : 'him', ...(e.v || {}) }; if (v.h != null) v.t = span(v.h); if (v.y != null) v.t = v.y + L(v.y === 1 ? ' year old' : ' years old', ' tahun'); return LINES[e.k] ? LINES[e.k][LANG === 'id' ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '') : ''; }
 const span = h => h < 1 ? L(Math.round(h * 60) + ' minutes', Math.round(h * 60) + ' menit') : h < 36 ? L(Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours'), Math.round(h) + ' jam') : L(Math.round(h / 24) + ' days', Math.round(h / 24) + ' hari');
-function journal(k, v = {}, kind = '', at, cool = 0) { const now = performance.now() / 1000; if (cool && said[k] && T0 - said[k] < cool) return; said[k] = T0; const e = { t: at || clockNow(), a: +shownAge().toFixed(2), k, v, c: kind }; S.log.unshift(e); if (S.log.length > 90) S.log.length = 90; if (kind !== 'away') bubble(e); }
+function journal(k, v = {}, kind = '', at, cool = 0) { const now = performance.now() / 1000; if (cool && said[k] && T0 - said[k] < cool) return; said[k] = T0; const e = { t: at || clockNow(), a: +shownAge().toFixed(2), k, v, c: kind }; S.log.unshift(e); if (S.log.length > 90) { let i = S.log.length - 1; while (i > 45 && KEEP.test(S.log[i].k)) i--; S.log.splice(i, 1); } if (kind !== 'away') askPhoto(e); if (kind !== 'away') bubble(e); }
 let T0 = 1; // seconds this visit
 
 /* =====================================================================
@@ -833,7 +838,7 @@ function* command(k) {
 function* serve(kind) {
   const k = lerp(.72, 1.22, smoothstep(P.size, .4, 1)), c = toCam(), a = Math.atan2(c.x, c.z) + 1.15 * (chance(.5) ? 1 : -1), r = .95 * P.size + .35; let x = body.x + Math.sin(a) * r, z = body.z + Math.cos(a) * r; const R0 = Math.hypot(x, z), lim = MEADOW - .55; if (R0 > lim) { x *= lim / R0; z *= lim / R0; } const b = prop.bowl, food = kind === 'food'; b.position.set(x, .8, z); b.scale.setScalar(k); b.visible = true; prop.food.visible = food; prop.food.scale.set(1, 1, 1); prop.water.visible = !food; prop.water.position.y = .098; prop.bowlM.color.set(food ? '#F4A2B8' : '#7dd3fc'); brain.end = () => { b.visible = false; };
   brain.face = 'alert'; body.gaze = b.position; let v = 0; while (b.position.y > 0) { const dt = yield; v += 6 * dt; b.position.y = Math.max(0, b.position.y - v * dt); } Sound[food ? 'munch' : 'pour'](); if (food && S.needs.food < 90) { brain.face = 'smile'; yield* say('woo1'); }
-  const reach = lerp(.62, .80, adultish()) * P.size, d = Math.hypot(x - body.x, z - body.z) || 1; let sx = x - (x - body.x) / d * reach, sz = z - (z - body.z) / d * reach; if (d < reach * .85) { yield* go(body.x + (body.x - x) / d * .4, body.z + (body.z - z) / d * .4, 'walk', .12, 2); } yield* go(sx, sz, 'trot', .06, 5); yield* face(x, z, .05); view.ox = Math.sin(body.yaw) * .38 * P.size; view.oz = Math.cos(body.yaw) * .38 * P.size; view.dolly = 1.06; body.pose = 'eat'; body.gaze = null; A.lookTo = [0, 0, 0]; A.lookT = 30; yield* wait(.7);
+  const reach = lerp(.62, .80, adultish()) * P.size, d = Math.hypot(x - body.x, z - body.z) || 1; let sx = x - (x - body.x) / d * reach, sz = z - (z - body.z) / d * reach; if (d < reach * .85) { yield* go(body.x + (body.x - x) / d * .4, body.z + (body.z - z) / d * .4, 'walk', .12, 2); } yield* go(sx, sz, 'trot', .06, 5); yield* face(x, z, .05); view.ox = Math.sin(body.yaw) * .38 * P.size; view.oz = Math.cos(body.yaw) * .38 * P.size; view.dolly = 1.06; if (food) photoSoon('ate', 1.6); body.pose = 'eat'; body.gaze = null; A.lookTo = [0, 0, 0]; A.lookT = 30; yield* wait(.7);
   const key_ = food ? 'food' : 'water', fullUp = S.needs[key_] > (food ? 90 : 92); if (fullUp) { Sound.sniff(); yield* wait(1); journal(food ? 'full' : 'nodrink', {}, '', 0, 5); body.pose = 'stand'; yield* go(...randomSpot(), 'walk', .2, 3); return; }
   brain.face = 'neutral'; let t = 0, n = 0; const T = food ? 6.5 : 4.5, from = S.needs[key_]; while (t < T) { const dt = yield; t += dt; const f = food ? 3.1 : 3.8; body.chew = Math.max(0, Math.sin(t * f * 6.283)) * (food ? .13 : .10); if (t * f > n) { n++; Sound[food ? 'munch' : 'lap'](); if (!food && n % 3 === 0) puff('drop', mouth(), { k: .03 * lerp(.7, 1.2, P.size), vy: .3, g: 3, vx: rand(-.2, .2), vz: rand(-.2, .2), life: .6, sway: 0 }); } S.needs[key_] = Math.max(S.needs[key_], lerp(from, food ? 98 : 100, t / T)); if (food) prop.food.scale.set(1 - .25 * t / T, Math.max(.05, 1 - t / T), 1 - .25 * t / T), prop.food.position.y = -.05 * t / T; else prop.water.position.y = lerp(.098, .05, t / T); }
   body.chew = 0; if (food) S.needs.bladder = Math.max(0, S.needs.bladder - 14); else S.needs.bladder = Math.max(0, S.needs.bladder - 10); gainBond(.8); fill('social', 4); body.pose = 'stand'; brain.face = 'smile'; journal(food ? 'ate' : 'drank', {}, '', 0, 5); yield* facePlayer(); tongueOut(); yield* wait(1.8); prop.food.position.y = 0;
@@ -902,6 +907,37 @@ function poke() { if (S.asleep) { S.asleep = false; return; } pinned = false; no
 function chooseFace(dt) { const rub = T0 - pet.last < CONFIG.expression.petRelease && pet.last > 0 && !S.asleep; if (rub && pet.shyT && T0 - pet.shyT < 1.5) setExpression('neutral'); else if (rub && tool !== 'brush') setExpression((RUB[pet.zone] || RUB.head)[0]); else if (!pinned) setExpression(brain.face); const on = T0 - pet.last < .35 || (pet.down !== false && rub); for (let i = 0; i < 3; i++) pet.lean[i] += ((on ? pet.to[i] : 0) - pet.lean[i]) * (1 - Math.exp(-dt * CONFIG.expression.lean)); if (tool === 'brush' && T0 - pet.last > .6) prop.brush.visible = false; }
 
 /* =====================================================================
+   14b. PHOTOS: small snapshots for the journal. They live beside the save
+        file under their own key, so the save written every few seconds stays small
+   ===================================================================== */
+const PHOTO = { // <<< PHOTOS: which moments are worth a picture, and seconds to wait after the line is written
+  key: 'koda-husky-photos', max: 24, w: 560, h: 303, rest: 60, // rest: seconds between two ordinary photos
+  delay: { home: .3, moved: .8, hello: 1.2, hellolong: 1.2, ate: 0, fetch: .6, stick: .7, leaf: .7, snow: 2.5, curl: 2, sleep: 3, howl: .6, tail: .8, zoom: 1.2, bow: .4, dig: .6, lens: 1.4, tugwin: .4, stage1: 1, stage2: 1, stage3: 1, bday: 1 },
+};
+const KEEP = /^(home|moved|stage\d|bday|learned)$/; // milestones: never pushed out by everyday lines
+let album = store.get(PHOTO.key) || {}, shot = null, held = null, lastShot = -999; const shotC = document.createElement('canvas');
+/* called for every journal line. One photo per kind of moment a day, never of a previewed age */
+function askPhoto(e) {
+  if (held && held.k === e.k) { keepPhoto(e, held.data); held = null; return; } const t = PHOTO.delay[e.k]; if (!t || !roomFor(e.k, e)) return; shot = { e, k: e.k, t };
+}
+const roomFor = (k, e) => S.scale !== 'sandbox' && (KEEP.test(k) || (T0 - lastShot > PHOTO.rest && !(shot && KEEP.test(shot.k)) && !S.log.some(x => x !== e && x.p && x.k === k && dayKey(x.t) === dayKey(clockNow()))));
+/* for moments that are over by the time the line is written, such as a meal */
+function photoSoon(k, t) { if (roomFor(k)) { held = null; shot = { k, t }; } }
+function photoTick(dt) { if (!shot || (shot.t -= dt) > 0) return; if (sheet || document.hidden) { if (KEEP.test(shot.k)) shot.t = 1; else shot = null; return; } const s = shot; shot = null; lastShot = T0; const data = takePhoto(s.k); if (!data) return; if (s.e) keepPhoto(s.e, data); else held = { k: s.k, data }; }
+/* the whole dog in a wide frame, seen from where the player is standing */
+function takePhoto(k) {
+  try {
+    const cv = renderer.domElement, ratio = PHOTO.w / PHOTO.h, c = cam.clone(), near = k === 'lens'; c.clearViewOffset(); const at = near ? joint.head.getWorldPosition(V()) : V(body.x + view.ox, P.size * .60, body.z + view.oz), dir = V().copy(cam.position).sub(at).normalize(); dir.y = clamp(dir.y, .12, .45);
+    const need = near ? .95 * P.size : 2.95 * P.size + .15, wide = Math.min(cam.aspect, ratio); const far = need / (2 * Math.tan(cam.fov * Math.PI / 360) * wide); c.position.copy(at).addScaledVector(dir.normalize(), far); c.near = nearFor(far); c.updateProjectionMatrix(); c.position.y = Math.max(.12, c.position.y); c.lookAt(at); c.updateMatrixWorld(true); renderer.render(scene, c);
+    const W = cv.width, H = cv.height, w = Math.min(W, H * ratio), h = w / ratio; shotC.width = PHOTO.w; shotC.height = PHOTO.h; const g = shotC.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, (W - w) / 2, (H - h) / 2, w, h, 0, 0, PHOTO.w, PHOTO.h); return shotC.toDataURL('image/jpeg', .74);
+  } catch (e) { return null; }
+}
+function keepPhoto(e, data) { const id = 'p' + Date.now().toString(36) + (Math.random() * 1296 | 0).toString(36); e.p = id; album[id] = data; tidyAlbum(PHOTO.max); let n = PHOTO.max; while (!store.set(PHOTO.key, album) && n > 0) tidyAlbum(n = Object.keys(album).length - 1); save(); }
+/* milestones first, starting with the day the dog came home, then the newest everyday photos */
+function tidyAlbum(max) { const all = S.log.filter(e => e.p && album[e.p]), best = [...all.filter(e => KEEP.test(e.k)).reverse(), ...all.filter(e => !KEEP.test(e.k))].slice(0, Math.max(0, max)), next = {}; for (const e of best) next[e.p] = album[e.p]; album = next; }
+function clearAlbum() { album = {}; shot = held = null; store.del(PHOTO.key); }
+
+/* =====================================================================
    15. HUD: icons, meters, action bar, journal, settings drawer
    ===================================================================== */
 const $ = i => document.getElementById(i), el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a[k]) : k === 'html' ? e.innerHTML = a[k] : k in e && typeof a[k] !== 'string' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...kids.filter(k => k != null)); return e; };
@@ -913,23 +949,33 @@ const ICON = {
   howl: '<path fill="#c7dcff" d="M5 20c0-6 2-9 6-11l5-6 1 5 3 1-5 3c1 3 1 5 0 8z"/>', sound: '<path fill="#7dd3fc" d="M4 9.500v5h3.500L13 19V5L7.500 9.500z"/><path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>', mute: '<path fill="#e2e8f0" d="M4 9.500v5h3.500L13 19V5L7.500 9.500z"/><path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>',
   book: '<path fill="#f4a2b8" d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path fill="#fff" d="M5 18a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z"/><path d="M9 8.500h6"/>', gear: '<path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.800" fill="#fde68a"/><circle cx="10" cy="17" r="2.800" fill="#7dd3fc"/>',
   energy: '<path fill="#fde68a" d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/>', social: '<path fill="#f472b6" d="M12 20C5 15 3 11 4.500 7.500 6 4.500 10.500 4.500 12 8c1.500-3.500 6-3.500 7.500-.5C21 11 19 15 12 20z"/>', bladder: '<path fill="#6cbb88" d="M12 3 5.500 12H9l-4 5.500h14L15 12h3.500z"/><path d="M12 17.500V21"/>', coat: '<rect x="3" y="8" width="12" height="6" rx="2.500" fill="#f4a2b8"/><path d="M15 11h6M5 14v4M8 14v4M11 14v4"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>', back: '<path d="m15 6-6 6 6 6"/>', moon: '<path fill="#c7dcff" d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>', stick: '<path d="M5 19 19 5M11 13l-1-5M14 10l4 2" stroke-width="2.600"/>', home: '<path fill="#fde68a" d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>', spin: '<path d="M18 8a7 7 0 1 0 1.500 6"/><path d="M18.500 3.500V8.500H13.500"/>', star: '<path fill="#fde68a" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>',
   clock: '<circle cx="12" cy="12" r="8.500" fill="#fff"/><path d="M12 7.500V12l3 2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
 }; ICON.mind = ICON.play;
 const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 const NEEDS = { food: ['Hunger', 'Kenyang'], water: ['Hydration', 'Minum'], energy: ['Energy', 'Tenaga'], social: ['Social bond', 'Kedekatan'], mind: ['Stimulation', 'Hiburan'], bladder: ['Toilet', 'Buang air'] };
 const STAGES = [[.5, 'Puppy', 'Puppy', '#fde68a'], [2, 'Adolescent', 'Remaja', '#86efac'], [8.5, 'Adult', 'Dewasa', '#7dd3fc'], [99, 'Senior', 'Senior', '#cbd5e1']], stageAt = a => STAGES.findIndex(s => a < s[0]);
 function ageText(a) { const w = a * 365.25 / 7; if (w < 16) return Math.floor(w + .01) + L(' wks', ' mgg'); const m = Math.floor(a * 12 + .001), y = m / 12 | 0, r = m % 12; return y < 1 ? m + L(' mo', ' bln') : y + L(y === 1 ? ' yr' : ' yrs', ' thn') + (r ? ' ' + r + L(' mo', ' bln') : ''); }
+function ageLong(a) { const w = a * 365.25 / 7, one = (n, en, ens, id) => n + ' ' + L(n === 1 ? en : ens, id); if (w < 16) return one(Math.floor(w + .01), 'week', 'weeks', 'minggu'); const m = Math.floor(a * 12 + .001), y = m / 12 | 0, r = m % 12; return y < 1 ? one(m, 'month', 'months', 'bulan') : one(y, 'year', 'years', 'tahun') + (r ? L(', ' + r + ' mo', ' ' + r + ' bln') : ''); }
+const COATNAME = ['Coat', 'Bulu'];
 const SCALES = { real: ['1x Real time', '1x Waktu nyata', 'True day and night. Grows at the pace of a real dog.', 'Siang dan malam sungguhan. Tumbuh secepat anjing asli.'], fast: ['Fast life', 'Hidup cepat', 'One day lasts 5 minutes. Fully grown in about an hour.', 'Satu hari 5 menit. Dewasa dalam sekitar satu jam.'], sandbox: ['Sandbox', 'Coba umur', 'Preview any age from 0 to 15. The real age is kept.', 'Lihat umur berapa pun, 0 sampai 15. Umur aslinya tetap aman.'] };
 
-/* ---- the thought bubble: one line, then it gets out of the way ---- */
-let bubbleT = 0; function hint(t) { const b = $('bubble'); b.textContent = t; b.classList.remove('off'); bubbleT = 6; } function bubble(e) { hint(phrase(e)); bubbleT = 5 + $('bubble').textContent.length * .035; }
+/* ---- the thought line: the newest journal line. A hint may borrow the place for a few seconds ---- */
+let bubbleT = 0; function say_(t) { $('btext').textContent = t; $('bubble').classList.toggle('off', !t); const n = $('note'); if (n && t) n.textContent = t; }
+function hint(t) { say_(t); bubbleT = 6; } function bubble(e) { say_(phrase(e)); bubbleT = 0; } function lastLine() { say_(S.log[0] ? phrase(S.log[0]) : ''); }
 
 /* ---- action bar ---- */
 let subOpen = null; const SUB = { play: [['ball', 'play', 'Ball', 'Bola'], ['rope', 'rope', 'Tug rope', 'Tali tarik']], call: [['come', 'come', 'Come', 'Sini'], ['sit', 'sit', 'Sit', 'Duduk'], ['paw', 'paw', 'Paw', 'Salam'], ['howl', 'howl', 'Howl', 'Lolong']] };
 const BAR = [['food', 'food', 'Feed', 'Makan'], ['water', 'water', 'Water', 'Minum'], ['play', 'play', 'Play', 'Main'], ['brush', 'brush', 'Brush', 'Sikat'], ['call', 'call', 'Call', 'Panggil']];
 function setTool(t) { if (tool === t) return; const old = tool; tool = t; if (old === 'brush') prop.brush.visible = false; if (old === 'ball' && !HOLD.ball && brain.id !== 'fetch') prop.ball.visible = false; paintBar(); }
-function openSub(k) { subOpen = k; const s = $('sub'); s.hidden = !k; s.replaceChildren(...(k ? SUB[k].map(([id, ic, en, ind]) => el('button', { html: icon(ic) + `<span>${L(en, ind)}</span>`, 'data-k': id, on: () => doAct(id) })) : [])); paintBar(); }
+function openSub(k) {
+  subOpen = k; const s = $('sub'); s.hidden = !k; $('bubble').hidden = !!k; paintBar(); if (!k) { s.replaceChildren(); return; }
+  const bored = k === 'call' && S.needs.mind < 40, note = bored ? L(`${S.name} is bored and may pretend not to hear. Play first, then call.`, `${S.name} sedang bosan dan bisa pura-pura tidak dengar. Main dulu, baru panggil.`) : '';
+  s.replaceChildren(el('header', {}, el('h2', {}, k === 'call' ? L('Call ' + S.name, 'Panggil ' + S.name) : L('Play with ' + S.name, 'Main dengan ' + S.name)), el('button', { class: 'x', html: icon('x'), 'aria-label': L('Close', 'Tutup'), on: () => openSub(null) })),
+    el('div', { class: 'grid' }, ...SUB[k].map(([id, ic, en, ind]) => el('button', { html: icon(ic) + `<span>${L(en, ind)}</span>`, 'data-k': id, on: () => doAct(id) }))), el('p', { id: 'note', role: 'status' }, note));
+}
 function paintBar() { for (const b of $('bar').children) { const k = b.dataset.k; if (k === 'play' || k === 'call') { b.setAttribute('aria-expanded', subOpen === k); b.setAttribute('aria-pressed', k === 'play' && tool === 'ball'); } else if (k === 'brush') b.setAttribute('aria-pressed', tool === 'brush'); } }
+const BARNEED = { food: 'food', water: 'water', play: 'mind', brush: 'coat' }; // the need each button fills
 function doAct(k) {
   Sound.boot(); pinned = false; pet.last = -99; if (k === 'play' || k === 'call') { if (k === 'play' && tool === 'ball') { setTool(null); openSub(null); return; } return openSub(subOpen === k ? null : k); }
   if (k === 'brush') { openSub(null); if (tool === 'brush') { setTool(null); return; } setTool('brush'); act('brushed', brushed, 4); hint(L(`Stroke ${S.name} with your finger to brush`, `Usap ${S.name} dengan jari untuk menyikat`)); return; }
@@ -941,45 +987,78 @@ function doAct(k) {
 /* ---- meters, once or twice a second ---- */
 const rings = {}; let hudT = 0;
 function buildHud() {
-  $('needs').replaceChildren(...Object.keys(NEEDS).map(k => { const s = el('span', { html: `<svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.915"/><circle cx="20" cy="20" r="15.915"/></svg>${icon(k)}` }); rings[k] = s.querySelectorAll('circle')[1]; return s; }));
-  $('bar').replaceChildren(...BAR.map(([k, ic, en, ind]) => el('button', { 'data-k': k, html: icon(ic) + `<span>${L(en, ind)}</span>`, on: () => doAct(k) })));
-  $('book').innerHTML = icon('book'); $('gear').innerHTML = icon('gear'); $('book').setAttribute('aria-label', L('Pet journal', 'Jurnal')); $('gear').setAttribute('aria-label', L('Settings', 'Pengaturan')); paintMute(); openSub(null); document.documentElement.lang = LANG;
+  $('bar').replaceChildren(...BAR.map(([k, ic, en, ind]) => { const n = BARNEED[k], b = el('button', { 'data-k': k, html: `<span class="pic">${n ? '<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.915"/><circle cx="20" cy="20" r="15.915"/></svg>' : ''}${icon(ic)}</span><span>${L(en, ind)}</span>`, on: () => doAct(k) }); if (n) rings[n] = [b.querySelectorAll('circle')[1], b, L(en, ind)]; return b; }));
+  $('bubble').innerHTML = icon('book') + '<span id="btext"></span>' + icon('chev'); $('gear').innerHTML = icon('gear'); $('bar').setAttribute('aria-label', L('Care', 'Perawatan')); lastLine(); $('gear').setAttribute('aria-label', L('Settings', 'Pengaturan')); Sound.on = !S.mute; openSub(null); document.documentElement.lang = LANG;
   $('scalepop').replaceChildren(...Object.keys(SCALES).map(k => el('button', { class: 'opt', 'data-k': k, on: () => { scalePop(false); setScale(k); }, html: `${L(SCALES[k][0], SCALES[k][1])}<small>${L(SCALES[k][2], SCALES[k][3])}</small>` }))); paintHud();
 }
-const paintMute = () => { const m = S.mute; $('mute').innerHTML = icon(m ? 'mute' : 'sound'); $('mute').setAttribute('aria-label', m ? L('Turn sound on', 'Nyalakan suara') : L('Mute', 'Matikan suara')); $('mute').setAttribute('aria-pressed', m); Sound.on = !m; };
 const hhmm = t => new Date(t).toLocaleTimeString(LANG === 'id' ? 'id-ID' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 function paintHud() {
-  const a = shownAge(), s = STAGES[stageAt(a)], n = S.needs; $('nm').textContent = S.name; $('age').textContent = ageText(a); $('stage').textContent = L(s[1], s[2]); $('stage').style.background = s[3];
-  for (const k in rings) { rings[k].style.strokeDashoffset = 100 - n[k]; rings[k].style.stroke = n[k] < 20 ? '#e11d48' : n[k] < 40 ? '#f59e0b' : '#38bdf8'; }
-  $('who').setAttribute('aria-label', S.name + ', ' + ageText(a) + '. ' + Object.keys(NEEDS).map(k => L(...NEEDS[k]) + ' ' + Math.round(n[k]) + '%').join(', '));
-  $('clock').innerHTML = icon('clock') + `<span>${hhmm(clockNow())} · ${S.scale === 'real' ? '1x' : L(SCALES[S.scale][0], SCALES[S.scale][1])}</span>`; for (const b of $('scalepop').children) b.setAttribute('aria-pressed', b.dataset.k === S.scale);
+  const a = shownAge(), s = STAGES[stageAt(a)], n = S.needs, full = L(s[1], s[2]) + ', ' + ageLong(a); $('nm').textContent = S.name; $('age').textContent = full;
+  for (const k in rings) { const [c, b, t] = rings[k], v = Math.round(n[k]); c.style.strokeDashoffset = 100 - n[k]; c.style.stroke = v < 20 ? '#e11d48' : v < 40 ? '#f59e0b' : '#0ea5e9'; b.classList.toggle('low', v < 40); b.setAttribute('aria-label', `${t}, ${L(...(NEEDS[k] || COATNAME))} ${v}%`); }
+  $('who').setAttribute('aria-label', `${S.name}, ${full}. ` + L('Open condition', 'Buka kondisi'));
+  $('clock').innerHTML = icon('clock') + `<span>${hhmm(clockNow())}${S.scale === 'real' ? ' · 1x' : '<br>' + L(SCALES[S.scale][0], SCALES[S.scale][1])}</span>`; for (const b of $('scalepop').children) b.setAttribute('aria-pressed', b.dataset.k === S.scale);
 }
 function scalePop(v) { $('scalepop').hidden = !v; $('clock').setAttribute('aria-expanded', v); }
 function setScale(k) { if (k === S.scale) { if (k === 'sandbox') openSheet('settings'); return; } sim = false; if (k === 'sandbox') S.sandAge = S.age; if (k === 'fast') S.simT = Date.now(); S.scale = k; stageWas = stageAt(shownAge()); save(); paintHud(); if (k === 'sandbox') openSheet('settings'); else if (sheet === 'settings') openSheet('settings'); }
 
 /* ---- sheets ---- */
 let sheet = null, sim = false;
-function openSheet(k) { const s = $('sheet'), same = sheet === k && !s.hidden, y = s.scrollTop; sheet = k; s.hidden = !k; document.body.classList.toggle('open', !!k); if (!k) { s.replaceChildren(); return; } openSub(null); scalePop(false); s.replaceChildren(...SHEETS[k]()); s.scrollTop = same ? y : 0; s.style.animation = same ? 'none' : ''; }
+function openSheet(k) { const s = $('sheet'), same = sheet === k && !s.hidden, y = s.scrollTop; sheet = k; s.hidden = !k; s.className = 'sheet card ' + (k || ''); $('steps').hidden = k !== 'adopt'; document.body.classList.toggle('open', !!k); if (!k) { s.replaceChildren(); return; } openSub(null); scalePop(false); s.replaceChildren(...SHEETS[k]()); s.scrollTop = same ? y : 0; s.style.animation = same ? 'none' : ''; }
 const head = t => el('header', {}, el('h2', {}, t), el('button', { class: 'x', html: icon('x'), 'aria-label': L('Close', 'Tutup'), on: () => openSheet(null) }));
 const seg = (opts, cur, f) => el('div', { class: 'seg' }, ...opts.map(([k, t]) => el('button', { 'aria-pressed': String(k === cur), 'data-k': k, on: () => f(k) }, t)));
 const EYE_ID = { 'Ice blue': 'Biru es', 'Brown': 'Cokelat', 'Blue and brown': 'Biru dan cokelat', 'Amber': 'Kuning madu', 'Green': 'Hijau' };
 const eyesRow = (cur, f) => el('div', { class: 'eyes' }, ...Object.keys(EYES).map(n => { const [r, l] = EYES[n]; return el('button', { 'aria-label': L(n, EYE_ID[n]), 'aria-pressed': String(n === cur), on: () => f(n) }, el('i', { style: `background:linear-gradient(90deg,${IRIS[r][1]} 50%,${IRIS[l][1]} 50%)` })); }));
 const setEyes = n => { S.eyes = n; eyeSet = n; paintEyes(); save(); };
-const meter = (k, label, v) => el('div', { class: 'need', html: `${icon(k)}<span>${label}</span><i><b style="width:${v}%;background:${v < 20 ? '#e11d48' : v < 40 ? '#f59e0b' : ''}"></b></i>` });
-const trait = (label, v) => el('div', { class: 'tr', html: `<span>${label}</span><i><b style="width:${v}%"></b></i>` });
 const SCI = [
   ['8-month-old dogs ignore their owner more often than at 5 months, then it passes', 'Anjing umur 8 bulan lebih sering mengabaikan pemiliknya dibanding umur 5 bulan, lalu fase itu lewat', 'Asher et al., Biology Letters 2020', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7280042'],
   ['Breed explains only about 9% of behaviour, so every pup gets its own mix of traits. Husky lines do howl more', 'Ras hanya menjelaskan sekitar 9% perilaku, jadi tiap puppy punya watak sendiri. Garis keturunan Husky memang lebih sering melolong', 'Morrill et al., Science 2022', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9675396'],
   ['Huskies lose interest in fetch fast and prefer to chase', 'Husky cepat bosan main ambil bola dan lebih suka kejar-kejaran', 'American Kennel Club', 'https://www.akc.org/expert-advice/training/how-to-train-a-siberian-husky/'],
   ['They need a lot of exercise, dig, dislike being alone, and blow their coat twice a year', 'Butuh banyak gerak, suka menggali, tidak suka sendirian, dan rontok besar dua kali setahun', 'PDSA', 'https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/puppies-dogs/large-dogs/siberian-husky'],
 ];
+/* the journal's three pages */
+let tab = 'story'; const openJournal = t => { tab = t; openSheet('journal'); };
+const PIC = { home: ['home', 'moved'], howl: ['woo', 'talk', 'howl', 'aHowl', 'come', 'ignore', 'sass'], food: ['ate', 'full', 'hungry'], water: ['drank', 'nodrink', 'thirsty'], spin: ['tail', 'zoom', 'shake'], stick: ['stick', 'leaf', 'aStick'], moon: ['sleep', 'curl', 'dream', 'wake', 'aNap', 'aNap2'], play: ['fetch', 'bored', 'keep', 'bow'], rope: ['tug', 'tugwin', 'tuglose'], brush: ['brush', 'blow'], social: ['chin', 'ears', 'belly', 'chest', 'hello', 'hellolong', 'hellosoft'], bladder: ['pee', 'accident'], star: ['learned', 'stage1', 'stage2', 'stage3', 'bday'] }, picOf = {}; for (const i in PIC) for (const k of PIC[i]) picOf[k] = i;
+const WORD = { // one short word for how a need feels, from low to high
+  food: ['Very hungry', 'Hungry', 'Fine', 'Full', 'Sangat lapar', 'Lapar', 'Cukup', 'Kenyang'], water: ['Very thirsty', 'Thirsty', 'Fine', 'Fresh', 'Sangat haus', 'Haus', 'Cukup', 'Segar'], energy: ['Worn out', 'Sleepy', 'Fine', 'Lively', 'Kelelahan', 'Mengantuk', 'Cukup', 'Segar'], social: ['Lonely', 'Misses you', 'Feels close', 'Very close', 'Kesepian', 'Rindu', 'Senang ditemani', 'Sangat dekat'],
+  mind: ['Very bored', 'Getting bored', 'Content', 'Delighted', 'Sangat bosan', 'Mulai bosan', 'Cukup', 'Senang'], bladder: ['Cannot wait', 'Soon', 'Not yet', 'No need', 'Tidak tahan', 'Sebentar lagi', 'Belum perlu', 'Tidak perlu'], coat: ['Shedding a lot', 'Tangled', 'Tidy', 'Shiny', 'Rontok banyak', 'Kusut', 'Rapi', 'Berkilau'] };
+const LOW = { // the headline when a need is low, and what the player can do about it
+  food: ['needs food', 'butuh makan', 'Feed', 'Beri makan', 'food'], water: ['needs water', 'butuh minum', 'Give water', 'Beri minum', 'water'], mind: ['needs some fun', 'butuh hiburan', 'Play', 'Ajak main', 'play'], coat: ['needs a brush', 'perlu disikat', 'Brush', 'Sikat', 'brush'],
+  social: ['needs you near', 'butuh ditemani', 'Pet', 'Elus', 'pet'], energy: ['needs a nap', 'butuh tidur', 'It will lie down when it is ready.', 'Ia akan merebah sendiri saat siap.'], bladder: ['needs the toilet', 'perlu buang air', 'It will find a spot at the edge.', 'Ia akan mencari tempat di pinggir.'] };
+const needRow = k => { const v = Math.round(S.needs[k]), w = WORD[k], i = v < 20 ? 0 : v < 40 ? 1 : v < 80 ? 2 : 3; return el('li', { class: 'need', html: `${icon(k)}<span>${L(...(NEEDS[k] || COATNAME))}</span><small>${L(w[i], w[i + 4])}</small><i role="img" aria-label="${v}%"><b style="width:${v}%;background:${v < 20 ? '#e11d48' : v < 40 ? '#f59e0b' : ''}"></b></i>` }); };
+const traitRow = (label, v, text) => el('li', { class: 'tr', html: `<span>${label}</span><i role="img" aria-label="${Math.round(v)}%"><b style="width:${v}%"></b></i>${text ? `<small>${text}</small>` : ''}` });
+const three = (v, a, b, c) => v < 45 ? a : v < 72 ? b : c;
+const TABS = {
+  story() {
+    const out = [], today = clockNow(); let day = '', ul; for (const e of S.log) {
+      const d = dayKey(e.t); if (d !== day) { day = d; ul = el('ul', { class: 'log' }); out.push(el('h3', {}, d === dayKey(today) ? L('Today', 'Hari ini') : d === dayKey(today - DAY) ? L('Yesterday', 'Kemarin') : new Date(e.t).toLocaleDateString(LANG === 'id' ? 'id-ID' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })), ul); }
+      const text = phrase(e), box = el('div', {}, el('time', {}, hhmm(e.t)), el('span', {}, text)); if (e.p && album[e.p]) box.append(el('img', { src: album[e.p], alt: L('Photo of ' + S.name, 'Foto ' + S.name), loading: 'lazy' })); ul.append(el('li', {}, el('span', { class: 'dot', html: icon(picOf[e.k] || 'paw') }), box));
+    } return out;
+  },
+  state() {
+    const all = [...Object.keys(NEEDS), 'coat'].sort((a, b) => S.needs[a] - S.needs[b]), low = all.filter(k => Math.round(S.needs[k]) < 40), ok = all.filter(k => !low.includes(k)), out = [];
+    for (const k of low) { const [en, id, a, b, go] = LOW[k]; out.push(el('section', { class: 'want' }, el('h3', {}, S.name + ' ' + L(en, id)), el('ul', {}, needRow(k)), go ? el('button', { class: 'go', 'data-go': go, on: () => { openSheet(null); if (go === 'pet') { setTool(null); hint(L(`Stroke ${S.name} with your finger`, `Usap ${S.name} dengan jari`)); } else if (go !== 'brush' || tool !== 'brush') doAct(go); } }, L(a, b)) : el('p', {}, L(a, b)))); }
+    if (ok.length) out.push(el('h3', {}, low.length ? L('Everything else is fine', 'Yang lain baik-baik saja') : L('All is well', 'Semua baik-baik saja')), el('ul', {}, ...ok.map(needRow))); return out;
+  },
+  self() {
+    const t = S.traits, now = stageAt(shownAge()), from = ['', L('6 months', '6 bulan'), L('2 years', '2 tahun'), L('8.5 years', '8,5 tahun')], n = S.name, b = S.bond;
+    return [el('h3', {}, L('A whole life', 'Perjalanan hidupnya')), el('ol', { class: 'life' }, ...STAGES.map((s, i) => el('li', i === now ? { 'aria-current': 'step', style: 'background:' + s[3] } : {}, el('b', {}, L(s[1] === 'Adolescent' ? 'Teen' : s[1], s[2])), el('span', {}, i === now ? L('now', 'sekarang') : i < now ? L('done', 'lewat') : from[i])))),
+      el('h3', {}, L('What ' + n + ' is like', 'Seperti apa ' + n)), el('ul', {},
+        traitRow(L('Trust in you', 'Percaya padamu'), b, b < 25 ? L('You have only just met. It grows each time you care.', 'Baru kenal. Tumbuh setiap kali kamu merawatnya.') : b < 60 ? L('Getting used to you, and looks for you more often.', 'Mulai terbiasa, dan makin sering mencarimu.') : L('You are family now.', 'Kamu sudah jadi keluarganya.')),
+        traitRow(L('Talkative', 'Cerewet'), t.vocal * 100, three(t.vocal * 100, L('Quiet for a Husky.', 'Tergolong pendiam untuk Husky.'), L('Comments on things now and then.', 'Sesekali ikut berkomentar.'), L('Prefers a long “woo” to a bark.', 'Lebih sering mengobrol “woo” daripada menggonggong.'))),
+        traitRow(L('Energetic', 'Enerjik'), t.energy * 100, three(t.energy * 100, L('Happy to take it slow.', 'Senang bergerak santai.'), L('Plays hard, then rests.', 'Main sungguhan, lalu istirahat.'), L('Needs a lot of movement and bursts into runs.', 'Butuh banyak gerak dan suka mendadak lari.'))),
+        traitRow(L('Stubborn', 'Keras kepala'), t.stubborn * 100, three(t.stubborn * 100, L('Listens rather easily.', 'Cukup mudah menurut.'), L('Asks why first, sometimes.', 'Kadang bertanya dulu untuk apa.'), L('Bargains before doing as asked.', 'Sering menawar dulu sebelum menurut.'))),
+        traitRow(L('Prey drive', 'Naluri memburu'), t.prey * 100, three(t.prey * 100, L('Lets most butterflies pass.', 'Kebanyakan kupu-kupu dibiarkan lewat.'), L('Turns at every rustle.', 'Menoleh setiap ada yang berdesir.'), L('Butterflies and moving grass are hard to ignore.', 'Kupu-kupu dan rumput bergerak sulit diabaikan.')))),
+      el('h3', {}, L('Words ' + n + ' knows', 'Kata yang dipahami ' + n)), el('ul', {}, ...SUB.call.map(([k, , en, id]) => traitRow(L(en, id), (S.skill[k] || 0) * 100)))];
+  },
+};
+const fresh = { step: 1, sex: 'm', eyes: 'Ice blue', name: 'Koda' }; // the puppy being chosen
 const SHEETS = {
   journal() {
-    const t = S.traits, log = el('ul', { id: 'log' }); let day = ''; for (const e of S.log) { const d = new Date(e.t).toLocaleDateString(LANG === 'id' ? 'id-ID' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); if (d !== day) { day = d; log.append(el('li', { class: 'day' }, d)); } log.append(el('li', {}, el('time', {}, hhmm(e.t)), el('span', {}, phrase(e)))); }
-    return [head(L(S.name + '’s journal', 'Jurnal ' + S.name)), ...Object.keys(NEEDS).map(k => meter(k, L(...NEEDS[k]), S.needs[k])), meter('coat', L('Coat', 'Bulu'), S.needs.coat), el('h3', {}, L('Words ' + S.name + ' knows', 'Kata yang dipahami ' + S.name)), ...SUB.call.map(([k, , en, ind]) => trait(L(en, ind), (S.skill[k] || 0) * 100)), el('h3', {}, L('Latest', 'Terbaru')), log, el('h3', {}, L('Who ' + S.name + ' is', 'Watak ' + S.name)), trait(L('Trust in you', 'Percaya padamu'), S.bond), trait(L('Talkative', 'Cerewet'), t.vocal * 100), trait(L('Energetic', 'Enerjik'), t.energy * 100), trait(L('Stubborn', 'Keras kepala'), t.stubborn * 100), trait(L('Prey drive', 'Naluri memburu'), t.prey * 100)];
+    const tabs = [['story', 'Story', 'Cerita'], ['state', 'Condition', 'Kondisi'], ['self', 'Character', 'Watak']];
+    return [head(L(S.name + '’s journal', 'Jurnal ' + S.name)), el('nav', { class: 'tabs', 'aria-label': L('Journal sections', 'Bagian jurnal') }, ...tabs.map(([k, a, b]) => el('button', { 'aria-pressed': String(k === tab), 'data-k': k, on: () => { tab = k; openSheet('journal'); $('sheet').scrollTop = 0; } }, L(a, b)))), ...TABS[tab]()];
   },
   settings() {
-    const box = S.scale === 'sandbox', faces = [['neutral', 'Neutral', 'Biasa'], ['happy', 'Happy', 'Senang'], ['curious', 'Curious', 'Penasaran'], ['sleepy', 'Sleepy', 'Mengantuk']], out = [head(L('Settings', 'Pengaturan'))];
+    const box = S.scale === 'sandbox', faces = [['neutral', 'Neutral', 'Biasa'], ['happy', 'Happy', 'Senang'], ['curious', 'Curious', 'Penasaran'], ['sleepy', 'Sleepy', 'Mengantuk']], out = [head(L('Settings', 'Pengaturan'))]; out.push(el('h3', {}, L('Sound', 'Suara')), seg([['on', L('On', 'Nyala')], ['off', L('Off', 'Mati')]], S.mute ? 'off' : 'on', k => { S.mute = k === 'off'; Sound.on = !S.mute; Sound.boot(); save(); openSheet('settings'); }));
     out.push(el('h3', {}, L('Time', 'Waktu')), seg(Object.keys(SCALES).map(k => [k, L(SCALES[k][0], SCALES[k][1])]), S.scale, setScale), el('p', {}, L(SCALES[S.scale][2], SCALES[S.scale][3])));
     if (box) { const lab = el('b', { id: 'sandl' }, ageText(S.sandAge)), r = el('input', { type: 'range', id: 'slider', min: '0', max: '15', step: '0.05', 'aria-label': L('Age in years', 'Umur dalam tahun') }); r.value = S.sandAge; r.addEventListener('input', () => { sim = false; S.sandAge = +r.value; lab.textContent = ageText(S.sandAge); $('sim').setAttribute('aria-pressed', 'false'); paintHud(); }); out.push(lab, r, el('button', { id: 'sim', class: 'wide', 'aria-pressed': String(sim), on: e => { if (!sim && S.sandAge >= 15) S.sandAge = 0; sim = !sim; e.currentTarget.setAttribute('aria-pressed', sim); } }, L('Simulate time', 'Jalankan waktu'))); }
     out.push(el('h3', {}, L('Try an expression', 'Coba ekspresi')), seg(faces.map(([k, a, b]) => [k, L(a, b)]), pinned ? expression : '', k => { pinned = k !== 'neutral'; pet.last = -99; setExpression(k); openSheet('settings'); }));
@@ -987,30 +1066,38 @@ const SHEETS = {
     const nm = el('input', { type: 'text', id: 'setname', maxlength: '14', autocomplete: 'off' }); nm.value = S.name; nm.addEventListener('change', () => { S.name = nm.value.trim() || S.name; nm.value = S.name; save(); paintHud(); }); out.push(el('label', { for: 'setname' }, L('Name', 'Nama')), nm);
     out.push(el('h3', {}, L('Language', 'Bahasa')), seg([['en', 'English'], ['id', 'Indonesia']], LANG, k => { LANG = S.lang = k; save(); buildHud(); openSheet('settings'); }));
     const msg = el('p', { role: 'status' }), inp = el('input', { type: 'text', autocomplete: 'off', 'aria-label': L('Backup code', 'Kode cadangan'), placeholder: L('Paste a backup code', 'Tempel kode cadangan') });
-    out.push(el('h3', {}, L('Backup', 'Cadangan')), el('p', {}, L(S.name + ' lives in this browser only. Keep a code somewhere safe to move or restore.', S.name + ' hanya tersimpan di browser ini. Simpan kodenya di tempat aman untuk memindahkan atau memulihkan.')), el('button', { class: 'wide', on: async () => { save(); const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(c); msg.textContent = L('Code copied.', 'Kode tersalin.'); } catch (e) { inp.value = c; inp.select(); msg.textContent = L('Copy the code from the box.', 'Salin kode dari kotak.'); } } }, L('Copy backup code', 'Salin kode cadangan')), el('div', { style: 'height:8px' }), inp, el('div', { style: 'height:8px' }), el('button', { class: 'wide', id: 'restore', on: () => { try { const o = JSON.parse(decodeURIComponent(escape(atob(inp.value.trim())))); if (o.v !== 1 || !o.needs || !o.traits || !o.name) throw 0; S = tidy(o); store.set(SIM.save, S); location.reload(); } catch (e) { msg.textContent = L('That code does not work. Check that all of it was copied.', 'Kode itu tidak cocok. Pastikan semuanya tersalin.'); } } }, L('Restore from code', 'Pulihkan dari kode')), msg);
+    out.push(el('h3', {}, L('Backup', 'Cadangan')), el('p', {}, L(S.name + ' lives in this browser only. Keep a code somewhere safe to move or restore. Journal photos are not part of the code.', S.name + ' hanya tersimpan di browser ini. Simpan kodenya di tempat aman untuk memindahkan atau memulihkan. Foto jurnal tidak ikut di dalam kode.')), el('button', { class: 'wide', on: async () => { save(); const c = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try { await navigator.clipboard.writeText(c); msg.textContent = L('Code copied.', 'Kode tersalin.'); } catch (e) { inp.value = c; inp.select(); msg.textContent = L('Copy the code from the box.', 'Salin kode dari kotak.'); } } }, L('Copy backup code', 'Salin kode cadangan')), el('div', { style: 'height:8px' }), inp, el('div', { style: 'height:8px' }), el('button', { class: 'wide', id: 'restore', on: () => { try { const o = JSON.parse(decodeURIComponent(escape(atob(inp.value.trim())))); if (o.v !== 1 || !o.needs || !o.traits || !o.name) throw 0; S = tidy(o); store.set(SIM.save, S); location.reload(); } catch (e) { msg.textContent = L('That code does not work. Check that all of it was copied.', 'Kode itu tidak cocok. Pastikan semuanya tersalin.'); } } }, L('Restore from code', 'Pulihkan dari kode')), msg);
     out.push(el('h3', {}, L('What the behaviour is based on', 'Dasar ilmiah perilakunya')), el('ul', { id: 'sci' }, ...SCI.map(s => el('li', {}, L(s[0], s[1]) + '. ', el('a', { href: s[3], target: '_blank', rel: 'noopener' }, s[2])))));
     if (window.CLASSIC) out.push(el('p', {}, el('a', { href: window.CLASSIC }, L('Open the first VirtuPet version', 'Buka VirtuPet versi pertama'))));
-    let armed = false; out.push(el('h3', {}, L('Start over', 'Mulai dari awal')), el('button', { class: 'wide', id: 'reset', on: e => { if (!armed) { armed = true; e.currentTarget.textContent = L(`Really say goodbye to ${S.name}? Tap again`, `Yakin berpisah dengan ${S.name}? Ketuk sekali lagi`); e.currentTarget.style.background = '#fda4af'; return; } homed = false; store.del(SIM.save); location.reload(); } }, L('New puppy', 'Puppy baru'))); return out;
+    let armed = false; out.push(el('h3', {}, L('Start over', 'Mulai dari awal')), el('button', { class: 'wide', id: 'reset', on: e => { if (!armed) { armed = true; e.currentTarget.textContent = L(`Really say goodbye to ${S.name}? Tap again`, `Yakin berpisah dengan ${S.name}? Ketuk sekali lagi`); e.currentTarget.style.background = '#fda4af'; return; } homed = false; clearAlbum(); store.del(SIM.save); location.reload(); } }, L('New puppy', 'Puppy baru'))); return out;
   },
   adopt() {
-    const old = oldPuppy(), o = { sex: 'm', eyes: 'Ice blue' }; const nm = el('input', { type: 'text', id: 'newname', maxlength: '14', autocomplete: 'off' }); nm.value = 'Koda'; const sx = el('div'), ey = el('div'), draw = () => { sx.replaceChildren(seg([['m', L('Boy', 'Jantan')], ['f', L('Girl', 'Betina')]], o.sex, k => { o.sex = k; draw(); })); ey.replaceChildren(eyesRow(o.eyes, n => { o.eyes = n; eyeSet = n; paintEyes(); draw(); })); }; draw();
-    const out = [el('h2', {}, L('Your Husky is here', 'Husky-mu sudah datang'))]; if (old) out.push(el('p', {}, L(`${old.name}, ${ageText(old.age)} old, still lives in the first VirtuPet on this device. ${old.name} can move here with the same age, bond and personality. The old home stays as it is.`, `${old.name}, umur ${ageText(old.age)}, masih tinggal di VirtuPet pertama di perangkat ini. ${old.name} bisa pindah ke sini dengan umur, kedekatan, dan watak yang sama. Rumah lamanya tetap ada.`)), el('button', { class: 'go', id: 'moveold', on: () => settle({ ...old }, true) }, L(`Bring ${old.name} here`, `Ajak ${old.name} ke sini`)), el('h3', {}, L('Or raise a new puppy', 'Atau besarkan puppy baru')));
-    else out.push(el('p', {}, L('Eight weeks old, and with a mind of its own. What will you call your puppy?', 'Umurnya delapan minggu dan sudah punya kemauan sendiri. Siapa namanya?')));
-    out.push(el('label', { for: 'newname' }, L('Name', 'Nama')), nm, el('label', {}, L('Sex', 'Kelamin')), sx, el('label', {}, L('Eye colour', 'Warna mata')), ey, el('button', { class: 'go', id: 'bring', on: () => settle({ name: nm.value.trim() || 'Koda', ...o }) }, L('Bring home', 'Bawa pulang')));
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; if (window.CLASSIC && ios && !app) out.push(el('p', {}, L('Tip: tap Share, then Add to Home Screen, and open it from there first. Safari keeps the two apart.', 'Saran: ketuk Bagikan, lalu Tambah ke Layar Utama, dan buka dari sana dulu. Safari menyimpan data keduanya terpisah.'))); return out;
+    const old = oldPuppy(), o = fresh, to = n => () => { o.step = n; openSheet('adopt'); $('sheet').scrollTop = 0; }, next = n => el('button', { class: 'go', id: 'next', on: to(n) }, L('Next', 'Lanjut'));
+    $('steps').replaceChildren(...(o.step > 1 ? [el('button', { class: 'card', id: 'back', html: icon('back'), 'aria-label': L('Back', 'Kembali'), on: to(o.step - 1) })] : []), el('div', { role: 'img', 'aria-label': L(`Step ${o.step} of 3`, `Langkah ${o.step} dari 3`) }, ...[1, 2, 3].map(i => el('i', { class: i <= o.step ? 'on' : '' }))));
+    Object.assign(view, o.step === 2 ? { head: .8, dolly: innerHeight < 720 ? .66 : .50 } : { head: 0, dolly: innerHeight < 720 ? .92 : .76 });
+    if (o.step === 2) return [el('h2', {}, L('What colour are the eyes?', 'Apa warna matanya?')), el('p', { role: 'status' }, el('b', {}, L(o.eyes, EYE_ID[o.eyes]))), eyesRow(o.eyes, n => { o.eyes = n; eyeSet = n; paintEyes(); openSheet('adopt'); }), next(3)];
+    if (o.step === 3) {
+      const nm = el('input', { type: 'text', id: 'newname', maxlength: '14', autocomplete: 'off', enterkeyhint: 'done' }), ideas = el('div', { class: 'seg ideas', role: 'group', 'aria-label': L('Name ideas', 'Saran nama') }), go = el('button', { class: 'go', id: 'bring', on: () => settle({ name: nm.value.trim() || 'Koda', sex: o.sex, eyes: o.eyes }) }); nm.value = o.name;
+      const draw = () => { ideas.replaceChildren(...['Koda', 'Yuki', 'Nanuk', L('Snow', 'Salju')].map(n => el('button', { 'aria-pressed': String(n === nm.value.trim()), on: () => { o.name = nm.value = n; draw(); } }, n))); go.textContent = L(`Bring ${nm.value.trim() || 'your puppy'} home`, `Bawa ${nm.value.trim() || 'puppy'} pulang`); }; nm.addEventListener('input', () => { o.name = nm.value; draw(); }); nm.addEventListener('keydown', e => { if (e.key === 'Enter') nm.blur(); }); draw();
+      return [el('h2', {}, el('label', { for: 'newname' }, L('What is the name?', 'Siapa namanya?'))), nm, ideas, go];
+    }
+    const out = []; if (old) out.push(el('section', { class: 'want' }, el('h3', {}, L(`${old.name} can move here`, `${old.name} bisa pindah ke sini`)), el('p', {}, L(`${ageLong(old.age)} old, with the same bond and personality. The old home on this device stays as it is.`, `Umur ${ageLong(old.age)}, dengan kedekatan dan watak yang sama. Rumah lamanya di perangkat ini tetap ada.`)), el('button', { class: 'go', id: 'moveold', on: () => settle({ ...old }, true) }, L(`Bring ${old.name} here`, `Ajak ${old.name} ke sini`))), el('h2', {}, L('Or raise a new puppy', 'Atau besarkan puppy baru')));
+    else out.push(el('h2', {}, L('Meet your Husky puppy', 'Ini puppy Husky-mu')));
+    out.push(el('p', {}, L('Eight weeks old, with a mind of its own. It grows as fast as a real dog, from puppy to old age.', 'Umurnya delapan minggu dan sudah punya kemauan sendiri. Ia tumbuh secepat anjing asli, dari puppy sampai tua.')), seg([['m', L('Boy', 'Jantan')], ['f', L('Girl', 'Betina')]], o.sex, k => { o.sex = k; openSheet('adopt'); }), next(2));
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; if (window.CLASSIC && ios && !app) out.push(el('p', { class: 'tip' }, L('Tip: tap Share, then Add to Home Screen, and open it from there first. Safari keeps the two apart.', 'Saran: ketuk Bagikan, lalu Tambah ke Layar Utama, dan buka dari sana dulu. Safari menyimpan data keduanya terpisah.'))); return out;
   },
 };
-function settle(o, moved) { Sound.boot(); S = tidy(newborn({ ...o, ...(moved ? { skill: undefined } : {}) })); homed = true; eyeSet = S.eyes; paintEyes(); openSheet(null); $('hud').hidden = false; buildHud(); stageWas = stageAt(S.age); wantAge(S.age); if (moved) journal('moved', {}, 'good'); act('first', firstMeet, 4); save(); }
+function settle(o, moved) { Sound.boot(); clearAlbum(); reset(); S = tidy(newborn({ ...o, ...(moved ? { skill: undefined } : {}) })); homed = true; eyeSet = S.eyes; paintEyes(); openSheet(null); $('hud').hidden = false; buildHud(); stageWas = stageAt(S.age); wantAge(S.age); if (moved) journal('moved', {}, 'good'); act('first', firstMeet, 4); save(); }
 const tidy = o => { const n = newborn({}); return { ...n, ...o, needs: { ...n.needs, ...o.needs }, traits: { ...n.traits, ...o.traits }, skill: { ...n.skill, ...(o.skill || (o.age > .5 ? { come: .6, sit: .7, paw: .5, howl: .5 } : {})) }, train: o.train && o.train.n ? o.train : n.train, name: String(o.name).slice(0, 14), age: clamp(+o.age || SIM.startAge, 0, 15), eyes: EYES[o.eyes] ? o.eyes : 'Ice blue', scale: SCALES[o.scale] ? o.scale : 'real', log: Array.isArray(o.log) ? o.log.slice(0, 90) : [] }; };
-$('who').onclick = $('book').onclick = $('bubble').onclick = () => openSheet(sheet === 'journal' ? null : 'journal'); $('gear').onclick = () => openSheet(sheet === 'settings' ? null : 'settings'); $('mute').onclick = () => { S.mute = !S.mute; paintMute(); Sound.boot(); save(); }; $('clock').onclick = () => scalePop($('scalepop').hidden);
+$('who').onclick = () => openJournal('state'); $('bubble').onclick = () => openJournal('story'); $('gear').onclick = () => openSheet(sheet === 'settings' ? null : 'settings'); $('clock').onclick = () => scalePop($('scalepop').hidden);
 renderer.domElement.addEventListener('pointerdown', () => { if (homed) { if (sheet) openSheet(null); scalePop(false); if (subOpen) openSub(null); } });
 
 /* =====================================================================
    16. MAIN: build the dog, follow it with the camera, run the clock
    ===================================================================== */
-let homed = false, stageWas = 0, zoom = 1, fit = 1, saveT = 5, lift = 0, flyT = 8, lightT = 0, sweat = 0; const focusAt = V(0, .4, 0), tgt = V(0, 0, 0);
+let homed = false, stageWas = 0, zoom = 1, fit = 1, saveT = 5, lift = 0, slide = 0, flyT = 8, lightT = 0, sweat = 0; const focusAt = V(0, .4, 0), tgt = V(0, 0, 0);
 function wantAge(a) { if (Math.abs(a - ageInYears) > 1e-6) updateAge(a); }
-function frame() { const w = innerWidth, h = innerHeight, land = h < 480; renderer.setPixelRatio(pixel); renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, 0, land ? 0 : h * lerp(.035, w < 700 ? .27 : .035, lift), w, h); cam.updateProjectionMatrix(); return Math.max(1, .70 / cam.aspect); }
+function frame() { const w = innerWidth, h = innerHeight, land = h < 480; renderer.setPixelRatio(pixel); renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, aside(w) * slide, land ? 0 : h * lerp(.035, w < 700 ? .27 : .035, lift), w, h); cam.updateProjectionMatrix(); return Math.max(1, .70 / cam.aspect); }
 /* age, needs and calendar */
 function clockwork(dt) {
   const fast = S.scale === 'fast', box = S.scale === 'sandbox', h = dt * (fast ? SIM.fast : 1) / 3600; live(h); S.age = Math.min(15, S.age + (fast ? h / 24 * SIM.fastYearsPerDay : dt * 1000 / YEAR)); if (fast) S.simT += dt * 1000 * SIM.fast; else S.simT = Date.now();
@@ -1018,10 +1105,14 @@ function clockwork(dt) {
   const a = shownAge(); if (box) { if (Math.abs(a - ageInYears) > .002) wantAge(lerp(ageInYears, a, Math.min(1, dt * 10))); } else if (Math.abs(a - ageInYears) > .0016) wantAge(a);
   if (!box) { const s = stageAt(a); if (s > stageWas) journal('stage' + s, {}, 'good'); stageWas = s; const y = Math.floor(a); if (y > (S.bday ?? Math.floor(a))) journal('bday', { y }, 'good'); S.bday = y; }
 }
+/* polygonOffset pushes the lawn back by more world units the farther the camera is, until the soil below shows through. A near plane that grows with distance keeps that push the same */
+const nearFor = d => .05 * Math.max(1, (d / 5.5) ** 2);
+/* in landscape, sheets sit at the side and the dog moves over */
+const aside = w => innerHeight < 480 || w > 700 ? Math.min(.2 * w, 190) : 0;
 function follow(dt) {
-  const up = sheet ? 1 : 0; if (Math.abs(up - lift) > .002) { lift += (up - lift) * (1 - Math.exp(-dt * 7)); cam.view.offsetY = innerHeight < 480 ? 0 : innerHeight * lerp(.035, innerWidth < 700 ? .27 : .035, lift); cam.updateProjectionMatrix(); } // an open sheet lifts the dog into view
+  const up = sheet === 'journal' ? 1.22 : sheet ? 1 : subOpen ? (innerHeight < 720 ? .85 : .42) : 0, side = sheet ? 1 : 0; if (Math.abs(side - slide) > .002) { slide += (side - slide) * (1 - Math.exp(-dt * 7)); cam.view.offsetX = aside(innerWidth) * slide; cam.updateProjectionMatrix(); } if (Math.abs(up - lift) > .002) { lift += (up - lift) * (1 - Math.exp(-dt * 7)); cam.view.offsetY = innerHeight < 480 ? 0 : innerHeight * lerp(.035, innerWidth < 700 ? .27 : .035, lift); cam.updateProjectionMatrix(); } // an open sheet lifts the dog into view
   const g = clamp((P.size - .4) / .6, 0, 1), k = 1 - Math.exp(-dt * 3.2), f = view.follow, low = body.pose === 'curl' || body.pose === 'rest' ? .75 : 1; tgt.set(body.x * f + view.ox, lerp(.26, .62, g) * low + body.jump * .3, body.z * f + view.oz); if (view.head) tgt.lerp(joint.head.getWorldPosition(V()), view.head);
-  const z = lerp(.60, 1, g) * view.dolly * (1 + .12 * lift), nz = lerp(zoom, z, 1 - Math.exp(-dt * 2.6)); cam.position.sub(ctl.target).multiplyScalar(nz / zoom); zoom = nz; ctl.target.lerp(tgt, k); cam.position.add(ctl.target); ctl.update(); if (cam.position.y < .05) cam.position.y = .05;
+  const z = lerp(.60, 1, g) * view.dolly * (1 + .12 * lift), nz = lerp(zoom, z, 1 - Math.exp(-dt * 2.6)); cam.position.sub(ctl.target).multiplyScalar(nz / zoom); zoom = nz; ctl.target.lerp(tgt, k); cam.position.add(ctl.target); ctl.update(); if (cam.position.y < .05) cam.position.y = .05; const nr = nearFor(cam.position.distanceTo(ctl.target)); if (Math.abs(nr / cam.near - 1) > .02) { cam.near = nr; cam.updateProjectionMatrix(); }
 }
 /* the sun follows the dog in whole shadow-map texels. Sliding by fractions would make every shadow edge crawl */
 const sunZ = V(), sunR = V(), sunU = V(), sunP = V(); function aimSun() { const s = (key.shadow.camera.right - key.shadow.camera.left) / key.shadow.mapSize.x; sunZ.set(sunX, 4.2, 3.2).normalize(); sunR.set(0, 1, 0).cross(sunZ).normalize(); sunU.crossVectors(sunZ, sunR); sunP.set(body.x, 0, body.z); const a = sunP.dot(sunR), b = sunP.dot(sunU); sunP.addScaledVector(sunR, Math.round(a / s) * s - a).addScaledVector(sunU, Math.round(b / s) * s - b); key.target.position.copy(sunP); key.position.set(sunP.x + sunX, sunP.y + 4.2, sunP.z + 3.2); }
@@ -1034,7 +1125,7 @@ function tick(dt) {
   if (brain.face === 'pant' && (sweat -= dt) < 0) { sweat = .75; Sound.pant(); }
   if ((flyT -= dt) < 0) { const night = isNight(); if (fly.on && (night || (brain.id !== 'stalk' && chance(.5)))) { fly.on = false; flyT = rand(12, 30); } else if (!night && !fly.on) { fly.on = true; fly.p.set(...pick([[-3.6, 1.4, 1], [3.6, 1.3, -.5], [.5, 1.5, -3.6]])); prop.wingM.color.set(pick(['#fbbf24', '#f4a2b8', '#93c5fd', '#ffffff'])); flyT = rand(18, 40); } else flyT = 10; }
   if ((lightT -= dt) < 0) { lightT = .2; setHour(homed ? hourNow() : 10); } aimSun();
-  if (homed) { if ((hudT -= dt) < 0) { hudT = .5; paintHud(); } if ((saveT -= dt) < 0) { saveT = 5; save(); } if (bubbleT > 0 && (bubbleT -= dt) <= 0) $('bubble').classList.add('off'); }
+  if (homed) { if ((hudT -= dt) < 0) { hudT = .5; paintHud(); } if ((saveT -= dt) < 0) { saveT = 5; save(); } if (bubbleT > 0 && (bubbleT -= dt) <= 0) lastLine(); photoTick(dt); }
   renderer.render(scene, cam);
 }
 /* coming back after a while */
@@ -1051,7 +1142,7 @@ async function start() {
   const saved = store.get(SIM.save); if (saved && saved.needs && saved.traits) { S = tidy(saved); homed = true; if (S.lang) LANG = S.lang; } else S = newborn({}); eyeSet = S.eyes; updateAge(shownAge()); paintEyes(); stageWas = stageAt(shownAge());
   fit = frame(); addEventListener('resize', () => { const f = frame(); cam.position.sub(ctl.target).multiplyScalar(f / fit).add(ctl.target); fit = f; });
   zoom = lerp(.60, 1, clamp((P.size - .4) / .6, 0, 1)); ctl.target.set(0, .4, 0); cam.position.copy(V(.62, .30, 1).normalize().multiplyScalar(5.0 * fit * zoom)).add(ctl.target); body.yaw = .35;
-  if (homed) { $('hud').hidden = false; buildHud(); comeBack(Math.max(0, Date.now() - (S.last || Date.now()))); save(); } else { openSheet('adopt'); lift = .99; }
+  if (homed) { $('hud').hidden = false; buildHud(); comeBack(Math.max(0, Date.now() - (S.last || Date.now()))); save(); } else { openSheet('adopt'); lift = .99; slide = 1; fit = frame(); }
   let hid = 0; const leave = () => { if (homed) save(); hid = Date.now(); }, back = () => { if (hid && homed) comeBack(Date.now() - hid); hid = 0; Sound.boot(); }; document.addEventListener('visibilitychange', () => document.hidden ? leave() : back()); addEventListener('pagehide', () => { if (homed) save(); }); // iOS closes pages without warning, so save early
   await warmUp();
   window.__h = { tick, cam, ctl, body, joint, P, X, A, voice, brain, view, act, DO, serve, throwBall, command, tug_, tug, reunion, greet, mind: mind_, guard, perf, aimSun, key, prim, sculpt, get pixel() { return pixel; }, fly, prop, HOLD, pet, zones, ball, renderer, scene, journal, live, catchUp, comeBack, weights: weights_, SIM, doAct, setScale, get S() { return S; }, get T() { return T0; }, get expression() { return expression; }, get tool() { return tool; }, updateAge, LINES, setHour, bits, THREE };

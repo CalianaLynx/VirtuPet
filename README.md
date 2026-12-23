@@ -5,7 +5,7 @@ Virtual pet yang realistis. Ras pertama: Siberian Husky, dari puppy 8 minggu sam
 Mainkan: https://calianalynx.github.io/VirtuPet/
 
 - `app/page.html` halaman dan gaya tampilan; `app/src/` kode, digabung berurutan menurut nomor berkas:
-  `10-model` bentuk dan warna Husky, `20-motion` pose dan langkah, `30-world` padang rumput dan benda, `40-sound` suara Web Audio, `50-life` kebutuhan, umur, simpanan, `60-brain` perilaku dan jurnal, `70-touch` elus dan sikat, `80-ui` tampilan, `90-main` kamera dan putaran utama.
+  `10-model` bentuk dan warna Husky, `20-motion` pose dan langkah, `30-world` padang rumput dan benda, `40-sound` suara Web Audio, `50-life` kebutuhan, umur, simpanan, `60-brain` perilaku dan jurnal, `70-touch` elus dan sikat, `75-photos` foto jurnal, `80-ui` tampilan, `90-main` kamera dan putaran utama.
 - `docs/` hasil jadi yang ditayangkan GitHub Pages. Jangan diedit langsung.
 - `dist/husky.html` satu file HTML mandiri (Three.js dari CDN).
 - `classic/` versi pertama. Masih bisa dibuka di `/classic/`, dan datanya tidak disentuh.
@@ -15,4 +15,4 @@ Setelah mengubah kode: `npm install`, `npm run build`, `npm test`, lalu commit.
 
 Hal yang sering diubah ditandai `<<<` di kode: `CONFIG` di `10-model.js`, `SIM` di `50-life.js` (kecepatan waktu dan tumbuh), dan bobot perilaku `weights_` di `60-brain.js`.
 
-Data pemain tersimpan di perangkatnya sendiri. Kode cadangan ada di Pengaturan.
+Data pemain tersimpan di perangkatnya sendiri. Kode cadangan ada di Pengaturan (foto jurnal tidak ikut).
