@@ -24,7 +24,6 @@ const POSES = {
   tug:    { dr: .30, df: .26, fz: .18, hz: .02, nk: .22, hd: -.10, sz: -.07 },
   lens:   { nk: .10, hd: -.10, sz: .05 },
 };
-const NOSEDOWN = new Set(['eat', 'sniff']); // a grown dog has a smaller head on longer legs, so the chest dips a little more to bring the nose to the bowl
 const body = { pose: 'stand', cur: { ...POSE0 }, rate: 5, x: 0, z: 0, yaw: .4, v: 0, turn: 0, phase: 0, jump: 0, vy: 0, dig: 0, dream: 0, chew: 0, shake: 0, heli: 0, gaze: null, gz: [0, 0], roll: 0, step: 0 };
 const voice = { jaw: 0, t: 9, syl: [], shaking: 0 };
 const A = { breath: 0, wag: 0, blinkT: 2, blink: -1, look: [0, 0, 0], lookTo: [0, 0, 0], lookT: 2, ear: { L: [0, 0], R: [0, 0] }, earT: 1.5, bob: 0 };
@@ -47,7 +46,7 @@ function solveLeg(names, rest, S, th, paw, flat, bend) { // S: shoulder or hip [
 const LEGS = [['fL', 'arm', 'L', 1], ['fR', 'arm', 'R', 1], ['hL', 'leg', 'L', -1], ['hR', 'leg', 'R', -1]].map(([id, n, s, bend]) => { const N = [n + 'U' + s, n + 'L' + s, n + 'P' + s, 'paw' + id[0].toUpperCase() + s]; return { id, bend, N, rest: N.map(k => REST[k]), front: n === 'arm', s: s === 'L' ? 1 : -1 }; });
 
 function animate(dt) {
-  blendFace(dt); const sp = CONFIG.speed, c = body.cur, k = 1 - Math.exp(-dt * body.rate), T = POSES[body.pose]; for (const n in c) c[n] += (((T[n] || 0) + (n === 'df' && NOSEDOWN.has(body.pose) ? P.dip : 0)) * (n === 'bend' || n === 'rl' ? body.side || 1 : 1) - c[n]) * k;
+  blendFace(dt); const sp = CONFIG.speed, c = body.cur, k = 1 - Math.exp(-dt * body.rate), T = POSES[body.pose]; for (const n in c) c[n] += ((T[n] || 0) * (n === 'bend' || n === 'rl' ? body.side || 1 : 1) - c[n]) * k;
   A.breath += dt * P.breath * X.breath * sp.breath * 1.35; A.wag += dt * P.wag * X.wagS * sp.tail * (1 + body.heli * .8); A.bob += dt * 7.5;
   const vl = body.v / P.size, down = Math.max(c.dr, c.df); body.phase = (body.phase + dt * (vl > .02 ? gaitHz(vl) : Math.min(1.6, Math.abs(body.turn) * 1.1))) % 1; const swing = Math.min(1, Math.abs(body.turn) * .9), run = smoothstep(vl, 1.9, 2.5);
   // the voice: jaw follows the syllables
