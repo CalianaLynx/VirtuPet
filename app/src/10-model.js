@@ -8,8 +8,8 @@ const CONFIG = {
   eyeScale: 1.0,             // <<< EYE SCALE: overall size of both eyes (age multiplies this)
   outline: 0.0022,           // <<< OUTLINE THICKNESS: ink width, relative to distance from camera
   outlineColor: '#1A1D24',
-  toonThresholds: [0.02, 0.42], // <<< CEL-SHADING THRESHOLDS: N·L where shadow->mid and mid->light switch
-  toonLevels: [0.0, 0.62, 1.0], // brightness of the three bands (shadow is filled by the sky light)
+  toonThresholds: [0.02, 0.20], // <<< CEL-SHADING THRESHOLDS: N·L where shadow->mid and mid->light switch
+  toonLevels: [0.0, 0.70, 1.0], // brightness of the three bands (shadow is filled by the sky light)
   rim: 0.30,                 // strength of the stylised rim highlight
   speed: { breath: 1, tail: 1, ears: 1, blink: 1 }, // <<< ANIMATION SPEEDS: multipliers over the age curves
   simulate: { young: 0.16, grown: 0.55 }, // years per second while "Simulate Time" runs (below / above age 2)
@@ -108,7 +108,7 @@ const FUR = new Skin(), PLUME = new Skin();
 function tuft(p, dir, len, wid, reg, curl = .35, flat = .42) {
   const r = snap(p.clone()), n = grad(r), w = weights(r), d = dir.clone().addScaledVector(n, -dir.dot(n)).normalize(), side = V().crossVectors(d, n).normalize(), base = r.clone().addScaledVector(n, -wid * .30), rings = 7, K = 8, idx = [];
   for (let i = 0; i <= rings; i++) { const t = i / rings, c = base.clone().addScaledVector(d, len * t).addScaledVector(n, len * (.42 * t - curl * t * t)), k = wid * (i === rings ? .001 : Math.pow(1 - t, .72) * (.80 + .55 * t)); idx.push([]);
-    for (let j = 0; j < K; j++) { const a = j / K * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), q = c.clone().addScaledVector(side, x * k).addScaledVector(n, y * k * flat); const nn = side.clone().multiplyScalar(x * .38).addScaledVector(n, y > -.2 ? 1.1 + y * .4 : y).addScaledVector(d, .18 * t).normalize(); idx[i].push(FUR.vert(q, nn, w, { root: base, reg, uv: [0, t] })); } }
+    for (let j = 0; j < K; j++) { const a = j / K * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), q = c.clone().addScaledVector(side, x * k).addScaledVector(n, y * k * flat); const nn = side.clone().multiplyScalar(x * .38).addScaledVector(n, y > -.2 ? 1.1 + y * .4 : y).addScaledVector(d, .18 * t).normalize(); idx[i].push(FUR.vert(q, nn, w, { root: base, reg, uv: [x, t] })); } }
   for (let i = 0; i < rings; i++) for (let j = 0; j < K; j++) { const a = idx[i][j], b = idx[i][(j + 1) % K], c = idx[i + 1][(j + 1) % K], e = idx[i + 1][j]; FUR.i.push(a, c, b, a, e, c); }
 }
 function growFur() {
@@ -116,10 +116,14 @@ function growFur() {
   // the torso stays a smooth sculpted surface; locks grow only where a husky's coat naturally breaks
   // chest ruff: three neat rows on the front of the neck and breastbone, ending above the front legs
   const N0 = V(0, 1.10, .42), N1 = V(0, .90, .30), ax = N1.clone().sub(N0).normalize(), U1 = V(1, 0, 0), U2 = V().crossVectors(ax, U1).normalize(); if (U2.z < 0) U2.negate();
-  [[0, 5, 1.10, .125], [.45, 6, 1.15, .145], [.90, 5, .85, .150], [1.25, 3, .42, .130]].forEach(([t, n, arc, l]) => { const c = N0.clone().lerp(N1, t); for (let k = 0; k < n; k++) { const a = ((k + .5) / n * 2 - 1) * arc, d = U1.clone().multiplyScalar(Math.sin(a)).addScaledVector(U2, Math.cos(a)); tuft(c.addScaledVector(d, .17), V(d.x * .25, -1, -.05), l * J(.12), .050, 1, .20); c.addScaledVector(d, -.17); } });
+  [[-.10, 5, 1.12, .150], [.42, 6, 1.18, .175], [.92, 5, .92, .175], [1.32, 3, .46, .150]].forEach(([t, n, arc, l]) => { const c = N0.clone().lerp(N1, t); for (let k = 0; k < n; k++) { const a = ((k + .5) / n * 2 - 1) * arc, d = U1.clone().multiplyScalar(Math.sin(a)).addScaledVector(U2, Math.cos(a)); tuft(c.addScaledVector(d, .17), V(d.x * .25, -1, -.05), l * J(.12), .062, 1, .06); c.addScaledVector(d, -.17); } });
   for (const x of [1, -1]) {
-    // subtle cheek tufts
-    [[.160, 1.385, .535, .095, .038], [.163, 1.325, .550, .110, .042], [.150, 1.268, .565, .090, .038]].forEach(([a, b, c, l, w], i) => tuft(V(a * x, b, c), V(.45 * x, -.45 - i * .15, -.75), l, w, 0, .20));
+    // cheek ruff: it breaks the silhouette behind the jaw, long in the middle
+    [[.158, 1.425, .505, .110], [.166, 1.385, .520, .140], [.168, 1.345, .532, .155], [.164, 1.305, .545, .150], [.154, 1.270, .556, .125]].forEach(([a, b, c, l], i) => tuft(V(a * x, b, c), V(.72 * x, -.16 - i * .15, -.72), l * J(.08), .046, 0, .02, .34));
+    // the same ruff seen from the front: short points that stand out from the widest part of the cheeks
+    [[.166, 1.372, .560, .074], [.170, 1.335, .572, .088], [.166, 1.298, .580, .088], [.156, 1.268, .586, .074]].forEach(([a, b, c, l], i) => tuft(V(a * x, b, c), V(.2 * x, -.70, -.50), l * J(.08), .036, 0, -.30 + i * .06, .36));
+    // neck and shoulder ruff, over the collar line only: the back and flanks stay smooth
+    [[.150, 1.190, .335, .130], [.172, 1.105, .330, .150], [.183, 1.020, .320, .150], [.110, 1.215, .245, .120], [.150, 1.125, .210, .140]].forEach(([a, b, c, l]) => tuft(V(a * x, b, c), V(.18 * x, -1, -.40), l * J(.10), .062, 1, .24, .30));
     // light feathering on the back of the upper legs
     [[.60, .175, .080], [.54, .165, .078], [.48, .170, .066]].forEach(([b, c, l]) => tuft(V(.130 * x, b, c), V(.03 * x, -.85, -.5), l, .030, 1, .10));
     [[.72, -.60, .100], [.66, -.59, .100], [.60, -.56, .085]].forEach(([b, c, l], i) => { for (const o of i % 2 ? [.125] : [.100, .148]) tuft(V(o * x, b, c), V(.06 * x, -1, -.20), l * J(.08), .046, 1, .16); });
@@ -139,17 +143,17 @@ function plumeLocks() { const lock = (t, ang, len, wid, lift = .34) => { const [
       for (let j = 0; j < K; j++) { const a = j / K * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), pos = p.clone().addScaledVector(sd, x * k).addScaledVector(d, y * k * .38), n = d.clone().addScaledVector(sd, x * .35).normalize(); idx[i].push(PLUME.vert(pos, n, w, { root: cc.clone().addScaledVector(d, tailRadius(tt) * .7), reg: 2, uv: [0, q] })); } }
     for (let i = 0; i < R; i++) for (let j = 0; j < K; j++) { const a = idx[i][j], b = idx[i][(j + 1) % K], c2 = idx[i + 1][(j + 1) % K], e = idx[i + 1][j]; PLUME.i.push(a, b, c2, a, c2, e); } };
   const outer = Math.PI / 2; // side facing the outside of the curl
-  for (let i = 0; i < 10; i++) { const t = .08 + i * .078; for (const a of i % 2 ? [-.40, .40] : [-.82, 0, .82]) lock(t, outer + a, .225, .066, .24); }
+  for (let i = 0; i < 10; i++) { const t = .08 + i * .078; for (const a of i % 2 ? [-.40, .40] : [-.82, 0, .82]) lock(t, outer + a, .240, .070, .46); }
   PLUME.part = PLUME.part.map((_, i) => i % 2); return PLUME.geo(); }
 
 /* =====================================================================
    4. CEL-SHADED MATERIALS
    ===================================================================== */
 const ramp = (() => { const n = 128, a = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const d = (i + .5) / n * 2 - 1, v = CONFIG.toonLevels[d < CONFIG.toonThresholds[0] ? 0 : d < CONFIG.toonThresholds[1] ? 1 : 2] * 255; a.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(a, n, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
-const U = { uDark: { value: C('#2D3138') }, uWhite: { value: C('#F1EFEA') }, uMask: { value: 1 }, uFrostC: { value: C('#CBD5E1') }, uFrost: { value: 0 }, uJag: { value: 1 }, uFur: { value: V(1, 1, 1) }, uRim: { value: CONFIG.rim }, uOut: { value: CONFIG.outline }, uInk: { value: C(CONFIG.outlineColor) }, uMouth: { value: 0 }, uBlush: { value: 0 }, uBrow: { value: new THREE.Vector2(.31, 0) }, uBlushC: { value: C('#F472B6') } };
+const U = { uDark: { value: C('#2D3138') }, uWhite: { value: C('#FAF9F6') }, uMask: { value: 1 }, uFrostC: { value: C('#CBD5E1') }, uFrost: { value: 0 }, uJag: { value: 1 }, uFur: { value: V(1, 1, 1) }, uRim: { value: CONFIG.rim }, uOut: { value: CONFIG.outline }, uInk: { value: C(CONFIG.outlineColor) }, uMouth: { value: 0 }, uBlush: { value: 0 }, uBrow: { value: new THREE.Vector2(.31, 0) }, uBlushC: { value: C('#F472B6') } };
 /* Husky markings, drawn analytically in the rest pose so the borders stay razor sharp at any zoom */
 const COAT = `
-uniform vec3 uDark,uWhite,uFrostC,uInk; uniform vec3 uBlushC; uniform float uFrost,uJag,uMouth,uBlush; uniform vec2 uBrow; uniform float uMask; varying float vT0; varying vec3 vP; varying vec2 vPart;
+uniform vec3 uDark,uWhite,uFrostC,uInk; uniform vec3 uBlushC; uniform float uFrost,uJag,uMouth,uBlush; uniform vec2 uBrow; uniform float uMask; varying float vT0; varying float vU0; varying vec3 vP; varying vec2 vPart;
 float tri(float x){return abs(fract(x)-.5)*2.;}
 float jag(float t,float f,float a){return (tri(t*f)+.5*tri(t*f*2.3+.37)-.75)*a*uJag;}
 float edge(float s){float w=min(fwidth(s)*.8,.004)+1e-5; /* capped: no dashes where head and body markings meet */ return smoothstep(-w,w,s);}
@@ -159,7 +163,7 @@ vec3 coat(vec3 p){
   if(vPart.y>.5){ vec2 c=p.zy-vec2(-.490,1.185); float a=atan(c.y,c.x); white=min(.150+jag(a,2.6,.022)-length(c),p.y-1.06); }
   else if(vPart.x>.5){
     float front=q.z-.02;
-    float cheek=min(.012-smoothstep(.09,.15,ax)*.03-q.y, q.z+.035+jag(q.y+ax*.4,17.,.006));
+    float cheek=min(.012-smoothstep(.09,.15,ax)*.030-(1.-smoothstep(-.07,.09,q.z))*.050-q.y+jag(q.z*1.2-ax*.5,19.,.013)*smoothstep(.085,.120,ax), q.z+.040+jag(q.y+ax*.4,17.,.012));
     float bc=cos(uBrow.x), bs=sin(uBrow.x); vec2 bp=mat2(bc,-bs,bs,bc)*(vec2(ax,q.y-uBrow.y)-mix(vec2(.074,.066),vec2(.070,.074),uMask));
     float patch_=el(bp,vec2(0.),mix(vec2(.052,.040),vec2(.040,.024),uMask)); // cream eyebrow spots
     float blaze=(.017*(1.-q.y/.17)+.004-ax);
@@ -189,7 +193,7 @@ const hookFur = s => { s.uniforms.uFur = U.uFur; s.vertexShader = 'attribute vec
 function toon({ sten = 0, jaw = 0, color = '#ffffff', coat = 0, fur = 0, rim = 1, ...o } = {}) {
   const m = new THREE.MeshToonMaterial({ color, gradientMap: ramp, ...o }); if (sten) Object.assign(m, { stencilWrite: true, stencilRef: sten, stencilZPass: THREE.ReplaceStencilOp });
   m.onBeforeCompile = s => { for (const k in U) s.uniforms[k] = U[k]; if (fur) hookFur(s);
-    if (coat) { s.vertexShader = 'attribute vec2 aPart; varying float vT0; varying vec3 vP; varying vec2 vPart;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vT0=uv.y; vP='+(fur?'mix(aRoot,position,aReg>1.5?.9:.22)':'position')+'; vPart=aPart;\n#include <begin_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + (jaw ? '#define JAW\n' : '') + COAT).replace('#include <color_fragment>', 'diffuseColor.rgb*=coat(vP)' + (fur ? '; { float tip=edge(vT0-.42+.10*sin(vP.x*90.+vP.z*70.)), dk=1.-smoothstep(.12,.45,diffuseColor.g); diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(.82,.82,.87),vec3(1.),tip),diffuseColor.rgb*mix(1.,1.45,tip),dk); }' : '') + ';'); }
+    if (coat) { s.vertexShader = 'attribute vec2 aPart; varying float vT0; varying float vU0; varying vec3 vP; varying vec2 vPart;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vT0=uv.y; vU0=uv.x; vP='+(fur?'mix(aRoot,position,aReg>1.5?.9:.22)':'position')+'; vPart=aPart;\n#include <begin_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + (jaw ? '#define JAW\n' : '') + COAT).replace('#include <color_fragment>', 'diffuseColor.rgb*=coat(vP)' + (fur ? '; { float tip=edge(vT0-.42+.10*sin(vP.x*90.+vP.z*70.)), dk=1.-smoothstep(.12,.45,diffuseColor.g); diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(.82,.82,.87),vec3(1.),tip),diffuseColor.rgb*mix(1.,1.45,tip),dk); float rim_=abs(vU0), wl=fwidth(vU0)*.8; diffuseColor.rgb=mix(diffuseColor.rgb,uInk,smoothstep(.86-wl,.86+wl,rim_)*smoothstep(.30,.48,vT0)*(1.-dk*.35)); }' : '') + ';'); }
     s.fragmentShader = 'uniform float uRim;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 nv=normalize(normal), vv=normalize(vViewPosition); float fr=1.-max(dot(nv,vv),0.); float r=smoothstep(.66,.70,fr)*smoothstep(-.1,.5,nv.y+nv.x*.35); ${coat ? `float dk=1.-smoothstep(.10,.40,diffuseColor.g), nl=dot(nv,directionalLights[0].direction); outgoingLight+=diffuseColor.rgb*dk*(.55*smoothstep(.30,.31,nl)+.75*smoothstep(.70,.71,nl)); // clear light bands on the dark coat\n` : ''} outgoingLight+=uRim*${rim.toFixed(2)}*r*mix(diffuseColor.rgb,vec3(.80,.93,1.),.55); }\n#include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'toon' + coat + fur + rim + jaw; return m;
 }
@@ -245,7 +249,8 @@ function makeEyes() { for (const s of [1, -1]) { const k = s > 0 ? 'L' : 'R', cv
 U.uGaze = { value: new THREE.Vector2() }; U.uHappy = { value: 0 }; U.uDroop = { value: 0 }; U.uMaskL = { value: 0 };
 
 /* ---- ears: tall sharp shells with a recessed pink inside ---- */
-const M = { ear: toon({ color: '#334155' }), pink: toon({ color: '#F4A2B8', rim: 0 }), nose: toon({ color: '#111827', rim: 0 }), shine: new THREE.MeshBasicMaterial({ color: '#dbeafe' }), fluff: toon({ color: '#F8FAFC', rim: .3 }), tongue: toon({ color: '#F58BA6', rim: 0 }) }; let tongue;
+const M = { ear: toon({ color: '#334155' }), pink: toon({ color: '#ffffff', rim: 0 }), nose: toon({ color: '#111827', rim: 0 }), shine: new THREE.MeshBasicMaterial({ color: '#dbeafe' }), fluff: toon({ color: '#F8FAFC', rim: .3 }), tongue: toon({ color: '#F58BA6', rim: 0 }) }; let tongue;
+M.pink.onBeforeCompile = (f => s => { f(s); s.vertexShader = 'varying vec3 vE;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vE=position;'); s.fragmentShader = 'varying vec3 vE; uniform vec3 uDark;\n' + s.fragmentShader.replace('#include <color_fragment>', 'float eh=vE.y/.13, ex=abs(vE.x)/(.075*(1.-eh)+.004), ez=abs(fract(eh*7.+ex*1.5)-.5)*2.; vec3 skinC=mix(vec3(.50,.25,.30),vec3(.20,.13,.19),smoothstep(.15,.85,eh)); diffuseColor.rgb=mix(skinC,uDark*.9,step(.60+.22*ez,ex));'); })(M.pink.onBeforeCompile); M.pink.customProgramCacheKey = () => 'pink'; // dusky skin, darker towards the tip, with jagged dark fur along the rim
 M.ear.onBeforeCompile = (f => s => { f(s); s.vertexShader = 'varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vH=position.y;'); s.fragmentShader = 'varying float vH; uniform vec3 uFrostC; uniform float uFrost;\n' + s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,uFrostC,uFrost*.85*smoothstep(.080,.092,vH));'); })(M.ear.onBeforeCompile); M.ear.customProgramCacheKey = () => 'ear';
 function earGeo(inner) { const H = .154, W = .092, nv = 16, nu = inner ? 10 : 20, p = [], ix = []; const w = v => W * Math.pow(1 - v, .80) * (1 + .42 * Math.sin(Math.PI * Math.min(1, v * 1.15)) * (1 - v)) * (.70 + .30 * Math.min(1, v * 4.5)) + .001, front = (a, v) => -.030 * (1 - a * a) * (1 - v) * Math.min(1, v * 3 + .6) + .008;
   for (let i = 0; i <= nv; i++) { const v = inner ? lerp(.02, .84, i / nv) : i / nv, k = w(v) * (inner ? .68 * (1 - .18 * i / nv) : 1), z0 = -.030 * v * v + .012; for (let j = 0; j <= nu; j++) { if (inner) { const a = j / nu * 2 - 1; p.push(a * k, v * H - .01, front(a * .68, v) + z0 + .0025); } else { const t = j / nu; if (t <= .5) { const a = 1 - t * 4; p.push(a * k, v * H - .02, front(a, v) + z0); } else { const a = -1 + (t - .5) * 4; p.push(a * k, v * H - .02, -.074 * Math.sqrt(Math.max(0, 1 - a * a)) * (1 - v * .9) + z0 + .008); } } } }
@@ -253,7 +258,7 @@ function earGeo(inner) { const H = .154, W = .092, nv = 16, nu = inner ? 10 : 20
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); if (!inner) { const n = g.attributes.normal; for (let i = 0; i <= nv; i++) { const a = i * (nu + 1), b = a + nu; const q = V().fromBufferAttribute(n, a).add(V().fromBufferAttribute(n, b)).normalize(); n.setXYZ(a, ...q); n.setXYZ(b, ...q); } } return g; }
 function spike(len, w) { const g = new THREE.ConeGeometry(w, len, 8, 5); g.translate(0, len / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / len; p.setZ(i, p.getZ(i) * .45 + t * t * len * .18); } g.computeVertexNormals(); return g; }
 function makeHeadParts() {
-  const a = earGeo(0), b = earGeo(1); for (const s of [1, -1]) { const e = joint[s > 0 ? 'earL' : 'earR'], g = new THREE.Group(); g.name = 'earMesh'; e.add(g); rigid(g, a, M.ear); rigid(g, b, M.pink, 0); const f = rigid(g, spike(.070, .030), M.fluff, 0); f.position.set(-.012 * s, -.012, .006); f.rotation.z = .12 * s; } // one soft white tuft at the base
+  const a = earGeo(0), b = earGeo(1); for (const s of [1, -1]) { const e = joint[s > 0 ? 'earL' : 'earR'], g = new THREE.Group(); g.name = 'earMesh'; e.add(g); rigid(g, a, M.ear); rigid(g, b, M.pink, 0); for (const [x, l, w, r] of [[-.030, .074, .022, .30], [-.008, .092, .024, .10], [.018, .070, .020, -.16]]) { const f = rigid(g, spike(l, w), M.fluff, 0); f.position.set(x * s, -.014, .008); f.rotation.z = r * s; } } // cream guard hairs growing up from the base
   const n = new THREE.SphereGeometry(1, 28, 20), p = n.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 - .30 * smoothstep(-y, -.2, 1); p.setXYZ(i, p.getX(i) * .034 * k, y * .023, p.getZ(i) * .024); } n.computeVertexNormals(); rigid(joint.nose, n, M.nose);
   const tg = new THREE.SphereGeometry(1, 20, 14), tp = tg.attributes.position; for (let i = 0; i < tp.count; i++) { const z = tp.getZ(i), x = tp.getX(i); tp.setXYZ(i, x * .026, tp.getY(i) * .0085 - Math.max(0, z) ** 2 * .020 + Math.abs(x) * .004, z * .078); } tg.computeVertexNormals(); tongue = rigid(joint.jaw, tg, M.tongue); tongue.position.set(0, .020, .085); const h = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), M.shine); h.scale.set(.0105, .0042, .004); h.position.set(.008, .0135, .0185); h.rotation.x = -.6; joint.nose.add(h);
 }
