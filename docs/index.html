@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Koda, a Husky for life</title>
 <meta name="description" content="Raise a Siberian Husky from eight weeks to old age.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" id="touch" href="apple-touch-icon.png?v=2"><link rel="icon" href="icon-192.png?v=2" media="(prefers-color-scheme: light)"><link rel="icon" href="icon-192-dark.png?v=2" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#a9dcf5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Husky"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.CLASSIC='classic/index.html';if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));if(matchMedia('(display-mode: standalone)').matches&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});</script>
+<script>/* iOS keeps the icon it finds when the app is added, so offer the one that fits the current theme */{const m=matchMedia('(prefers-color-scheme: dark)'),f=()=>document.getElementById('touch').href='apple-touch-icon'+(m.matches?'-dark':'')+'.png?v=2';f();m.addEventListener('change',f)}window.CLASSIC='classic/index.html';if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));if(matchMedia('(display-mode: standalone)').matches&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <style>
 :root{--ink:#1e293b;--sky:#7dd3fc;--rose:#f4a2b8;--sun:#fde68a;--snow:#f8fafc;--soft:#e2e8f0;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
